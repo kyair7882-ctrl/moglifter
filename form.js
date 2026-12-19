@@ -166,7 +166,8 @@
     const ctx = pv.getContext('2d');
     const W = pv.width, H = pv.height;
     ctx.clearRect(0, 0, W, H);
-    const toPx = p => [((p[1] * 192 - map.ox) / map.sc) * W / v.videoWidth, ((p[0] * 192 - map.oy) / map.sc) * H / v.videoHeight];
+    const vw = v.videoWidth, vh = v.videoHeight, cs = Math.max(W / vw, H / vh), cx = (W - vw * cs) / 2, cy = (H - vh * cs) / 2;
+    const toPx = p => [((p[1] * 192 - map.ox) / map.sc) * cs + cx, ((p[0] * 192 - map.oy) / map.sc) * cs + cy];
     ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.strokeStyle = '#ff7a1a'; ctx.fillStyle = '#ffffff';
     for (const [a, b] of BONES) { if (kp[a][2] < 0.25 || kp[b][2] < 0.25) continue; const p = toPx(kp[a]), q = toPx(kp[b]); ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); }
     for (const k of kp) { if (k[2] < 0.25) continue; const p = toPx(k); ctx.beginPath(); ctx.arc(p[0], p[1], 7, 0, 7); ctx.fill(); }
@@ -261,7 +262,8 @@
     const ctx = c.getContext('2d', { willReadFrequently: true });
     const sc = 192 / Math.max(v.videoWidth, v.videoHeight);
     const map = { sc, ox: (192 - v.videoWidth * sc) / 2, oy: (192 - v.videoHeight * sc) / 2 };
-    if (opt.preview) { opt.preview.width = v.videoWidth; opt.preview.height = v.videoHeight; }
+    const fitPv = () => { const p = opt.preview; if (!p) return; const dpr = Math.min(2, self.devicePixelRatio || 1), w = Math.round((p.clientWidth || v.videoWidth) * dpr), h = Math.round((p.clientHeight || v.videoHeight) * dpr); if (p.width !== w || p.height !== h) { p.width = w; p.height = h; } };
+    fitPv();
     const counter = makeCounter(ev);
     let frames = 0, okF = 0, running = false, stopped = false, t0 = 0, last = 0;
     const loop = () => {
@@ -275,7 +277,7 @@
           let t = 0;
           if (running) { t = (performance.now() - t0) / 1000; frames++; if (f.ok) okF++; counter.push(t, f); }
           const tally = { good: counter.reps.filter(r => r.good).length, bad: counter.reps.filter(r => !r.good).length, last: counter.reps[counter.reps.length - 1] || null, depth: counter.out.depth, target: counter.out.target, mode: counter.out.mode, seen: !!f.ok };
-          if (opt.preview) drawPreview(opt.preview, v, kp, map, tally);
+          if (opt.preview) { if ((frames & 31) === 0) fitPv(); drawPreview(opt.preview, v, kp, map, tally); }
           if (opt.onFrame) opt.onFrame(tally, t, running);
         } catch (e) { if (opt.onError) opt.onError(e); }
       }

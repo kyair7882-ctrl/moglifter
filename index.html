@@ -143,7 +143,7 @@ details p,details li{color:var(--label2);font-size:15px;line-height:20px}
 .cdn{font-size:160px}
 .rec{font-size:20px;min-height:56px;padding:0 32px;border-radius:999px}
 /* match screen: always dark, it sits over video */
-.match{position:relative;width:100%;max-width:460px;margin:10px auto;border-radius:28px;overflow:hidden;background:#000;color:#fff;text-align:start;min-height:420px;--label:#fff;--label2:rgba(235,235,245,.7);--sep:rgba(84,84,88,.65);--fill2:rgba(120,120,128,.24);--cell:#1c1c1e;--cell2:#2c2c2e;--accent-text:#ff6961;--good:#30d158}
+.match{scroll-margin-top:84px;position:relative;width:100%;max-width:460px;margin:10px auto;border-radius:28px;overflow:hidden;background:#000;color:#fff;text-align:start;min-height:420px;--label:#fff;--label2:rgba(235,235,245,.7);--sep:rgba(84,84,88,.65);--fill2:rgba(120,120,128,.24);--cell:#1c1c1e;--cell2:#2c2c2e;--accent-text:#ff6961;--good:#30d158}
 .match video{display:block;width:100%;height:auto}
 .match canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .match.lobby,.match.final{background:#1c1c1e;min-height:0}
@@ -170,7 +170,7 @@ details p,details li{color:var(--label2);font-size:15px;line-height:20px}
 @keyframes pop{0%{opacity:0;transform:scale(.6)}20%{opacity:1;transform:scale(1.1)}70%{opacity:1}100%{opacity:0;transform:scale(1)}}
 .ana{position:absolute;left:10px;right:44px;bottom:10px;background:rgba(30,30,32,.7);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-radius:14px;padding:8px 10px;font-size:13px;color:rgba(235,235,245,.75)}.ana .prog{margin:0 0 6px;background:rgba(120,120,128,.36)}
 .resbox{padding:18px;text-align:center}
-.match.live video,.match.live canvas{transform:scaleX(-1)}.match.live{min-height:520px}
+.match.live{height:min(72vh,640px);min-height:440px}.match.live video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.match.live video,.match.live canvas{transform:scaleX(-1)}
 .ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:150px;color:#fff;text-shadow:0 4px 24px rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .2s}.ov.show{opacity:1}
 .seen{position:absolute;left:12px;right:44px;bottom:64px;text-align:center;font-weight:600;font-size:15px;color:#fff;text-shadow:0 1px 4px #000}
 .welcome{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 24px) 24px calc(env(safe-area-inset-bottom) + 24px);overflow:auto;animation:wIn .35s cubic-bezier(.32,.72,0,1)}
@@ -275,8 +275,8 @@ nav button[aria-current=page]{color:#000!important}
 .rankup.pop .runew{animation:popin .7s cubic-bezier(.2,1.5,.35,1) forwards}
 @keyframes popin{0%{opacity:0;transform:scale(.2) rotate(-12deg)}55%{opacity:1;transform:scale(1.22) rotate(3deg)}78%{transform:scale(.95) rotate(-1deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
 .runew>div{display:flex}
-.rankup.done .runew>div{animation:bob 2.4s ease-in-out infinite alternate}
-@keyframes bob{from{transform:translateY(-5px)}to{transform:translateY(5px)}}
+.rankup.done .runew>div{animation:rubob 2.4s ease-in-out infinite alternate}
+@keyframes rubob{from{transform:translateY(-5px)}to{transform:translateY(5px)}}
 .rankup.pop .runew .shine{animation:shine .9s ease-in-out .55s forwards}
 @keyframes shine{from{transform:translateX(0)}to{transform:translateX(300px)}}
 .runew .lvst{opacity:0;transform-box:fill-box;transform-origin:center;transform:scale(0)}
@@ -340,6 +340,7 @@ nav button[aria-current=page]{color:#000!important}
   <div class="tiles" id="tiles" role="list"><button class="tile" data-go="exercises" data-i="0" role="listitem"><span class="ri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span><b>Track</b><span>Log your progress</span></button><button class="tile" data-go="ranks" data-i="1" role="listitem"><span class="ri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 8.5l1.3 2.7 3 .4-2.2 2 .6 3-2.7-1.5-2.7 1.5.6-3-2.2-2 3-.4z" fill="currentColor"/></svg></span><b>Rank up</b><span>Bronze to Powerlifter</span></button><button class="tile" data-go="ranked" data-i="2" role="listitem"><span class="ri"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 20c.6-3.4 2.8-5.5 5.5-5.5s4.9 2.1 5.5 5.5M10.5 20c.6-3.4 2.8-5.5 5.5-5.5s4.9 2.1 5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><b>1v1</b><span>Live matches</span></button></div>
   <div class="hstats" id="hstats"></div>
   <button class="btn wgo" data-go="exercises">Get Started</button>
+  <p class="note" style="margin-top:10px;font-size:12px">Version 21</p>
  </div>
 </section>
 <section id="v-exercises" class="view">
@@ -423,7 +424,7 @@ nav button[aria-current=page]{color:#000!important}
 </section>
 </main>
 
-<script src="form.js"></script>
+<script src="form.js?v=21"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
