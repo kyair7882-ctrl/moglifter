@@ -442,7 +442,7 @@ nav button[aria-current=page]{color:#000!important}
   <button class="hyou" id="hyou" data-go="ranked" aria-label="Your profile"></button>
   <div class="hstats" id="hstats"></div>
   <button class="btn wgo" data-go="exercises">Get Started</button>
-  <p class="note" style="margin-top:10px;font-size:12px">Version 35</p>
+  <p class="note" style="margin-top:10px;font-size:12px">Version 36</p>
  </div>
 </section>
 <section id="v-exercises" class="view">
@@ -526,8 +526,8 @@ nav button[aria-current=page]{color:#000!important}
 </section>
 </main>
 
-<script src="config.js?v=35"></script>
-<script src="form.js?v=35"></script>
+<script src="config.js?v=36"></script>
+<script src="form.js?v=36"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -587,7 +587,7 @@ const EX=[
 ['twist','Russian twist','Core','obliques','abs','r',100],
 ['cablecrunch','Cable crunch','Core','abs','obliques','w',220],
 ['plank','Plank','Core','abs','obliques shoulders','s',420]
-].map(([id,name,cat,p,s,t,E])=>({id,name,cat,p:p.split(' '),s:s?s.split(' '):[],t,E:Math.round(E*1.3/5)*5}));
+].map(([id,name,cat,p,s,t,E])=>{const up=['Chest','Back','Shoulders','Arms'].includes(cat)&&id!=='deadlift';return {id,name,cat,p:p.split(' '),s:s?s.split(' '):[],t,up,E:Math.round(E*1.3*(up?.8:1)/5)*5}});
 const EXM=Object.fromEntries(EX.map(e=>[e.id,e]));
 const CATS=['Chest','Back','Legs','Shoulders','Arms','Core'];
 const isW=e=>e.t==='w'||e.t==='d';
@@ -598,6 +598,8 @@ const TC=['#c9824a','#c3cbd4','#2fbf6b','#ff3b30','#7fd8ff'];
 const TIERS=[];TN.forEach((n,g)=>[1,2,3].forEach(k=>TIERS.push({name:n+' '+k,c:TC[g],tc:'var(--t'+g+')',g})));
 const METAL=[{l:'#ffd9b0',m:'#c9824a',d:'#7a4018',r:'#3f1d07',g:'#ff9a4a'},{l:'#ffffff',m:'#c3cbd4',d:'#66727e',r:'#2c333b',g:'#bfe3ff'},{l:'#c4f7d8',m:'#2fbf6b',d:'#0f6b37',r:'#06331b',g:'#3dff8f'},{l:'#ffc1b8',m:'#ff3b30',d:'#9a0f08',r:'#4a0502',g:'#ff4d3d'},{l:'#ffffff',m:'#a8ecff',d:'#2f86d9',r:'#0b2a57',g:'#7fe0ff'}];
 const F=[0,.2,.25,.3,.35,.4,.45,.5,.55,.6,.65,.7,.8,.9,1];
+/* upper body climbs faster, most of all in the early and middle ranks */
+const FU=[0,.17,.21,.26,.3,.35,.4,.45,.5,.56,.62,.68,.78,.89,1];
 
 /* ---------- state ---------- */
 const S={tab:'exercises',sel:'bench',q:'',mf:'',cat:'',rankEx:'bench',ev:'pushups',days:{},player:null,players:[],cloud:false,logReady:true,canShare:false,allSess:false};
@@ -618,7 +620,7 @@ const setVal=(e,s)=>isW(e)?e1rm(lb(s),+s.r||0):+s.r||0;
 const allSets=()=>Object.entries(S.days).flatMap(([d,a])=>a.map(s=>({...s,d})));
 function bestVal(id){let b=null;const e=EXM[id];for(const s of allSets()){if(s.ex!==id)continue;const v=setVal(e,s);if(b===null||v>b.v)b={v,s}}return b}
 const r5=v=>Math.round(v/5)*5;
-function thresholds(e){return F.map(f=>isW(e)?r5(e.E*f):Math.round(e.E*f))}
+function thresholds(e){return (e.up?FU:F).map(f=>isW(e)?r5(e.E*f):Math.round(e.E*f))}
 function tierOf(e,v){const t=thresholds(e);let i=0;for(let k=1;k<15;k++)if(t[k]>0&&v>=t[k])i=k;return i}
 function exRank(id){const b=bestVal(id);if(!b)return null;const e=EXM[id];const t=thresholds(e);const i=tierOf(e,b.v);const nx=i<14?t[i+1]:null;const frac=nx===null?1:Math.max(0,Math.min(1,(b.v-t[i])/((nx-t[i])||1)));return {i,v:b.v,s:b.s,frac,nx}}
 function overall(){const r=EX.map(e=>({e,r:exRank(e.id)})).filter(x=>x.r).sort((a,b)=>(b.r.i+b.r.frac)-(a.r.i+a.r.frac));if(!r.length)return null;const top=r.slice(0,5);const avg=top.reduce((a,x)=>a+x.r.i+x.r.frac,0)/top.length;return {i:Math.min(14,Math.floor(avg)),frac:avg-Math.floor(avg),n:r.length,top}}
