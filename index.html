@@ -212,13 +212,14 @@ nav button[aria-current=page]{color:#000!important}
 .hsub{color:var(--label2);font-size:17px;line-height:22px;margin:0 0 8px;max-width:30ch}
 .tiles{--g:24px;position:relative;width:100%;max-width:540px;height:200px;margin:10px auto 8px}
 /* Only transform, translate and opacity animate, so the browser can run it on the GPU without repainting. */
-.tile{position:absolute;left:0;top:18px;width:calc((100% - 2 * var(--g))/3);height:156px;border-radius:24px;border:0;background:#fff;color:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px;box-shadow:0 1px 2px rgba(0,0,0,.06),0 14px 32px rgba(0,0,0,.12);transform:translate3d(calc(var(--s,0) * (100% + var(--g))),0,0);transition:transform .6s cubic-bezier(.32,.72,0,1),opacity .4s;animation:bob 3.6s ease-in-out infinite;will-change:transform,translate;backface-visibility:hidden}
+.tile{position:absolute;left:0;top:18px;width:calc((100% - 2 * var(--g))/3);height:156px;border-radius:24px;border:0;background:#fff;color:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px;box-shadow:0 1px 2px rgba(0,0,0,.06),0 14px 32px rgba(0,0,0,.12);transform:translate3d(0,0,0);transition:transform .6s cubic-bezier(.32,.72,0,1),opacity .4s;animation:bob 3.6s ease-in-out infinite;will-change:transform,translate;backface-visibility:hidden}
 .tile::before{content:"";position:absolute;inset:0;border-radius:inherit;background:#000;opacity:0;transition:opacity .35s ease-out}
 .tile::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 22px 44px rgba(0,0,0,.26);opacity:0;transition:opacity .35s ease-out}
 .tile>*{position:relative;z-index:1}
 .tile[data-i="1"]{animation-delay:-1.2s}.tile[data-i="2"]{animation-delay:-2.4s}
 @keyframes bob{0%,100%{translate:0 0}50%{translate:0 -10px}}
-.tile.mid{color:#fff;transform:translate3d(calc(var(--s,0) * (100% + var(--g))),0,0) scale(1.06)}
+.tile[data-s="1"]{transform:translate3d(calc(100% + var(--g)),0,0)}.tile[data-s="2"]{transform:translate3d(calc(200% + 2 * var(--g)),0,0)}
+.tile.mid{color:#fff}.tile.mid[data-s="1"]{transform:translate3d(calc(100% + var(--g)),0,0) scale(1.06)}
 .tile.mid::before,.tile.mid::after{opacity:1}
 .tile.mid>span:last-child{color:rgba(255,255,255,.78)}
 .tile .ri svg{width:30px;height:30px}
@@ -667,7 +668,7 @@ async function liveAccept(){
  const id=++scanId;M8.accepted=true;M8.st='live';renderArena();
  const note=t=>{const n=$('#pnote');if(n)n.textContent=t};
  try{liveStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:720},height:{ideal:1280}},audio:false})}
- catch(e){if(id!==scanId||!M8)return;M8.st='camerr';M8.err=e&&e.name==='NotAllowedError'?'moglifter needs your camera for ranked. Allow camera access for this site in your browser, then tap Try again.':'Your camera could not start. Close other apps that use the camera, then tap Try again.';renderArena();return}
+ catch(e){if(id!==scanId||!M8)return;M8.st='camerr';M8.err=e&&e.name==='NotAllowedError'?'Camera access is blocked for this site. On iPhone, tap the page icon at the left of the address bar, then Website Settings, and set Camera to Allow. If you opened moglifter from WhatsApp or another app, open it in Safari instead. Then tap Try again.':'Your camera could not start ('+esc((e&&e.name)||'error')+'). Close other apps that use the camera, then tap Try again.';renderArena();return}
  if(id!==scanId||!M8){stopLive();return}
  const v=$('#lv');v.srcObject=liveStream;try{await v.play()}catch(e){}
  note('Starting the tracker…');
@@ -732,7 +733,7 @@ $('#v-home').addEventListener('click',e=>{const b=e.target.closest('[data-go]');
 
 /* ---------- home tiles: 1 2 3 -> 2 3 1 ---------- */
 {let order=[0,1,2],paused=false;const T=[...document.querySelectorAll('#tiles .tile')];
- const place=(wrapIdx)=>{order.forEach((ci,slot)=>{const el=T[ci];if(ci===wrapIdx){el.style.transition='none';el.style.opacity='0';el.style.setProperty('--s',slot);void el.offsetWidth;el.style.transition='';el.style.opacity='1'}else el.style.setProperty('--s',slot);el.classList.toggle('mid',slot===1)})};
+ const place=(wrapIdx)=>{order.forEach((ci,slot)=>{const el=T[ci];if(ci===wrapIdx){el.style.transition='none';el.style.opacity='0';el.dataset.s=slot;void el.offsetWidth;el.style.transition='';el.style.opacity='1'}else el.dataset.s=slot;el.classList.toggle('mid',slot===1)})};
  place(-1);
  const rm=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
  const box=$('#tiles');for(const ev of ['pointerenter','focusin'])box.addEventListener(ev,()=>paused=true);for(const ev of ['pointerleave','focusout'])box.addEventListener(ev,()=>paused=false);
