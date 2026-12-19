@@ -442,7 +442,7 @@ nav button[aria-current=page]{color:#000!important}
   <button class="hyou" id="hyou" data-go="ranked" aria-label="Your profile"></button>
   <div class="hstats" id="hstats"></div>
   <button class="btn wgo" data-go="exercises">Get Started</button>
-  <p class="note" style="margin-top:10px;font-size:12px">Version 34</p>
+  <p class="note" style="margin-top:10px;font-size:12px">Version 35</p>
  </div>
 </section>
 <section id="v-exercises" class="view">
@@ -510,7 +510,7 @@ nav button[aria-current=page]{color:#000!important}
   <input type="file" id="vidCam" accept="video/*" capture="user" hidden aria-label="Record a video of your set">
   <div class="card"><h2>Leaderboard</h2><div id="board"></div></div>
  </div>
- <div class="card"><label for="handle">Your player name</label><input id="handle" maxlength="20" placeholder="Pick a name other players will see"><div class="picrow"><div id="picNow"></div><div class="picacts"><label class="btn alt" for="picFile" tabindex="0" role="button">Choose photo</label><button class="btn alt" id="picDel" type="button">Remove</button></div></div><input type="file" id="picFile" accept="image/*" hidden><div class="avgrid" id="avGrid" role="group" aria-label="Pick an avatar"></div><p class="note">Your picture and name are visible to everyone on the leaderboard.</p><p class="note" id="connNote">Connecting…</p></div>
+ <div class="card"><label for="handle">Your player name</label><input id="handle" maxlength="20" placeholder="Pick a name other players will see"><div class="picrow"><div id="picNow"></div><div class="picacts"><label class="btn alt" for="picFile" tabindex="0" role="button">Choose photo</label><button class="btn alt" id="picDel" type="button">Remove</button></div></div><input type="file" id="picFile" accept="image/*" hidden><p class="note">Your picture and name are visible to everyone on the leaderboard.</p><p class="note" id="connNote">Connecting…</p></div>
  <details class="card"><summary>What's real and what's simulated</summary>
   <ul>
    <li id="li-rec">When a match is found, you accept or decline it. Accepting starts a 3, 2, 1 countdown, then your phone camera opens and you record your set. Uploading an old video is not allowed: the app only takes a video recorded after the countdown. Quitting after you accept counts as a loss.</li>
@@ -526,8 +526,8 @@ nav button[aria-current=page]{color:#000!important}
 </section>
 </main>
 
-<script src="config.js?v=34"></script>
-<script src="form.js?v=34"></script>
+<script src="config.js?v=35"></script>
+<script src="form.js?v=35"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -743,7 +743,7 @@ function realOpps(){const ev=S.ev;return S.players.filter(p=>p.id!==uid&&p.last&
 function findOpp(){
  const my=me().elo[S.ev];const real=realOpps().sort((a,b)=>Math.abs(a.elo[S.ev]-my)-Math.abs(b.elo[S.ev]-my));
  let o;if(real.length){const pick=real[Math.floor(Math.random()*Math.min(3,real.length))];o={name:String(pick.handle||'Player').slice(0,20),elo:pick.elo[S.ev],reps:Math.max(0,Math.min(300,Math.round(pick.last[S.ev].reps))),bot:false,pic:okPic(pick.pic)?pick.pic:null,av:okAv(pick.av)?pick.av:null}}
- else{const b=[...BOTS].sort((a,c)=>Math.abs(a.elo-my)-Math.abs(c.elo-my));const pick=b[Math.floor(Math.random()*3)];const mine=(me().hist||[]).filter(h=>h.ev===S.ev&&!h.forfeit&&typeof h.my==='number').slice(0,5).map(h=>h.my);const base=mine.length?Math.max(3,(mine.reduce((a,x)=>a+x,0)/mine.length+EVS[S.ev].base)/2):EVS[S.ev].base;const reps=Math.max(1,Math.round(base*Math.max(.5,1+(pick.elo-my)/800)*(0.8+Math.random()*0.35)));o={name:pick.name,elo:pick.elo,reps,bot:true,av:BOTS.indexOf(pick)%AVS.length}}
+ else{const b=[...BOTS].sort((a,c)=>Math.abs(a.elo-my)-Math.abs(c.elo-my));const pick=b[Math.floor(Math.random()*3)];const mine=(me().hist||[]).filter(h=>h.ev===S.ev&&!h.forfeit&&typeof h.my==='number').slice(0,5).map(h=>h.my);const base=mine.length?Math.max(3,(mine.reduce((a,x)=>a+x,0)/mine.length+EVS[S.ev].base)/2):EVS[S.ev].base;const reps=Math.max(1,Math.round(base*Math.max(.5,1+(pick.elo-my)/800)*(0.8+Math.random()*0.35)));o={name:pick.name,elo:pick.elo,reps,bot:true}}
  M8={st:'found',o,count:0};renderArena();if(isPhone())prepModel()}
 function renderArena(){
  const p=me(),ev=S.ev,E=EVS[ev],a=$('#arena');
@@ -765,7 +765,7 @@ const initials=n=>String(n||'?').replace(/[^\p{L}\p{N} ]/gu,'').split(' ').filte
 const eloColor=e=>TC[e<900?0:e<1100?1:e<1300?2:e<1500?3:4];
 const AVS=['💪','🔥','⚡','👑','🐀','🦍','🐺','🦁','🏋️','🥇','💎','🚀'];
 const okPic=v=>typeof v==='string'&&v.length<20000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v);
-const okAv=v=>Number.isInteger(v)&&v>=0&&v<AVS.length;
+const okAv=v=>false; /* emoji avatars removed at the user's request */
 let hexN=0;
 const hexAv=(n,c,pic,av)=>{const id='hx'+(++hexN),pts='32,3 61,19 61,53 32,69 3,53 3,19';
  const inner=okPic(pic)?`<clipPath id="${id}"><polygon points="${pts}"/></clipPath><image href="${pic}" x="0" y="0" width="64" height="72" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id})"/>`:okAv(av)?`<text x="32" y="47" text-anchor="middle" font-size="32">${AVS[av]}</text>`:`<text x="32" y="44" text-anchor="middle" font-family="-apple-system,system-ui,sans-serif" font-weight="800" font-size="26" fill="#f3f1ec">${esc(initials(n))}</text>`;
@@ -855,11 +855,10 @@ function renderBoard(){
  if(!S.canShare){$('#board').innerHTML=LIVE?'<p class="note">The shared leaderboard works in the Claude version of moglifter for now. Here your ratings are kept on this device, and you play bots.</p>':'<p class="note">The shared leaderboard needs you signed in to Claude with access to save to this page. You can still play bots, and your rating is kept on this device.</p>';return}
  $('#board').innerHTML=rows.length?`<table><thead><tr><th>#</th><th>Player</th><th class="num">Elo</th><th class="num">Best</th><th class="num">Games</th></tr></thead><tbody>${rows.map((p,i)=>`<tr${p.id===uid?' class="me"':''}><td>${i+1}</td><td><span class="lbn">${miniAv(p,26)}<span>${esc(String(p.handle||'Player').slice(0,20))}${p.id===uid?' (you)':''}</span></span></td><td class="num">${Math.round(p.elo[ev])}</td><td class="num">${esc(p.best?.[ev]??'')}</td><td class="num">${esc(p.games[ev])}</td></tr>`).join('')}</tbody></table>`:`<p class="note">No one has played ranked ${EVS[ev].n.toLowerCase()} yet. Play a match to take the top spot.</p>`}
 const setConn=t=>{$('#connNote').textContent=t};
-function renderPic(){const p=me();const n=$('#picNow');if(n)n.innerHTML=miniAv(p,64);const g=$('#avGrid');if(g)g.innerHTML=AVS.map((a,i)=>`<button type="button" class="avb${!okPic(p.pic)&&p.av===i?' on':''}" data-av="${i}" aria-label="Avatar ${i+1}">${a}</button>`).join('')}
+function renderPic(){const p=me();const n=$('#picNow');if(n)n.innerHTML=miniAv(p,64);}
 function shrinkPic(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{try{const S0=96,c=document.createElement('canvas');c.width=c.height=S0;const x=c.getContext('2d');const m=Math.min(im.naturalWidth,im.naturalHeight);x.drawImage(im,(im.naturalWidth-m)/2,(im.naturalHeight-m)/2,m,m,0,0,S0,S0);let d=c.toDataURL('image/jpeg',.72);if(d.length>16000)d=c.toDataURL('image/jpeg',.45);URL.revokeObjectURL(u);okPic(d)?res(d):rej(new Error('too big'))}catch(e){rej(e)}};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('bad image'))};im.src=u})}
 $('#picFile').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;try{const d=await shrinkPic(f);const p=me();p.pic=d;delete p.av;savePlayer();renderPic();renderHome();renderBoard();haptic(15)}catch(err){setConn('That picture could not be used. Try another photo.')}});
 $('#picDel').addEventListener('click',()=>{const p=me();delete p.pic;delete p.av;savePlayer();renderPic();renderHome();renderBoard()});
-$('#avGrid').addEventListener('click',e=>{const b=e.target.closest('[data-av]');if(!b)return;const p=me();p.av=+b.dataset.av;delete p.pic;savePlayer();renderPic();renderHome();renderBoard();haptic(12)});
 let hT;$('#handle').addEventListener('input',e=>{const v=e.target.value.replace(/\s+/g,' ').trim().slice(0,20);clearTimeout(hT);hT=setTimeout(()=>{if(v&&v!==me().handle){me().handle=v;savePlayer();renderArena()}},800)});
 
 
