@@ -170,7 +170,7 @@ details p,details li{color:var(--label2);font-size:15px;line-height:20px}
 @keyframes pop{0%{opacity:0;transform:scale(.6)}20%{opacity:1;transform:scale(1.1)}70%{opacity:1}100%{opacity:0;transform:scale(1)}}
 .ana{position:absolute;left:10px;right:44px;bottom:10px;background:rgba(30,30,32,.7);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-radius:14px;padding:8px 10px;font-size:13px;color:rgba(235,235,245,.75)}.ana .prog{margin:0 0 6px;background:rgba(120,120,128,.36)}
 .resbox{padding:18px;text-align:center}
-.match.live{height:min(72vh,640px);min-height:440px}.match.live video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.match.live video,.match.live canvas{transform:scaleX(-1)}
+.match.live{height:min(72vh,640px);min-height:440px}.match.live video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}.match.live video,.match.live canvas{transform:scaleX(-1)}
 .ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:150px;color:#fff;text-shadow:0 4px 24px rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .2s}.ov.show{opacity:1}
 .seen{position:absolute;left:12px;right:44px;bottom:64px;text-align:center;font-weight:600;font-size:15px;color:#fff;text-shadow:0 1px 4px #000}
 .welcome{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 24px) 24px calc(env(safe-area-inset-bottom) + 24px);overflow:auto;animation:wIn .35s cubic-bezier(.32,.72,0,1)}
@@ -340,7 +340,7 @@ nav button[aria-current=page]{color:#000!important}
   <div class="tiles" id="tiles" role="list"><button class="tile" data-go="exercises" data-i="0" role="listitem"><span class="ri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span><b>Track</b><span>Log your progress</span></button><button class="tile" data-go="ranks" data-i="1" role="listitem"><span class="ri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 8.5l1.3 2.7 3 .4-2.2 2 .6 3-2.7-1.5-2.7 1.5.6-3-2.2-2 3-.4z" fill="currentColor"/></svg></span><b>Rank up</b><span>Bronze to Powerlifter</span></button><button class="tile" data-go="ranked" data-i="2" role="listitem"><span class="ri"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 20c.6-3.4 2.8-5.5 5.5-5.5s4.9 2.1 5.5 5.5M10.5 20c.6-3.4 2.8-5.5 5.5-5.5s4.9 2.1 5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><b>1v1</b><span>Live matches</span></button></div>
   <div class="hstats" id="hstats"></div>
   <button class="btn wgo" data-go="exercises">Get Started</button>
-  <p class="note" style="margin-top:10px;font-size:12px">Version 21</p>
+  <p class="note" style="margin-top:10px;font-size:12px">Version 22</p>
  </div>
 </section>
 <section id="v-exercises" class="view">
@@ -424,7 +424,7 @@ nav button[aria-current=page]{color:#000!important}
 </section>
 </main>
 
-<script src="form.js?v=21"></script>
+<script src="form.js?v=22"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -665,12 +665,15 @@ function hud(my,opp,clock){const p=me(),o=M8.o;const pct=my==null?50:(my+opp)?Ma
 let liveStream=null,liveCtrl=null,liveT=null;
 function stopLive(){clearInterval(liveT);if(liveCtrl){try{liveCtrl.stop()}catch(e){}liveCtrl=null}if(liveStream){liveStream.getTracks().forEach(t=>t.stop());liveStream=null}}
 function hudUpdate(t,sec,G){const o=M8.o;const left=Math.max(0,60-sec);const c=$('#clock');if(c)c.textContent=Math.floor(left/60)+':'+String(Math.floor(left%60)).padStart(2,'0');const ghost=Math.min(o.reps,Math.floor(o.reps*Math.min(sec,60)/60));const y=$('#scY'),z=$('#scO'),g=$('#tug');if(y)y.textContent=t.good;if(z)z.textContent=ghost;if(g)g.style.width=((t.good+ghost)?Math.round(100*t.good/(t.good+ghost)):50)+'%';const dp=Math.round(100*(t.depth||0)),tg=Math.round(100*(t.target||.85));const mf=$('#mfill'),mp=$('#mpct'),mt=$('#mtick');if(mf){mf.style.height=dp+'%';mf.style.background=dp>=tg?'var(--goodfill)':'#ff7a1a'}if(mp)mp.textContent=dp+'%';if(mt)mt.style.bottom=tg+'%';const fl=$('#flash');if(fl&&t.good>G.g){fl.className='flash good';fl.textContent='+1';void fl.offsetWidth;fl.classList.add('on')}else if(fl&&t.bad>G.b){fl.className='flash bad';fl.innerHTML='NO REP<small>'+esc(t.last?t.last.why:'')+'</small>';void fl.offsetWidth;fl.classList.add('on')}G.g=t.good;G.b=t.bad}
+/* zoom the camera out as far as it goes (about half the old zoom) so the whole body fits */
+async function widest(stream){try{const tr=stream.getVideoTracks()[0];const c=tr.getCapabilities?tr.getCapabilities():{};if(c.zoom&&c.zoom.min!=null){const cur=(tr.getSettings().zoom)||1;await tr.applyConstraints({advanced:[{zoom:Math.max(c.zoom.min,cur*0.5)}]})}}catch(e){}}
 async function liveAccept(){
  const id=++scanId;M8.accepted=true;M8.st='live';renderArena();
  const note=t=>{const n=$('#pnote');if(n)n.textContent=t};
- try{liveStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:720},height:{ideal:1280}},audio:false})}
+ try{liveStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',aspectRatio:{ideal:4/3},width:{ideal:1280}},audio:false})}
  catch(e){if(id!==scanId||!M8)return;M8.st='camerr';M8.err=e&&e.name==='NotAllowedError'?'Camera access is blocked for this site. On iPhone, tap the page icon at the left of the address bar, then Website Settings, and set Camera to Allow. If you opened moglifter from WhatsApp or another app, open it in Safari instead. Then tap Try again.':'Your camera could not start ('+esc((e&&e.name)||'error')+'). Close other apps that use the camera, then tap Try again.';renderArena();return}
  if(id!==scanId||!M8){stopLive();return}
+ await widest(liveStream);
  const v=$('#lv');v.srcObject=liveStream;try{await v.play()}catch(e){}
  note('Starting the tracker…');
  const G={g:0,b:0};let countdownOn=true;

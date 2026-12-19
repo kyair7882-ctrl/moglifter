@@ -166,7 +166,7 @@
     const ctx = pv.getContext('2d');
     const W = pv.width, H = pv.height;
     ctx.clearRect(0, 0, W, H);
-    const vw = v.videoWidth, vh = v.videoHeight, cs = Math.max(W / vw, H / vh), cx = (W - vw * cs) / 2, cy = (H - vh * cs) / 2;
+    const vw = v.videoWidth, vh = v.videoHeight, cs = Math.min(W / vw, H / vh), cx = (W - vw * cs) / 2, cy = (H - vh * cs) / 2;
     const toPx = p => [((p[1] * 192 - map.ox) / map.sc) * cs + cx, ((p[0] * 192 - map.oy) / map.sc) * cs + cy];
     ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.strokeStyle = '#ff7a1a'; ctx.fillStyle = '#ffffff';
     for (const [a, b] of BONES) { if (kp[a][2] < 0.25 || kp[b][2] < 0.25) continue; const p = toPx(kp[a]), q = toPx(kp[b]); ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); }
