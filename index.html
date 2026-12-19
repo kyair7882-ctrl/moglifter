@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>moglifter</title>
-<meta name="claude:search" content="moglifter is a gym tracker app with a clean white home page of three linked circles for tracking, ranks and 1v1s: browse popular exercises with a front and back body map of the muscles each one trains, log sets with weight and reps, and watch progress charts. Lifts earn ranks from Bronze to Powerlifter based on strength relative to bodyweight. A ranked mode films your 60-second pushup, pullup or situp set, checks your form with pose tracking so bad reps do not count, and pits you against other players with chess-style Elo ratings and a leaderboard. Dark gym look with red and amber accents.">
+<meta name="claude:search" content="moglifter is a gym tracker app with a clean white home page of three linked circles for tracking, ranks and 1v1s: browse popular exercises with a front and back body map of the muscles each one trains, log sets with weight and reps, and watch progress charts. Lifts earn ranks from Bronze to Powerlifter based on the pounds you lift. A ranked mode films your 60-second pushup or pullup set, checks your form with pose tracking so bad reps do not count, and pits you against other players with chess-style Elo ratings and a leaderboard. Dark gym look with red and amber accents.">
 <style>
 /* moglifter: Apple-style system tokens (adapted from the apple-design skill's apple-style.css, MIT) */
 :root{color-scheme:light;
@@ -123,7 +123,7 @@ td.num,th.num{text-align:end;font-variant-numeric:tabular-nums}
 details summary{cursor:pointer;font-weight:600;font-size:17px;min-height:44px;display:flex;align-items:center}
 details p,details li{color:var(--label2);font-size:15px;line-height:20px}
 /* ranked */
-.evs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;margin-bottom:16px;background:var(--fill2);border-radius:14px;padding:3px}
+.evs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;margin-bottom:16px;background:var(--fill2);border-radius:14px;padding:3px}
 .evb{background:none;border:0;border-radius:11px;padding:10px 8px;text-align:center;min-height:56px}
 .evb .k{font-weight:700;font-size:17px;line-height:22px}
 .evb .e{color:var(--label2);font-size:13px}
@@ -397,7 +397,7 @@ nav button[aria-current=page]{color:#000!important}
   <div class="tiles" id="tiles" role="list"><button class="tile" data-go="exercises" data-i="0" role="listitem"><span class="ri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span><b>Track</b><span>Log your progress</span></button><button class="tile" data-go="ranks" data-i="1" role="listitem"><span class="ri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 8.5l1.3 2.7 3 .4-2.2 2 .6 3-2.7-1.5-2.7 1.5.6-3-2.2-2 3-.4z" fill="currentColor"/></svg></span><b>Rank up</b><span>Bronze to Powerlifter</span></button><button class="tile" data-go="ranked" data-i="2" role="listitem"><span class="ri"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 20c.6-3.4 2.8-5.5 5.5-5.5s4.9 2.1 5.5 5.5M10.5 20c.6-3.4 2.8-5.5 5.5-5.5s4.9 2.1 5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><b>1v1</b><span>Live matches</span></button></div>
   <div class="hstats" id="hstats"></div>
   <button class="btn wgo" data-go="exercises">Get Started</button>
-  <p class="note" style="margin-top:10px;font-size:12px">Version 27</p>
+  <p class="note" style="margin-top:10px;font-size:12px">Version 28</p>
  </div>
 </section>
 <section id="v-exercises" class="view">
@@ -469,9 +469,9 @@ nav button[aria-current=page]{color:#000!important}
  <details class="card"><summary>What's real and what's simulated</summary>
   <ul>
    <li id="li-rec">When a match is found, you accept or decline it. Accepting starts a 3, 2, 1 countdown, then your phone camera opens and you record your set. Uploading an old video is not allowed: the app only takes a video recorded after the countdown. Quitting after you accept counts as a loss.</li>
-   <li>Each match is one set of up to 60 seconds. The app watches the video with a pose-tracking model (MoveNet) and counts only reps with good form. A rep with bad form, like a half push-up, a sagging back, a pull-up where your chin stays under the bar or a half sit-up, is a "no rep" and doesn't count.</li>
+   <li>Each match is one set of up to 60 seconds. The app watches the video with a pose-tracking model (MoveNet) and counts only reps with good form. A rep with bad form, like a half push-up, a sagging back, or a pull-up where your chin stays under the bar, is a "no rep" and doesn't count.</li>
    <li id="li-vid">Your video is checked inside your own browser. It is never uploaded or saved, and no other player can see it. You can't see your opponent's video either, only their verified rep count after you finish.</li>
-   <li>The form check is automatic and can make mistakes, mostly when the camera angle is bad. For push-ups it works from the front (phone on the floor facing you), where it tracks how far your shoulders drop toward your hands, or from the side, where it measures your elbow angle and checks that your body stays straight. Sit-ups need a side view.</li>
+   <li>The form check is automatic and can make mistakes, mostly when the camera angle is bad. For push-ups it works from the front (phone on the floor facing you), where it tracks how far your shoulders drop toward your hands, or from the side, where it measures your elbow angle and checks that your body stays straight.</li>
    <li>Your opponent is a real player when someone else with access to this page has played the same event. You race their last verified set (a "ghost" match), not a live video call. During your match their score climbs at an even pace, because only their final total is saved. Only your rating changes from that match.</li>
    <li>When no real player is available, you face a bot. Bots are marked BOT, their reps are simulated from their rating, and they never appear on the leaderboard.</li>
    <li>Ratings use the chess Elo formula: everyone starts at 1000, beating a higher-rated opponent earns more points, and losing to a lower-rated one costs more. New players move faster (K = 40 for the first 10 games, then 24).</li>
@@ -481,7 +481,7 @@ nav button[aria-current=page]{color:#000!important}
 </section>
 </main>
 
-<script src="form.js?v=27"></script>
+<script src="form.js?v=28"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -682,7 +682,7 @@ function renderRanks(){
 $('#tEx').addEventListener('change',e=>{S.rankEx=e.target.value;renderRanks();snap()});
 
 /* ---------- ranked ---------- */
-const EVS={pushups:{n:'Push-ups',base:14},pullups:{n:'Pull-ups',base:5},situps:{n:'Sit-ups',base:16}};
+const EVS={pushups:{n:'Push-ups',base:14},pullups:{n:'Pull-ups',base:5}};
 const BOTN=['Iron Ivy','Atlas','Chalk Hands','Rep Machine','Spotter Sam','Plate Pete','Kettle Kim','Barbell Bo','Grip Gus','Squat Sue','Lunge Lou','Deadlift Dee'];
 const BOTS=BOTN.map((n,i)=>({name:n,elo:700+i*90}));
 const blank=()=>({handle:'',elo:{pushups:1000,pullups:1000,situps:1000},games:{},wins:{},losses:{},draws:{},best:{},last:{},hist:[]});
@@ -789,7 +789,7 @@ let hT;$('#handle').addEventListener('input',e=>{const v=e.target.value.replace(
 
 
 /* ---------- home ---------- */
-function renderHome(){const o=overall();const n=allSets().length;const p=me();const best=Math.max(...['pushups','pullups','situps'].map(k=>p.elo[k]));const el=$('#hstats');if(!el)return;el.innerHTML=`<div><b>${n}</b><span>sets logged</span></div><div><b style="color:${o?TIERS[o.i].tc:'inherit'}">${o?TIERS[o.i].name:'Unranked'}</b><span>your rank</span></div><div><b>${Math.round(best)}</b><span>best Elo</span></div>`}
+function renderHome(){const o=overall();const n=allSets().length;const p=me();const best=Math.max(...Object.keys(EVS).map(k=>p.elo[k]));const el=$('#hstats');if(!el)return;el.innerHTML=`<div><b>${n}</b><span>sets logged</span></div><div><b style="color:${o?TIERS[o.i].tc:'inherit'}">${o?TIERS[o.i].name:'Unranked'}</b><span>your rank</span></div><div><b>${Math.round(best)}</b><span>best Elo</span></div>`}
 $('#v-home').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)location.hash=b.dataset.go});
 
 /* ---------- home tiles: 1 2 3 -> 2 3 1 ---------- */
