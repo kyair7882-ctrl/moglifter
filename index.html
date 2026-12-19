@@ -442,7 +442,7 @@ nav button[aria-current=page]{color:#000!important}
   <button class="hyou" id="hyou" data-go="ranked" aria-label="Your profile"></button>
   <div class="hstats" id="hstats"></div>
   <button class="btn wgo" data-go="exercises">Get Started</button>
-  <p class="note" style="margin-top:10px;font-size:12px">Version 36</p>
+  <p class="note" style="margin-top:10px;font-size:12px">Version 37</p>
  </div>
 </section>
 <section id="v-exercises" class="view">
@@ -526,8 +526,8 @@ nav button[aria-current=page]{color:#000!important}
 </section>
 </main>
 
-<script src="config.js?v=36"></script>
-<script src="form.js?v=36"></script>
+<script src="config.js?v=37"></script>
+<script src="form.js?v=37"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -541,10 +541,12 @@ const M={chest:'Chest',shoulders:'Shoulders',biceps:'Biceps',triceps:'Triceps',f
 const EX=[
 ['bench','Bench press','Chest','chest','triceps shoulders','w',405],
 ['incline','Incline bench press','Chest','chest shoulders','triceps','w',345],
+['decline','Decline bench press','Chest','chest','triceps shoulders','w',425],
 ['dbbench','Dumbbell bench press','Chest','chest','triceps shoulders','d',150],
 ['dbfly','Dumbbell fly','Chest','chest','shoulders','d',75],
 ['chestpress','Machine chest press','Chest','chest','triceps shoulders','w',400],
 ['cable','Cable crossover','Chest','chest','shoulders','w',120],
+['pecdeck','Pec deck','Chest','chest','shoulders','w',300],
 ['pushup','Push-up','Chest','chest triceps','shoulders abs','r',80],
 ['dip','Dip','Chest','chest triceps','shoulders','r',40],
 ['deadlift','Deadlift','Back','lowerback glutes hamstrings','traps forearms quads upperback','w',635],
@@ -572,10 +574,16 @@ const EX=[
 ['dbpress','Dumbbell shoulder press','Shoulders','shoulders','triceps','d',125],
 ['arnold','Arnold press','Shoulders','shoulders','triceps','d',110],
 ['lateral','Lateral raise','Shoulders','shoulders','traps','d',65],
+['frontraise','Front raise','Shoulders','shoulders','chest','d',65],
 ['reardelt','Rear delt fly','Shoulders','shoulders upperback','','d',55],
 ['curl','Barbell curl','Arms','biceps','forearms','w',185],
 ['dbcurl','Dumbbell curl','Arms','biceps','forearms','d',85],
 ['hammer','Hammer curl','Arms','biceps forearms','','d',95],
+['inclinecurl','Incline dumbbell curl (45° bench)','Arms','biceps','forearms','d',65],
+['preacher','Preacher curl','Arms','biceps','forearms','w',160],
+['cablecurl','Cable curl','Arms','biceps','forearms','w',170],
+['conccurl','Concentration curl','Arms','biceps','forearms','d',75],
+['kickback','Triceps kickback','Arms','triceps','shoulders','d',60],
 ['pushdown','Triceps pushdown','Arms','triceps','','w',170],
 ['skull','Skull crusher','Arms','triceps','','w',160],
 ['cgbench','Close-grip bench press','Arms','triceps chest','shoulders','w',365],
