@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>moglifter</title>
+<meta name="claude:search" content="moglifter is a gym tracker app with a clean white home page of three linked circles for tracking, ranks and 1v1s: browse popular exercises with a front and back body map of the muscles each one trains, log sets with weight and reps, and watch progress charts. Lifts earn ranks from Bronze to Powerlifter based on strength relative to bodyweight. A ranked mode films your 60-second pushup, pullup or situp set, checks your form with pose tracking so bad reps do not count, and pits you against other players with chess-style Elo ratings and a leaderboard. Dark gym look with red and amber accents.">
+<style>
+/* moglifter: Apple-style system tokens (adapted from the apple-design skill's apple-style.css, MIT) */
+:root{color-scheme:light;
+--bg:#fff;--cell:#f5f5f7;--cell2:#fff;
+--label:#000;--label2:rgba(60,60,67,.76);--label3:rgba(60,60,67,.45);
+--sep:rgba(60,60,67,.29);--fill:rgba(120,120,128,.2);--fill2:rgba(120,120,128,.12);
+--accent:#000;--accent-fill:#000;--accent-text:#1d1d1f;
+--red:#ff3b30;--amber:#ff9500;--good:#1f7a35;--goodfill:#34c759;
+--glass:rgba(255,255,255,.62);--glass-b:rgba(255,255,255,.7);
+--m-off:#d1d1d6;--m-neutral:#e5e5ea;--m-hl:#8e8e93;
+--t0:#9a5a21;--t1:#5b6570;--t2:#137a3c;--t3:#c4000f;--t4:#0a5aa0;
+--panel:var(--cell);--panel2:var(--cell2);--line:var(--sep);--ink:var(--label);--mute:var(--label2);--off:var(--fill);
+--font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+--r-md:14px;--r-lg:22px}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--label);font:17px/1.35 var(--font);-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3{font-family:var(--font);letter-spacing:-.01em}
+h2{font-size:22px;line-height:28px;font-weight:700;margin:0 0 12px}
+h3{font-size:17px;font-weight:600;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+/* toolbar + navigation */
+.top{position:sticky;top:0;z-index:20;background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border-bottom:.5px solid var(--sep)}
+.bar{max-width:1180px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:12px;min-height:52px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:20px;letter-spacing:-.02em;line-height:1}
+.logo b{color:var(--accent-text)}
+.plat{display:flex;gap:6px;align-items:center;margin-inline-start:auto}
+nav{display:flex;gap:2px}
+nav button{display:flex;align-items:center;justify-content:center;gap:6px;border:0;background:none;color:var(--label2);font-weight:600;min-height:44px;min-width:44px;border-radius:12px;padding:0 14px}
+nav button svg{width:22px;height:22px;flex:none}
+nav button[aria-current=page]{color:var(--accent-text);background:var(--fill2)}
+@media(max-width:899px){
+ nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:30;width:min(92vw,380px);justify-content:space-around;padding:4px;border-radius:30px;background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border:.5px solid var(--glass-b);box-shadow:0 8px 30px rgba(0,0,0,.18)}
+ nav button{flex:1;flex-direction:column;gap:2px;font-size:11px;font-weight:500;border-radius:24px;padding:6px 0}
+ nav button[aria-current=page]{background:var(--fill2)}
+ main{padding-bottom:calc(env(safe-area-inset-bottom) + 110px)!important}
+}
+@media(min-width:900px){nav{position:sticky;top:60px;z-index:19;width:max-content;margin:10px auto 0;background:var(--fill2);border-radius:14px;padding:3px}nav button{font-size:15px}nav button[aria-current=page]{background:var(--cell);box-shadow:0 1px 2px rgba(0,0,0,.12),0 3px 8px rgba(0,0,0,.06)}}
+main{max-width:1180px;margin:0 auto;padding:8px 16px 48px}
+.lt{font-size:34px;line-height:41px;font-weight:800;letter-spacing:-.02em;margin:12px 4px 14px}
+.view{display:none}.view.on{display:block}
+/* grouped content */
+.card{background:var(--cell);border-radius:var(--r-lg);padding:18px;margin-bottom:16px;border:0}
+.note{color:var(--label2);font-size:15px;line-height:20px;margin:8px 0 0}
+label{display:block;font-size:13px;color:var(--label2);font-weight:500}
+input,select{display:block;width:100%;margin-top:4px;background:var(--cell2);border:0;border-radius:10px;padding:10px 12px;min-height:44px;font-size:17px;color:var(--label)}
+input::placeholder{color:var(--label3)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--accent-fill);color:#fff;border:0;border-radius:var(--r-md);padding:0 20px;min-height:50px;font-weight:600;font-size:17px;transition:transform .15s ease-out,opacity .15s ease-out}
+.btn:active{transform:scale(.97);opacity:.85}
+.btn.alt{background:var(--fill2);color:var(--accent-text)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.chips{display:flex;gap:6px;overflow-x:auto;margin-top:10px;padding-bottom:2px;scrollbar-width:none}
+.chip{flex:none;background:var(--fill2);border:0;border-radius:999px;padding:0 14px;min-height:36px;font-size:15px;font-weight:500;color:var(--label);position:relative}
+.chip::before{content:"";position:absolute;inset:-4px 0}
+.chip.on{background:var(--label);color:var(--cell)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:6px;vertical-align:middle}
+.tag{font-size:13px;font-weight:600;border-radius:999px;padding:3px 10px;white-space:nowrap;background:var(--fill2)}
+/* exercises */
+.ex-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
+.detail h1{font-size:28px;line-height:34px;font-weight:700;margin:2px 0 0}
+.detail .cat{color:var(--accent-text);font-weight:600;font-size:13px;text-transform:none}
+.mus{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 10px;font-size:15px}
+#bodyFig svg{width:100%;height:auto;display:block;max-height:58vh}
+#bodyFig [data-m]{cursor:pointer;transition:opacity .15s}#bodyFig [data-m]:hover{opacity:.8}
+.logbox{background:var(--cell2);border-radius:18px;padding:14px;margin:14px 0}
+.logbox h2{font-size:17px;line-height:22px;margin:0 0 8px}
+.row4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.logbox input{background:var(--cell)}
+.logbox .btn{margin-top:12px;width:100%}
+.cmp{background:var(--cell2);border-radius:18px;padding:14px;margin-bottom:14px}
+.cmp .ch{font-weight:600;font-size:17px;line-height:22px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin-top:10px}
+.kpis div{background:var(--cell);border-radius:12px;padding:10px 12px}
+.kpis b{display:block;font-size:22px;line-height:28px;font-weight:700;font-variant-numeric:tabular-nums}
+.kpis .note{margin:0;font-size:13px}
+.up{color:var(--good);font-weight:600}.down{color:var(--accent-text);font-weight:600}.same{color:var(--label2);font-weight:600}
+.rk{display:flex;justify-content:space-between;gap:12px;align-items:end;margin-top:16px}
+.rk b{display:block;font-size:22px;line-height:28px;font-weight:700}
+.prog{height:8px;background:var(--fill2);border-radius:99px;overflow:hidden;margin-top:8px}
+.prog i{display:block;height:100%;border-radius:99px}
+.chart-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 6px}
+.chart-head h2{margin:0;font-size:20px}.chart-head select{width:auto;max-width:100%;margin:0}
+#chart svg{display:block;width:100%}
+.day{border-top:.5px solid var(--sep);padding:12px 0}
+.dh{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.set{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0;font-size:15px;font-variant-numeric:tabular-nums}
+.x{background:var(--fill2);border:0;border-radius:999px;color:var(--label2);min-width:36px;min-height:36px;position:relative}
+.x::before{content:"";position:absolute;inset:-4px}
+.pr{color:var(--t4);font-weight:700;font-size:13px}
+.side .card{padding:6px 16px 14px}.side h2{margin:12px 0 6px}
+.exrow{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:start;background:none;border:0;border-bottom:.5px solid var(--sep);padding:11px 2px;min-height:56px;color:var(--label)}
+.exrow::after{content:"";flex:none;width:8px;height:8px;border-right:2px solid var(--label3);border-top:2px solid var(--label3);transform:rotate(45deg);margin-inline-start:4px}
+.exrow:last-child{border-bottom:0}
+.exrow.on{background:var(--fill2);border-radius:12px}
+.exrow .n{font-weight:600;font-size:17px}
+.exrow .m{color:var(--label2);font-size:13px;line-height:18px}
+.m.last{color:var(--accent-text)}
+#exList{max-height:70vh;overflow:auto;margin-top:8px}
+/* ranks */
+.badge{display:flex;align-items:center;gap:18px}
+.badge svg{width:min(36vw,160px);height:auto;flex:none}
+.badge .t{font-weight:800;font-size:34px;line-height:41px;letter-spacing:-.02em}
+.ladder{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:3px;margin:0 0 6px}
+.ladder div{height:30px;border-radius:7px;opacity:.25;display:flex;align-items:center;justify-content:center;font:700 13px var(--font);color:#111}
+.ladder div.got{opacity:1}.ladder div.cur{outline:3px solid var(--label);outline-offset:1px}
+.lgroups{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;margin:0 0 16px;font-size:13px;font-weight:600;color:var(--label2);text-align:center}
+.rank-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:start;padding:9px 6px;border-bottom:.5px solid var(--sep)}
+th{color:var(--label2);font-weight:500;font-size:13px}
+td.num,th.num{text-align:end;font-variant-numeric:tabular-nums}
+.me td{font-weight:700}
+details summary{cursor:pointer;font-weight:600;font-size:17px;min-height:44px;display:flex;align-items:center}
+details p,details li{color:var(--label2);font-size:15px;line-height:20px}
+/* ranked */
+.evs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;margin-bottom:16px;background:var(--fill2);border-radius:14px;padding:3px}
+.evb{background:none;border:0;border-radius:11px;padding:10px 8px;text-align:center;min-height:56px}
+.evb .k{font-weight:700;font-size:17px;line-height:22px}
+.evb .e{color:var(--label2);font-size:13px}
+.evb.on{background:var(--cell);box-shadow:0 1px 2px rgba(0,0,0,.12),0 3px 8px rgba(0,0,0,.06)}
+.ranked-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start}
+.arena{min-height:420px;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.big{font-weight:800;font-size:80px;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.mid{font-weight:700;font-size:28px;line-height:34px}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center;margin:14px 0}
+.vs .p{background:var(--cell2);border-radius:14px;padding:14px}
+.vs .p b{display:block;font-size:22px;line-height:1.2;overflow-wrap:anywhere}
+.acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.win{color:var(--good)}.loss{color:var(--accent-text)}.draw{color:var(--t4)}
+.bot{font-size:11px;font-weight:700;background:var(--fill);color:var(--label);border-radius:5px;padding:1px 6px;margin-inline-start:6px;white-space:nowrap}
+.hist-m{font-size:15px;color:var(--label2);margin-top:12px;text-align:start}
+.hist-m div{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:.5px solid var(--sep)}
+.cdn{font-size:160px}
+.rec{font-size:20px;min-height:56px;padding:0 32px;border-radius:999px}
+/* match screen: always dark, it sits over video */
+.match{position:relative;width:100%;max-width:460px;margin:10px auto;border-radius:28px;overflow:hidden;background:#000;color:#fff;text-align:start;min-height:420px;--label:#fff;--label2:rgba(235,235,245,.7);--sep:rgba(84,84,88,.65);--fill2:rgba(120,120,128,.24);--cell:#1c1c1e;--cell2:#2c2c2e;--accent-text:#ff6961;--good:#30d158}
+.match video{display:block;width:100%;height:auto}
+.match canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.match.lobby,.match.final{background:#1c1c1e;min-height:0}
+.match.final .hud,.match.lobby .hud{position:static}
+.hud{position:absolute;inset:0 0 auto 0;margin:10px;padding:10px 12px;border-radius:22px;background:rgba(30,30,32,.62);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border:.5px solid rgba(255,255,255,.14)}
+.htitle{text-align:center;font-size:12px;font-weight:600;color:rgba(235,235,245,.7)}
+.hrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto minmax(0,1fr);gap:6px;align-items:center;margin-top:4px}
+.pl{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+.pl b{font-weight:600;font-size:15px;line-height:1.15;overflow-wrap:anywhere}
+.hex{width:50px;height:56px}
+.sh{display:flex;flex-direction:column;align-items:center}.sh svg{width:24px;height:28px}.sh b{font-weight:700;font-size:13px;font-variant-numeric:tabular-nums}
+.clock{font-weight:700;font-size:32px;min-width:66px;text-align:center;font-variant-numeric:tabular-nums}
+.srow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;margin-top:8px}
+.sc{font-weight:800;font-size:32px;min-width:30px;text-align:center;font-variant-numeric:tabular-nums}
+.tug{height:10px;border-radius:99px;background:#ff453a;overflow:hidden}.tug i{display:block;height:100%;background:#30d158;transition:width .25s;border-right:3px solid #fff}
+.meter{position:absolute;right:10px;top:42%;display:flex;flex-direction:column;align-items:center;gap:4px;color:#fff;font-weight:600;font-size:13px;text-shadow:0 1px 3px #000}
+.mtube{position:relative;width:16px;height:150px;border-radius:99px;background:rgba(0,0,0,.5);border:2px solid rgba(255,255,255,.3);display:flex;align-items:flex-end;overflow:hidden}
+.mtube i{display:block;width:100%;background:#ff7a1a;transition:height .15s}
+.mtube em{position:absolute;left:-4px;right:-4px;height:3px;background:#fff;border-radius:2px;bottom:85%;z-index:1}
+.flash{position:absolute;left:0;right:0;top:46%;text-align:center;font-weight:800;font-size:56px;opacity:0;pointer-events:none;text-shadow:0 2px 10px #000}
+.flash small{display:block;font-weight:600;font-size:15px}
+.flash.good{color:#30d158}.flash.bad{color:#ff453a}
+.flash.on{animation:pop .9s ease-out}
+@keyframes pop{0%{opacity:0;transform:scale(.6)}20%{opacity:1;transform:scale(1.1)}70%{opacity:1}100%{opacity:0;transform:scale(1)}}
+.ana{position:absolute;left:10px;right:44px;bottom:10px;background:rgba(30,30,32,.7);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-radius:14px;padding:8px 10px;font-size:13px;color:rgba(235,235,245,.75)}.ana .prog{margin:0 0 6px;background:rgba(120,120,128,.36)}
+.resbox{padding:18px;text-align:center}
+.match.live video,.match.live canvas{transform:scaleX(-1)}.match.live{min-height:520px}
+.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:150px;color:#fff;text-shadow:0 4px 24px rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .2s}.ov.show{opacity:1}
+.seen{position:absolute;left:12px;right:44px;bottom:64px;text-align:center;font-weight:600;font-size:15px;color:#fff;text-shadow:0 1px 4px #000}
+.welcome{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 24px) 24px calc(env(safe-area-inset-bottom) + 24px);overflow:auto;animation:wIn .35s cubic-bezier(.32,.72,0,1)}
+.welcome[hidden]{display:none!important}
+@keyframes wIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.wbox{width:100%;max-width:420px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:22px}
+.wicon{width:96px;height:96px;border-radius:22px;background:var(--accent-fill);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(215,0,21,.28)}.wicon svg{width:58px;height:58px}
+.wbox h1{font-size:34px;line-height:41px;font-weight:800;letter-spacing:-.02em;margin:0}
+.wlist{list-style:none;margin:6px 0 10px;padding:0;display:flex;flex-direction:column;gap:22px;text-align:start;width:100%}
+.wlist li{display:flex;gap:16px;align-items:flex-start}
+.wi{flex:none;width:40px;height:40px;color:var(--accent-text);display:flex;align-items:center;justify-content:center}.wi svg{width:34px;height:34px}
+.wlist b{display:block;font-size:17px;line-height:22px;font-weight:600}
+.wlist span span{display:block;color:var(--label2);font-size:15px;line-height:20px;margin-top:2px}
+.wgo{width:100%;min-height:52px}
+.about{background:none;border:0;color:var(--accent-text);min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;margin-inline-start:auto;border-radius:12px}.about svg{width:24px;height:24px}
+.plat{margin-inline-start:0!important}
+@media(prefers-reduced-motion:reduce){.welcome{animation:none}}
+.logo b{color:#6e6e73}
+.detail .cat{color:#6e6e73!important}
+.down,.loss{color:#c4000f!important}
+.m.last{color:#3a3a3c!important}
+.wicon{background:#000!important;box-shadow:0 10px 30px rgba(0,0,0,.18)!important}
+.wi{color:#1d1d1f!important}
+.welcome{background:#fff!important}
+.wbox h1{color:#000}
+.wgo{background:#000!important;color:#fff!important;border-radius:14px}
+nav button[aria-current=page]{color:#000!important}
+.match.live .loss,.match#match .loss{color:#ff6961!important}
+.match.lobby,.match.final{background:#fff;color:#000;--label:#000;--label2:rgba(60,60,67,.76);--cell:#f5f5f7;--cell2:#fff;--accent-text:#1d1d1f;border:.5px solid rgba(60,60,67,.18)}
+.match.lobby .hud,.match.final .hud{background:#f5f5f7;border:0;-webkit-backdrop-filter:none;backdrop-filter:none;color:#000}
+.match.lobby .htitle,.match.final .htitle{color:rgba(60,60,67,.76)}
+.match.lobby .hex polygon,.match.final .hex polygon{fill:#fff}.match.lobby .hex text,.match.final .hex text{fill:#000}
+.match.lobby .sh path:first-child,.match.final .sh path:first-child{fill:#fff}
+.match.final .loss{color:#c4000f!important}.match.final .win{color:#1f7a35}
+.top{background:rgba(255,255,255,.8)!important}
+.home{max-width:560px;margin:0 auto;padding:28px 4px 10px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px}
+.wicon{width:88px;height:88px;border-radius:22px;background:#000;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(0,0,0,.18)}.wicon svg{width:54px;height:54px}
+.htl{font-size:40px;line-height:46px;font-weight:800;letter-spacing:-.03em;margin:4px 0 0}
+.hsub{color:var(--label2);font-size:17px;line-height:22px;margin:0 0 8px;max-width:30ch}
+.tiles{--g:24px;position:relative;width:100%;max-width:540px;height:200px;margin:10px auto 8px}
+/* Only transform, translate and opacity animate, so the browser can run it on the GPU without repainting. */
+.tile{position:absolute;left:0;top:18px;width:calc((100% - 2 * var(--g))/3);height:156px;border-radius:24px;border:0;background:#fff;color:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px;box-shadow:0 1px 2px rgba(0,0,0,.06),0 14px 32px rgba(0,0,0,.12);transform:translate3d(calc(var(--s,0) * (100% + var(--g))),0,0);transition:transform .6s cubic-bezier(.32,.72,0,1),opacity .4s;animation:bob 3.6s ease-in-out infinite;will-change:transform,translate;backface-visibility:hidden}
+.tile::before{content:"";position:absolute;inset:0;border-radius:inherit;background:#000;opacity:0;transition:opacity .35s ease-out}
+.tile::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 22px 44px rgba(0,0,0,.26);opacity:0;transition:opacity .35s ease-out}
+.tile>*{position:relative;z-index:1}
+.tile[data-i="1"]{animation-delay:-1.2s}.tile[data-i="2"]{animation-delay:-2.4s}
+@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -10px}}
+.tile.mid{color:#fff;transform:translate3d(calc(var(--s,0) * (100% + var(--g))),0,0) scale(1.06)}
+.tile.mid::before,.tile.mid::after{opacity:1}
+.tile.mid>span:last-child{color:rgba(255,255,255,.78)}
+.tile .ri svg{width:30px;height:30px}
+.tile b{font-size:18px;line-height:22px;font-weight:700}
+.tile>span:last-child{font-size:13px;line-height:17px;color:rgba(60,60,67,.82)}
+.tile:active{opacity:.85}
+.tiles:hover .tile,.tiles:focus-within .tile{animation-play-state:paused}
+@media(max-width:420px){.tiles{--g:16px}.tile b{font-size:16px;line-height:20px}.tile>span:last-child{font-size:12px;line-height:15px}.tile .ri svg{width:26px;height:26px}}
+@media(prefers-reduced-motion:reduce){.tile{animation:none}}
+.hstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;margin-top:6px}
+.hstats div{background:var(--cell);border-radius:16px;padding:12px 8px}
+.hstats b{display:block;font-size:20px;line-height:25px;font-weight:700;font-variant-numeric:tabular-nums}
+.hstats span{font-size:13px;color:var(--label2)}
+.wgo{width:100%;max-width:400px;min-height:52px;background:#000!important;color:#fff!important}
+
+/* rank-up animation (transform and opacity only) */
+.rankup{position:fixed;inset:0;z-index:70;background:#07070b;color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;opacity:0;transition:opacity .2s;overflow:hidden}
+.rankup.on{opacity:1}
+.rankup[hidden]{display:none!important}
+.rubg{position:absolute;left:50%;top:42%;width:900px;height:900px;margin:-450px 0 0 -450px;border-radius:50%;background:radial-gradient(closest-side,var(--ru-glow) 0%,transparent 70%);opacity:.25;transform:scale(.6);transition:opacity .6s,transform .9s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.rankup.charge .rubg{opacity:.45;transform:scale(.8)}
+.rankup.pop .rubg{opacity:.9;transform:scale(1)}
+.rubox{position:relative;width:100%;max-width:400px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
+.rucap{font-size:44px;line-height:48px;font-weight:900;letter-spacing:.02em;font-style:italic;text-transform:uppercase;color:#fff;text-shadow:0 0 24px var(--ru-glow),0 4px 0 rgba(0,0,0,.5);opacity:0;transform:scale(2.4)}
+.rankup.pop .rucap{animation:slam .45s cubic-bezier(.2,1.4,.4,1) .1s forwards}
+@keyframes slam{0%{opacity:0;transform:scale(2.4)}60%{opacity:1;transform:scale(.92)}100%{opacity:1;transform:scale(1)}}
+.rustage{position:relative;width:280px;height:280px;flex:none}
+.rustage>*{position:absolute;left:0;top:0;width:100%;height:100%}
+.rurays{border-radius:50%;background:repeating-conic-gradient(from 0deg,var(--ru-ray) 0deg 9deg,transparent 9deg 24deg);-webkit-mask-image:radial-gradient(closest-side,#000 25%,transparent 100%);mask-image:radial-gradient(closest-side,#000 25%,transparent 100%);opacity:0;transform:scale(.4) rotate(0);will-change:transform,opacity}
+.rankup.pop .rurays{animation:raysIn .6s cubic-bezier(.2,.9,.3,1) forwards,spin 14s linear .6s infinite}
+@keyframes raysIn{to{opacity:.85;transform:scale(1.35) rotate(30deg)}}
+@keyframes spin{from{opacity:.85;transform:scale(1.35) rotate(30deg)}to{opacity:.85;transform:scale(1.35) rotate(390deg)}}
+.ruhalo{border-radius:50%;background:radial-gradient(closest-side,var(--ru-glow) 0%,transparent 75%);opacity:0;transform:scale(.5)}
+.rankup.charge .ruhalo{animation:charge 1.2s ease-in forwards}
+@keyframes charge{to{opacity:.9;transform:scale(1)}}
+.rankup.pop .ruhalo{animation:pulse 1.6s ease-in-out infinite alternate;opacity:.9;transform:scale(1)}
+@keyframes pulse{from{opacity:.65;transform:scale(.92)}to{opacity:1;transform:scale(1.08)}}
+.rurings i{position:absolute;left:50%;top:50%;width:200px;height:200px;margin:-100px 0 0 -100px;border-radius:50%;border:4px solid var(--ru-ray);opacity:0;transform:scale(.3)}
+.rankup.pop .rurings i{animation:ring .8s cubic-bezier(.1,.7,.3,1) forwards}
+.rankup.pop .rurings i+i{animation-delay:.12s}
+@keyframes ring{0%{opacity:1;transform:scale(.3)}100%{opacity:0;transform:scale(1.9)}}
+.ruold,.runew{display:flex;align-items:center;justify-content:center}
+.ruold svg,.runew svg{width:220px;height:220px}
+.ruold{will-change:transform,opacity}
+.ruold.tick{animation:tick .22s cubic-bezier(.2,1.6,.4,1)}
+@keyframes tick{0%{transform:scale(.82)}100%{transform:scale(1)}}
+.rankup.charge .ruold>div{animation:shake .09s linear infinite}
+.ruold>div{display:flex}
+@keyframes shake{0%{transform:translate(0,0)}25%{transform:translate(2px,-1px)}50%{transform:translate(-2px,1px)}75%{transform:translate(1px,2px)}100%{transform:translate(0,0)}}
+.rankup.pop .ruold{animation:smash .25s ease-out forwards}
+@keyframes smash{to{opacity:0;transform:scale(1.7)}}
+.runew{opacity:0;transform:scale(.2);will-change:transform,opacity}
+.rankup.pop .runew{animation:popin .7s cubic-bezier(.2,1.5,.35,1) forwards}
+@keyframes popin{0%{opacity:0;transform:scale(.2) rotate(-12deg)}55%{opacity:1;transform:scale(1.22) rotate(3deg)}78%{transform:scale(.95) rotate(-1deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+.runew>div{display:flex}
+.rankup.done .runew>div{animation:bob 2.4s ease-in-out infinite alternate}
+@keyframes bob{from{transform:translateY(-5px)}to{transform:translateY(5px)}}
+.rankup.pop .runew .shine{animation:shine .9s ease-in-out .55s forwards}
+@keyframes shine{from{transform:translateX(0)}to{transform:translateX(300px)}}
+.runew .lvst{opacity:0;transform-box:fill-box;transform-origin:center;transform:scale(0)}
+.rankup.pop .runew .lvst{animation:star .4s cubic-bezier(.2,1.8,.4,1) forwards}
+@keyframes star{to{opacity:1;transform:scale(1)}}
+.ruspark{pointer-events:none}
+.ruspark i{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;opacity:0;will-change:transform,opacity}
+.ruspark i svg{width:100%;height:100%;display:block}
+.ruspark i.cf{width:8px;height:14px;margin:-7px 0 0 -4px;border-radius:2px;background:var(--c)}
+.rankup.pop .ruspark i{animation:burst 1.1s cubic-bezier(.15,.75,.3,1) forwards}
+@keyframes burst{0%{opacity:0;transform:translate(0,0) scale(.3) rotate(0)}10%{opacity:1}75%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1) rotate(var(--r))}}
+.ruflash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.rankup.pop .ruflash{animation:flash .45s ease-out}
+@keyframes flash{0%{opacity:.95}100%{opacity:0}}
+.rulb{font-size:20px;font-weight:700;color:rgba(255,255,255,.72);font-variant-numeric:tabular-nums;min-height:26px}
+.rulb b{font-size:34px;font-weight:900;color:#fff;letter-spacing:-.01em}
+.rut{font-size:40px;line-height:46px;font-weight:900;margin:2px 0 0;color:var(--ru-name);text-shadow:0 0 22px var(--ru-glow);opacity:0;transform:scale(.4)}
+.rankup.pop .rut{animation:namepop .55s cubic-bezier(.2,1.6,.4,1) .25s forwards}
+@keyframes namepop{0%{opacity:0;transform:scale(.4)}60%{opacity:1;transform:scale(1.15)}100%{opacity:1;transform:scale(1)}}
+.rusub{color:rgba(255,255,255,.8);font-size:17px;line-height:22px;margin:4px 0 0;opacity:0;transform:translateY(10px);transition:opacity .35s,transform .35s}
+.rankup.done .rusub{opacity:1;transform:none}
+.ruok{width:100%;background:#fff!important;color:#000!important;margin-top:12px;opacity:0;transform:translateY(10px);transition:opacity .35s .1s,transform .35s .1s}
+.rankup.done .ruok{opacity:1;transform:none}
+@media(max-height:700px){.rustage{width:220px;height:220px}.ruold svg,.runew svg{width:170px;height:170px}.rucap{font-size:34px;line-height:38px}.rut{font-size:32px;line-height:38px}}
+@media(prefers-reduced-motion:reduce){.rankup *,.rankup{animation:none!important;transition:none!important}.rankup.pop .rucap,.rankup.pop .rut,.rankup.pop .runew,.rankup.pop .runew .lvst,.rankup.done .rusub,.rankup.done .ruok{opacity:1;transform:none}.rankup.pop .ruold,.ruspark,.rurings,.ruflash{display:none}.rankup.pop .rurays{opacity:.6;transform:scale(1.3)}.runew .shine{display:none}}
+[hidden],input[hidden]{display:none!important}
+@media(max-width:860px){.ex-grid,.rank-grid,.ranked-grid{grid-template-columns:minmax(0,1fr)}#exList{max-height:none}.ladder div{font-size:0}.big{font-size:72px}}
+@media(max-width:600px){.row4{grid-template-columns:repeat(2,minmax(0,1fr))}.lt{font-size:30px;line-height:36px}.cdn{font-size:130px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.flash.on{animation:none;opacity:1}}
+@media(prefers-reduced-transparency:reduce){.top,nav,.hud,.ana{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--cell)}.hud,.ana{background:#1c1c1e}}
+</style>
+</head>
+<body>
+<header class="top"><div class="bar">
+<div class="logo"><svg width="28" height="28" viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="9" width="5" height="16" rx="1.5" fill="var(--accent)"/><rect x="6" y="5" width="5" height="24" rx="1.5" fill="var(--accent)"/><rect x="11" y="15" width="12" height="4" fill="currentColor"/><rect x="23" y="5" width="5" height="24" rx="1.5" fill="var(--accent)"/><rect x="28" y="9" width="5" height="16" rx="1.5" fill="var(--accent)"/></svg>mog<b>lifter</b></div>
+
+<div class="plat"><claude-people></claude-people><claude-comment></claude-comment><claude-share></claude-share></div>
+</div></header>
+<div class="rankup" id="rankup" role="dialog" aria-modal="true" aria-labelledby="ruTitle" hidden>
+ <div class="rubg"></div>
+ <div class="rubox">
+  <div class="rucap" id="ruCap">Rank up</div>
+  <div class="rustage"><div class="rurays"></div><div class="ruhalo"></div><div class="rurings"><i></i><i></i></div><div class="ruold" id="ruOld"></div><div class="runew" id="ruNew"></div><div class="ruspark" id="ruSpark"></div></div>
+  <div class="rulb" id="ruLb" aria-live="polite"></div>
+  <h2 id="ruTitle" class="rut"></h2>
+  <p class="rusub" id="ruSub"></p>
+  <button class="btn ruok" id="ruOk">Continue</button>
+ </div>
+ <div class="ruflash"></div>
+</div>
+
+<nav aria-label="Sections">
+<button data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7M6 9.5V20h4.5v-5.5h3V20H18V9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg><span>Home</span></button><button data-tab="exercises"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>Exercises</span></button><button data-tab="ranks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 8.5l1.3 2.7 3 .4-2.2 2 .6 3-2.7-1.5-2.7 1.5.6-3-2.2-2 3-.4z" fill="currentColor"/></svg><span>Ranks</span></button><button data-tab="ranked"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4l6 6M19 4l-6 6M8 17l-3 3M16 17l3 3M7 14l3 3M17 14l-3 3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M4 3h3l9 9-2 2zM20 3h-3l-9 9 2 2z" fill="currentColor" opacity=".25"/></svg><span>Ranked</span></button>
+</nav>
+<main>
+<section id="v-home" class="view">
+ <div class="home">
+  <div class="wicon"><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="9" width="5" height="16" rx="1.5" fill="#fff"/><rect x="6" y="5" width="5" height="24" rx="1.5" fill="#fff"/><rect x="11" y="15" width="12" height="4" fill="#fff"/><rect x="23" y="5" width="5" height="24" rx="1.5" fill="#fff"/><rect x="28" y="9" width="5" height="16" rx="1.5" fill="#fff"/></svg></div>
+  <h1 class="htl">moglifter</h1>
+  <p class="hsub">Lift, track and rank up. Then prove it in a 1v1.</p>
+  <div class="tiles" id="tiles" role="list"><button class="tile" data-go="exercises" data-i="0" role="listitem"><span class="ri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span><b>Track</b><span>Log your progress</span></button><button class="tile" data-go="ranks" data-i="1" role="listitem"><span class="ri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 8.5l1.3 2.7 3 .4-2.2 2 .6 3-2.7-1.5-2.7 1.5.6-3-2.2-2 3-.4z" fill="currentColor"/></svg></span><b>Rank up</b><span>Bronze to Powerlifter</span></button><button class="tile" data-go="ranked" data-i="2" role="listitem"><span class="ri"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 20c.6-3.4 2.8-5.5 5.5-5.5s4.9 2.1 5.5 5.5M10.5 20c.6-3.4 2.8-5.5 5.5-5.5s4.9 2.1 5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><b>1v1</b><span>Live matches</span></button></div>
+  <div class="hstats" id="hstats"></div>
+  <button class="btn wgo" data-go="exercises">Get Started</button>
+ </div>
+</section>
+<section id="v-exercises" class="view">
+ <div class="lt" role="heading" aria-level="1">Exercises</div>
+ <div class="ex-grid">
+  <div class="card detail" id="detail">
+   <div class="cat" id="exCat"></div>
+   <h1 id="exName">Bench press</h1>
+   <div class="mus" id="exMus"></div>
+   <div id="bodyFig"></div>
+   <p class="note">Tap a muscle on the body to list every exercise that trains it.</p>
+   <form id="logForm" class="logbox" novalidate>
+    <h2>Log a set</h2>
+    <div class="row4">
+     <label id="wWrap"><span id="wLbl">Weight (lb)</span><input id="fW" type="number" inputmode="decimal" min="0" step="2.5" placeholder="135"></label>
+     <label><span id="rLbl">Reps</span><input id="fR" type="number" inputmode="numeric" min="1" step="1" placeholder="8"></label>
+     <label>Sets<input id="fN" type="number" inputmode="numeric" min="1" max="20" value="1"></label>
+     <label>Date<input id="fD" type="date"></label>
+    </div>
+    <button class="btn" id="addBtn">Add</button>
+    <p id="logMsg" class="note" role="status"></p>
+   </form>
+   <div id="cmp"></div>
+   <div class="chart-head"><h2>Progress</h2><span class="note" id="chartNote"></span></div>
+   <div id="chart"></div>
+   <div id="exRank"></div>
+   <h2 style="margin-top:18px">Your sessions</h2>
+   <div id="sess"></div>
+  </div>
+  <div class="side">
+   <div class="card"><h2>Today's workout</h2><div id="todayW"></div><p class="note" id="storeNote"></p></div>
+   <div class="card">
+    <h2>Exercise library</h2>
+    <input id="q" type="search" placeholder="Search 48 popular exercises" aria-label="Search exercises">
+    <div class="chips" id="cats"></div>
+    <div class="chips" id="mchips"></div>
+    <div id="exList"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section id="v-ranks" class="view">
+ <div class="lt" role="heading" aria-level="1">Ranks</div>
+ <div class="card"><div class="badge" id="badge"></div><div class="acts" style="justify-content:flex-start;margin-top:14px"><button class="btn alt" id="ruPlay">Play my rank animation</button></div></div>
+ <div class="ladder" id="ladder"></div>
+ <div class="lgroups"><span>Bronze</span><span>Silver</span><span>Rat</span><span>Gym Rat</span><span>Powerlifter</span></div>
+ <div class="rank-grid">
+  <div class="card"><h2>Your lifts</h2><div id="myRanks"></div></div>
+  <div class="card"><div class="chart-head"><h2>What each rank takes</h2><select id="tEx" aria-label="Exercise for rank thresholds"></select></div><div id="thr"></div></div>
+ </div>
+ <details class="card"><summary>How ranks work</summary>
+  <p>There are 15 ranks: Bronze 1 to 3, Silver 1 to 3, Rat 1 to 3, Gym Rat 1 to 3 and Powerlifter 1 to 3. Within each tier, 1 is the lowest and 3 the highest.</p>
+  <p>For weighted lifts, your best set is turned into an estimated one-rep max in pounds with the Epley formula (weight × (1 + reps ÷ 30)). Each lift has a Powerlifter 3 target, such as 405 lb on bench, 545 lb on squat and 635 lb on deadlift. The other ranks start at set shares of that target, from 25% for Bronze 2 up to 100% for Powerlifter 3. Dumbbell lifts count the weight of one dumbbell.</p>
+  <p>For bodyweight moves like push-ups, pull-ups and sit-ups, the rank comes from your best reps in one set (or seconds for the plank), against a target such as 80 push-ups or 30 pull-ups.</p>
+  <p>Your overall rank is the average of your five best-ranked exercises. The targets are tough gym standards picked for moglifter, not an official federation table.</p>
+ </details>
+</section>
+
+<section id="v-ranked" class="view">
+ <div class="lt" role="heading" aria-level="1">Ranked</div>
+ <div class="evs" id="evs"></div>
+ <div class="ranked-grid">
+  <div class="card arena" id="arena" aria-live="polite"></div>
+  <input type="file" id="vidCam" accept="video/*" capture="user" hidden aria-label="Record a video of your set">
+  <div class="card"><h2>Leaderboard</h2><div id="board"></div></div>
+ </div>
+ <div class="card"><label for="handle">Your player name</label><input id="handle" maxlength="20" placeholder="Pick a name other players will see"><p class="note" id="connNote">Connecting…</p></div>
+ <details class="card"><summary>What's real and what's simulated</summary>
+  <ul>
+   <li id="li-rec">When a match is found, you accept or decline it. Accepting starts a 3, 2, 1 countdown, then your phone camera opens and you record your set. Uploading an old video is not allowed: the app only takes a video recorded after the countdown. Quitting after you accept counts as a loss.</li>
+   <li>Each match is one set of up to 60 seconds. The app watches the video with a pose-tracking model (MoveNet) and counts only reps with good form. A rep with bad form, like a half push-up, a sagging back, a pull-up where your chin stays under the bar or a half sit-up, is a "no rep" and doesn't count.</li>
+   <li id="li-vid">Your video is checked inside your own browser. It is never uploaded or saved, and no other player can see it. You can't see your opponent's video either, only their verified rep count after you finish.</li>
+   <li>The form check is automatic and can make mistakes, mostly when the camera angle is bad. For push-ups it works from the front (phone on the floor facing you), where it tracks how far your shoulders drop toward your hands, or from the side, where it measures your elbow angle and checks that your body stays straight. Sit-ups need a side view.</li>
+   <li>Your opponent is a real player when someone else with access to this page has played the same event. You race their last verified set (a "ghost" match), not a live video call. During your match their score climbs at an even pace, because only their final total is saved. Only your rating changes from that match.</li>
+   <li>When no real player is available, you face a bot. Bots are marked BOT, their reps are simulated from their rating, and they never appear on the leaderboard.</li>
+   <li>Ratings use the chess Elo formula: everyone starts at 1000, beating a higher-rated opponent earns more points, and losing to a lower-rated one costs more. New players move faster (K = 40 for the first 10 games, then 24).</li>
+   <li>Ratings and names are shared with everyone who can open this page and is signed in to Claude. Your workout log stays private to you.</li>
+  </ul>
+ </details>
+</section>
+</main>
+
+<script src="form.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmtDate=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})};
+const n0=v=>Math.round(v).toLocaleString();
+
+const M={chest:'Chest',shoulders:'Shoulders',biceps:'Biceps',triceps:'Triceps',forearms:'Forearms',abs:'Abs',obliques:'Obliques',traps:'Traps',upperback:'Upper back',lats:'Lats',lowerback:'Lower back',glutes:'Glutes',quads:'Quads',hamstrings:'Hamstrings',calves:'Calves'};
+/* E = Powerlifter 3 target: estimated 1-rep max in lb for weighted lifts (per dumbbell for 'd'), best reps for 'r', seconds for 's' */
+const EX=[
+['bench','Bench press','Chest','chest','triceps shoulders','w',405],
+['incline','Incline bench press','Chest','chest shoulders','triceps','w',345],
+['dbbench','Dumbbell bench press','Chest','chest','triceps shoulders','d',150],
+['dbfly','Dumbbell fly','Chest','chest','shoulders','d',75],
+['chestpress','Machine chest press','Chest','chest','triceps shoulders','w',400],
+['cable','Cable crossover','Chest','chest','shoulders','w',120],
+['pushup','Push-up','Chest','chest triceps','shoulders abs','r',80],
+['dip','Dip','Chest','chest triceps','shoulders','r',40],
+['deadlift','Deadlift','Back','lowerback glutes hamstrings','traps forearms quads upperback','w',635],
+['pullup','Pull-up','Back','lats','biceps upperback forearms','r',30],
+['chinup','Chin-up','Back','lats biceps','upperback forearms','r',30],
+['row','Barbell row','Back','upperback lats','biceps lowerback shoulders','w',315],
+['pulldown','Lat pulldown','Back','lats','biceps upperback','w',300],
+['cablerow','Seated cable row','Back','upperback lats','biceps','w',315],
+['dbrow','Dumbbell row','Back','lats upperback','biceps','d',175],
+['tbar','T-bar row','Back','upperback lats','biceps lowerback','w',345],
+['facepull','Face pull','Back','shoulders upperback','traps','w',130],
+['shrug','Barbell shrug','Back','traps','forearms','w',600],
+['squat','Back squat','Legs','quads glutes','hamstrings lowerback abs','w',545],
+['frontsquat','Front squat','Legs','quads','glutes abs upperback','w',445],
+['legpress','Leg press','Legs','quads glutes','hamstrings','w',1000],
+['hack','Hack squat','Legs','quads','glutes','w',600],
+['rdl','Romanian deadlift','Legs','hamstrings glutes','lowerback forearms','w',495],
+['lunge','Dumbbell lunge','Legs','quads glutes','hamstrings calves','d',130],
+['bss','Bulgarian split squat','Legs','quads glutes','hamstrings','d',130],
+['legext','Leg extension','Legs','quads','','w',300],
+['legcurl','Leg curl','Legs','hamstrings','calves','w',220],
+['hipthrust','Hip thrust','Legs','glutes','hamstrings','w',635],
+['calf','Standing calf raise','Legs','calves','','w',500],
+['ohp','Overhead press','Shoulders','shoulders','triceps traps','w',255],
+['dbpress','Dumbbell shoulder press','Shoulders','shoulders','triceps','d',125],
+['arnold','Arnold press','Shoulders','shoulders','triceps','d',110],
+['lateral','Lateral raise','Shoulders','shoulders','traps','d',65],
+['reardelt','Rear delt fly','Shoulders','shoulders upperback','','d',55],
+['curl','Barbell curl','Arms','biceps','forearms','w',185],
+['dbcurl','Dumbbell curl','Arms','biceps','forearms','d',85],
+['hammer','Hammer curl','Arms','biceps forearms','','d',95],
+['pushdown','Triceps pushdown','Arms','triceps','','w',170],
+['skull','Skull crusher','Arms','triceps','','w',160],
+['cgbench','Close-grip bench press','Arms','triceps chest','shoulders','w',365],
+['ohext','Overhead triceps extension','Arms','triceps','','w',110],
+['wristcurl','Wrist curl','Arms','forearms','','w',135],
+['situp','Sit-up','Core','abs','obliques','r',100],
+['crunch','Crunch','Core','abs','obliques','r',120],
+['legraise','Hanging leg raise','Core','abs','obliques forearms','r',40],
+['twist','Russian twist','Core','obliques','abs','r',100],
+['cablecrunch','Cable crunch','Core','abs','obliques','w',220],
+['plank','Plank','Core','abs','obliques shoulders','s',420]
+].map(([id,name,cat,p,s,t,E])=>({id,name,cat,p:p.split(' '),s:s?s.split(' '):[],t,E:Math.round(E*1.3/5)*5}));
+const EXM=Object.fromEntries(EX.map(e=>[e.id,e]));
+const CATS=['Chest','Back','Legs','Shoulders','Arms','Core'];
+const isW=e=>e.t==='w'||e.t==='d';
+const unit=e=>e.t==='s'?'s':'reps';
+
+const TN=['Bronze','Silver','Rat','Gym Rat','Powerlifter'];
+const TC=['#c9824a','#c3cbd4','#2fbf6b','#ff3b30','#7fd8ff'];
+const TIERS=[];TN.forEach((n,g)=>[1,2,3].forEach(k=>TIERS.push({name:n+' '+k,c:TC[g],tc:'var(--t'+g+')',g})));
+const METAL=[{l:'#ffd9b0',m:'#c9824a',d:'#7a4018',r:'#3f1d07',g:'#ff9a4a'},{l:'#ffffff',m:'#c3cbd4',d:'#66727e',r:'#2c333b',g:'#bfe3ff'},{l:'#c4f7d8',m:'#2fbf6b',d:'#0f6b37',r:'#06331b',g:'#3dff8f'},{l:'#ffc1b8',m:'#ff3b30',d:'#9a0f08',r:'#4a0502',g:'#ff4d3d'},{l:'#ffffff',m:'#a8ecff',d:'#2f86d9',r:'#0b2a57',g:'#7fe0ff'}];
+const F=[0,.2,.25,.3,.35,.4,.45,.5,.55,.6,.65,.7,.8,.9,1];
+
+/* ---------- state ---------- */
+const S={tab:'exercises',sel:'bench',q:'',mf:'',cat:'',rankEx:'bench',ev:'pushups',days:{},player:null,players:[],cloud:false,logReady:true,canShare:false,allSess:false};
+let db=null,uid=null,col=null,pcol=null;
+const LK='moglifter-v1';
+const loadLocal=()=>{try{return JSON.parse(localStorage.getItem(LK)||'{}')}catch(e){return {}}};
+const saveLocal=()=>{try{const o=loadLocal();if(!S.cloud)o.days=S.days;if(!S.canShare)o.player=S.player;localStorage.setItem(LK,JSON.stringify(o))}catch(e){}};
+{const o=loadLocal();S.days=o.days||{};S.player=o.player||null}
+
+const queues={};
+const enqueue=(k,fn)=>{queues[k]=(queues[k]||Promise.resolve()).then(fn).catch(err=>{console.warn(err);if(k==='player')setConn('Your rating could not be saved to the shared board just now. It is kept on this device.');else msg('That change could not be saved. Check your connection and try again.')})};
+
+/* ---------- maths ---------- */
+/* sets saved before pounds were used have no unit and were kilograms */
+const lb=s=>s.u==='lb'?+s.w||0:(+s.w||0)*2.20462;
+const e1rm=(w,r)=>r<=1?w:w*(1+Math.min(r,12)/30);
+const setVal=(e,s)=>isW(e)?e1rm(lb(s),+s.r||0):+s.r||0;
+const allSets=()=>Object.entries(S.days).flatMap(([d,a])=>a.map(s=>({...s,d})));
+function bestVal(id){let b=null;const e=EXM[id];for(const s of allSets()){if(s.ex!==id)continue;const v=setVal(e,s);if(b===null||v>b.v)b={v,s}}return b}
+const r5=v=>Math.round(v/5)*5;
+function thresholds(e){return F.map(f=>isW(e)?r5(e.E*f):Math.round(e.E*f))}
+function tierOf(e,v){const t=thresholds(e);let i=0;for(let k=1;k<15;k++)if(t[k]>0&&v>=t[k])i=k;return i}
+function exRank(id){const b=bestVal(id);if(!b)return null;const e=EXM[id];const t=thresholds(e);const i=tierOf(e,b.v);const nx=i<14?t[i+1]:null;const frac=nx===null?1:Math.max(0,Math.min(1,(b.v-t[i])/((nx-t[i])||1)));return {i,v:b.v,s:b.s,frac,nx}}
+function overall(){const r=EX.map(e=>({e,r:exRank(e.id)})).filter(x=>x.r).sort((a,b)=>(b.r.i+b.r.frac)-(a.r.i+a.r.frac));if(!r.length)return null;const top=r.slice(0,5);const avg=top.reduce((a,x)=>a+x.r.i+x.r.frac,0)/top.length;return {i:Math.min(14,Math.floor(avg)),frac:avg-Math.floor(avg),n:r.length,top}}
+const fmtW=v=>{const x=Math.round(v*2)/2;return (Number.isInteger(x)?x:x.toFixed(1))+' lb'};
+const fmtV=(e,v)=>isW(e)?fmtW(v):Math.round(v)+' '+unit(e);
+function sessions(id){const e=EXM[id];return Object.keys(S.days).filter(d=>S.days[d].some(s=>s.ex===id)).sort().reverse().map(d=>{const sets=S.days[d].map((s,i)=>({...s,i})).filter(s=>s.ex===id);let top=null,best=0,vol=0,reps=0;for(const s of sets){const v=setVal(e,s);if(v>best)best=v;reps+=+s.r||0;if(isW(e)){vol+=lb(s)*(+s.r||0);if(!top||lb(s)>lb(top)||(lb(s)===lb(top)&&+s.r>+top.r))top=s}else if(!top||+s.r>+top.r)top=s}return {d,sets,top,best,vol,reps}})}
+function summary(e,sets){const g=[];for(const s of sets){const k=isW(e)?fmtW(lb(s))+'|'+s.r:String(s.r);const last=g[g.length-1];if(last&&last.k===k)last.n++;else g.push({k,n:1,s})}return g.map(x=>x.n+' × '+x.s.r+(e.t==='s'?' s':'')+(isW(e)?' @ '+fmtW(lb(x.s)):'')).join(', ')}
+
+/* ---------- body map (muscle shapes adapted from react-body-highlighter, MIT License, © 2020 GV79) ---------- */
+const BODY={"f":[["chest",["51.8 41.6 51 55.1 58 58 67.8 55.5 70.6 47.3 62 41.6","29.8 46.5 31.4 55.5 40.8 58 48.2 55.1 47.8 42 37.6 42"]],["obliques",["68.6 63.3 67.3 57.1 58.8 59.6 60 64.1 60.4 83.3 65.7 78.8 66.5 69.8","33.9 78.4 33.1 71.8 31 63.3 32.2 57.1 40.8 59.2 39.2 63.3 39.2 83.7"]],["abs",["56.3 59.2 58 64.1 58.4 78 58.4 92.7 56.3 98.4 55.1 104.1 51.4 107.8 51 84.5 50.6 67.3 51 57.1","43.7 58.8 48.6 57.1 49 67.3 48.6 84.5 48.2 107.3 44.5 103.7 40.8 91.4 40.8 78.4 41.2 64.5"]],["biceps",["16.7 68.2 18 71.4 22.9 66.1 29 53.9 27.8 49.4 20.4 55.9","71.4 49.4 70.2 54.7 76.3 66.1 81.6 71.8 82.9 69 78.8 55.5"]],["triceps",["69.4 55.5 69.4 61.6 75.9 72.7 77.6 70.2 75.5 67.3","22.4 69.4 29.8 55.5 29.8 60.8 22.9 73.1"]],["",["55.5 23.7 50.6 33.5 50.6 39.2 61.6 40 70.6 44.9 69.4 36.7 63.3 35.1 58.4 30.6","29 44.9 30.2 37.1 36.3 35.1 41.2 30.2 44.5 24.5 49 33.9 48.6 39.2 38 39.6"]],["shoulders",["78.4 53.1 79.6 47.8 79.2 41.2 75.9 38 71 36.3 72.2 42.9 71.4 47.3","28.2 47.3 21.2 53.1 20 47.8 20.4 40.8 24.5 37.1 28.6 37.1 26.9 43.3"]],["",["42.4 2.9 40 11.8 42 19.6 46.1 23.3 49.8 25.3 54.7 22.4 57.6 19.2 59.2 10.2 57.1 2.4 49.8 0"]],["",["52.7 110.2 54.3 124.9 60 110.2 62 100 64.9 94.3 60 92.7 56.7 104.5","47.8 110.6 44.9 125.3 42 115.9 40.4 113.1 39.6 107.3 38 102.4 34.7 93.9 39.6 92.2 41.6 99.2 43.7 105.3"]],["quads",["34.7 98.8 37.1 108.2 37.1 127.8 34.3 137.1 31 132.7 29.4 120 28.2 111.4 29.4 100.8 32.2 94.7","63.3 105.7 64.5 100 66.9 94.7 70.2 101.2 71 111.8 68.2 133.1 65.3 137.6 62.4 128.6 62 111.4","38.8 129.4 38.4 112.2 41.2 118.4 44.5 129.4 42.9 135.1 40 146.1 36.3 146.5 35.5 140","59.6 145.7 55.5 129 60.8 113.9 61.2 130.2 64.1 139.6 62.9 146.5","32.7 138.4 26.5 145.7 25.7 136.7 25.7 127.3 26.9 114.3 29.4 133.5","71.8 113.1 73.9 124.1 73.9 140.4 72.7 145.7 66.5 138.4 70.2 133.5"]],["",["33.9 140 34.7 143.3 35.5 147.3 36.3 151 35.1 156.7 29.8 156.7 27.3 152.7 27.3 147.3 30.2 144.1","65.7 140 72.2 147.8 72.2 152.2 69.8 157.1 64.9 156.7 62.9 151"]],["calves",["71.4 160.4 73.5 153.5 76.7 161.2 79.6 167.8 78.4 187.8 79.6 195.5 74.7 195.5","24.9 194.7 27.8 164.9 28.2 160.4 26.1 154.3 24.9 157.6 22.4 161.6 20.8 167.8 22 188.2 20.8 195.5","72.7 195.1 69.8 159.2 65.3 158.4 64.1 162.4 64.1 165.3 65.7 177.1","35.5 158.4 35.9 162.4 35.9 166.9 35.1 172.2 35.1 176.7 32.2 182 30.6 187.3 26.9 194.7 27.3 187.8 28.2 180.4 28.6 175.5 29 169.8 29.8 164.1 30.2 158.8"]],["forearms",["6.1 88.6 10.2 75.1 14.7 70.2 16.3 74.3 19.2 73.5 4.5 97.6 0 100","84.5 69.8 83.3 73.5 80 73.1 95.1 98.4 100 100.4 93.5 89.4 89.8 76.3","77.6 72.2 77.6 77.6 80.4 84.1 85.3 89.8 92.2 101.2 94.7 99.6","6.9 101.2 13.5 90.6 18.8 84.1 21.6 77.1 21.2 71.8 4.9 98.8"]]],"b":[["",["50.6 0 46 0.9 40.9 5.5 40.4 12.8 45.1 20 55.7 20 59.1 13.6 59.6 4.7 55.7 1.3"]],["traps upperback",["44.7 21.7 47.7 21.7 47.2 38.3 47.7 64.7 38.3 53.2 35.3 40.9 31.1 36.6 39.1 33.2 43.8 27.2","52.3 21.7 55.7 21.7 56.6 27.2 60.9 32.8 68.9 36.6 64.7 40.4 61.7 53.2 52.3 64.7 53.2 38.3"]],["shoulders",["29.4 37 23 39.1 17.4 44.3 18.3 53.6 24.3 49.4 27.2 46.4","71.1 37 78.3 39.6 82.6 44.7 81.7 53.6 74.9 48.9 72.3 45.1"]],["lats upperback",["31.1 38.7 28.1 48.9 28.5 55.3 34 75.3 47.2 71.1 47.2 66.4 36.6 54 33.6 41.3","68.9 38.7 71.9 49.4 71.5 56.2 66 75.3 52.8 71.1 52.8 66.4 63.4 54.5 66.4 41.7"]],["triceps",["26.8 49.8 17.9 55.7 14.5 72.3 16.6 81.7 21.7 63.8 26.8 55.7","73.6 50.2 82.1 55.7 86 73.2 83.4 82.1 77.9 63 73.2 55.7","26.8 58.3 26.8 68.5 23 75.3 19.1 77.4 22.6 65.5","72.8 58.3 77 64.7 80.4 77.4 76.6 75.3 72.8 68.9"]],["lowerback",["47.7 72.8 34.5 77 35.3 83.4 49.4 102.1 46.8 83","52.3 72.8 65.5 77 64.7 83.4 50.6 102.1 53.2 83.8"]],["forearms",["86.4 75.7 91.1 83.4 93.2 94 100 106.4 96.2 104.3 88.1 89.4 84.3 83.8","13.6 75.7 8.9 83.8 6.8 93.6 0 106.4 3.8 104.3 12.3 88.5 15.7 83","81.3 79.6 77.4 77.9 79.1 84.7 91.1 103.8 93.2 108.9 94.5 104.7","18.7 79.6 22.1 77.9 20.9 84.3 9.4 103 6.8 108.5 5.1 104.7"]],["glutes",["44.7 99.6 30.2 108.5 29.8 118.7 31.5 126 47.2 121.3 49.4 114.9","55.3 99.1 51.1 114.5 52.3 120.9 68.1 126 69.8 119.1 69.4 108.5"]],["",["48.1 123 44.7 123 41.3 125.5 45.1 144.3 48.5 135.7 48.9 129.4","51.9 122.6 55.7 123.4 59.1 126 54.9 144.3 51.9 136.2 51.1 129.4"]],["hamstrings",["28.9 122.1 31.1 129.4 36.6 126 35.3 135.3 34.5 150.2 29.4 158.3 28.9 146.8 27.7 141.3 27.2 131.5","71.5 121.7 69.4 128.9 63.8 126 65.5 136.6 66.4 150.2 71.1 158.3 71.5 147.7 72.8 142.1 73.6 131.9","38.7 125.5 44.3 146 40.4 166.8 36.2 152.8 37 135.3","61.7 125.5 63.4 136.2 64.3 153.2 60 166.8 56.2 146.4"]],["",["34.5 153.2 31.1 159.1 33.6 166.4 37.4 162.6","66.4 153.6 63 163 66.8 166.4 69.4 159.1"]],["calves",["29.4 160.4 28.5 167.2 24.7 179.6 23.8 192.8 25.5 197 28.5 193.2 29.8 180 31.9 171.1 31.9 166.8","37.4 165.1 35.3 167.7 33.2 171.9 31.1 180.4 30.2 191.9 34 200 38.7 190.6 39.1 168.9","63 165.1 61.3 168.5 61.7 190.6 66.4 199.6 70.6 191.9 68.9 179.6 66.8 170.2","70.6 160.4 72.3 168.5 75.7 179.1 76.6 192.8 74.5 196.6 72.3 193.6 70.6 179.6 68.1 168.1"]],["calves",["28.5 195.7 30.2 195.7 33.6 201.7 30.6 220 28.5 213.6 26.8 198.3"]],["calves",["69.8 195.7 71.9 195.7 73.6 198.3 71.9 213.2 70.2 219.6 67.2 202.1"]]]};
+function bodySvg(p,s,hl){
+ const col=k=>{const ks=k?k.split(' '):[];if(ks.some(m=>p.includes(m)))return 'var(--red)';if(ks.some(m=>s.includes(m)))return 'var(--amber)';if(hl&&ks.includes(hl))return 'var(--m-hl)';return ks.length?'var(--m-off)':'var(--m-neutral)'};
+ const fig=(arr,label,tr)=>`<g transform="${tr}">${arr.map(([k,ps])=>ps.map(pt=>`<polygon points="${pt}" fill="${col(k)}"${k?` data-m="${k.split(' ')[0]}"`:''} stroke="var(--cell)" stroke-width=".6" stroke-linejoin="round">${k?`<title>${k.split(' ').map(m=>M[m]).join(' / ')}</title>`:''}</polygon>`).join('')).join('')}</g><text x="${label[1]}" y="206" text-anchor="middle" fill="var(--mute)" font-size="7" font-family="-apple-system,system-ui,sans-serif">${label[0]}</text>`;
+ return `<svg viewBox="0 0 230 210" role="img" aria-label="Muscles worked, front and back">${fig(BODY.f,['Front',62],'translate(12,0)')}${fig(BODY.b,['Back',168],'translate(124,0) scale(.887)')}</svg>`}
+
+/* ---------- tabs ---------- */
+const TABS=['home','exercises','ranks','ranked'];
+function show(t){if(t==='log')t='exercises';if(!TABS.includes(t))t='home';S.tab=t;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===t?'page':'false'));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t));if(t==='exercises')drawChart();if(t==='home')renderHome();if(t==='ranks')renderRanks();if(t==='ranked'){renderEvs();renderArena();renderBoard();if(isPhone())prepModel()}snap()}
+document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b){location.hash=b.dataset.tab}});
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+
+/* ---------- exercises + log ---------- */
+function syncForm(){const e=EXM[S.sel];$('#wWrap').style.display=isW(e)?'':'none';$('#rLbl').textContent=e.t==='s'?'Seconds':'Reps';$('#wLbl').textContent=e.t==='d'?'Weight per dumbbell (lb)':'Weight (lb)';
+ const ss=sessions(e.id);if(ss.length&&ss[0].top){const t=ss[0].top;if(isW(e))$('#fW').placeholder=String(Math.round(lb(t)*2)/2);$('#fR').placeholder=String(t.r)}else{$('#fW').placeholder='135';$('#fR').placeholder=e.t==='s'?'60':'8'}}
+function renderEx(){
+ const e=EXM[S.sel];
+ $('#exName').textContent=e.name;$('#exCat').textContent=e.cat+(e.t==='d'?' · weight is per dumbbell':'');
+ $('#exMus').innerHTML=e.p.map(m=>`<span><span class="dot" style="background:var(--red)"></span>${M[m]}</span>`).join('')+e.s.map(m=>`<span style="color:var(--mute)"><span class="dot" style="background:var(--amber)"></span>${M[m]}</span>`).join('');
+ $('#bodyFig').innerHTML=bodySvg(e.p,e.s,S.mf);
+ renderDetailData();renderList()}
+function delta(a,b,f){const d=a-b;const cls=d>0?'up':d<0?'down':'same';const s=d>0?'+':d<0?'−':'±';return `<span class="${cls}">${s}${f(Math.abs(d))}</span>`}
+function renderDetailData(){
+ const e=EXM[S.sel];const ss=sessions(e.id);const c=$('#cmp');
+ if(!ss.length)c.innerHTML=`<div class="cmp"><p class="note" style="margin:0">No ${esc(e.name.toLowerCase())} logged yet. Add your first set above, and next time you'll see how much you improved.</p></div>`;
+ else if(ss.length===1){const a=ss[0];c.innerHTML=`<div class="cmp"><div class="ch">${a.d===today()?'Today':esc(fmtDate(a.d))}: ${esc(summary(e,a.sets))}</div><p class="note" style="margin:6px 0 0">This is your first session. Log it again on another day to see your improvement.</p></div>`}
+ else{const a=ss[0],b=ss[1],first=ss[ss.length-1];const nextW=isW(e)&&a.top?{w:Math.round(lb(a.top)+5),r:a.top.r}:null;
+  c.innerHTML=`<div class="cmp"><div class="ch">${a.d===today()?'Today':esc(fmtDate(a.d))} vs last time (${esc(fmtDate(b.d))})</div><div class="kpis">${isW(e)?`<div><span class="note">Top set</span><b>${esc(fmtW(lb(a.top)))} × ${esc(a.top.r)}</b>${delta(lb(a.top),lb(b.top),fmtW)}</div><div><span class="note">Est. 1-rep max</span><b>${esc(fmtW(a.best))}</b>${delta(a.best,b.best,fmtW)}</div><div><span class="note">Volume</span><b>${n0(a.vol)} lb</b>${delta(a.vol,b.vol,v=>n0(v)+' lb')}</div>`:`<div><span class="note">Best set</span><b>${esc(a.top.r)} ${unit(e)}</b>${delta(+a.top.r,+b.top.r,v=>Math.round(v)+' '+unit(e))}</div><div><span class="note">Total</span><b>${esc(a.reps)} ${unit(e)}</b>${delta(a.reps,b.reps,v=>Math.round(v)+' '+unit(e))}</div>`}<div><span class="note">Sets</span><b>${a.sets.length}</b>${delta(a.sets.length,b.sets.length,v=>String(v))}</div></div><p class="note" style="margin:8px 0 0">Since your first session (${esc(fmtDate(first.d))}): ${delta(a.best,first.best,v=>isW(e)?fmtW(v):Math.round(v)+' '+unit(e))} on your best ${isW(e)?'estimated max':'set'}.${nextW?` Next time, try ${nextW.w} lb × ${esc(nextW.r)} or ${esc(fmtW(lb(a.top)))} × ${+a.top.r+1}.`:a.top?` Next time, try ${+a.top.r+1} ${unit(e)}.`:''}</p></div>`}
+ const r=exRank(e.id);
+ $('#exRank').innerHTML=r?`<div class="rk"><div><span class="note">Your rank on ${esc(e.name.toLowerCase())}</span><b style="color:${TIERS[r.i].tc}">${TIERS[r.i].name}</b></div><div class="note" style="text-align:end">Best ${esc(fmtV(e,r.v))}${r.nx!==null?`<br>${TIERS[r.i+1].name} at ${esc(fmtV(e,r.nx))}`:''}</div></div><div class="prog"><i style="width:${Math.round(r.frac*100)}%;background:${TIERS[r.i].c}"></i></div>`:'';
+ const shown=S.allSess?ss:ss.slice(0,5);
+ $('#sess').innerHTML=ss.length?shown.map(x=>`<div class="day"><div class="dh"><h3>${x.d===today()?'Today':esc(fmtDate(x.d))}</h3><span class="note">${x.sets.length} set${x.sets.length>1?'s':''} · ${x.reps} ${unit(e)}${isW(e)?' · '+n0(x.vol)+' lb volume':''}</span></div>${x.sets.map((s,k)=>`<div class="set"><span>Set ${k+1}: ${isW(e)?esc(fmtW(lb(s)))+' × ':''}${esc(s.r)}${e.t==='s'?' s':' reps'}${setVal(e,s)===bestVal(e.id).v?' <span class="pr">PB</span>':''}</span><button class="x" data-d="${esc(x.d)}" data-i="${s.i}" aria-label="Delete set ${k+1}">✕</button></div>`).join('')}</div>`).join('')+(ss.length>5?`<button class="btn alt" id="moreSess" style="margin-top:10px">${S.allSess?'Show fewer':'Show all '+ss.length+' sessions'}</button>`:''):'<p class="note">Your sets for this exercise will show here.</p>';
+ drawChart();renderToday();syncForm()}
+function renderToday(){
+ const d=today(),sets=S.days[d]||[];const ids=[...new Set(sets.map(s=>s.ex))].filter(id=>EXM[id]);
+ $('#todayW').innerHTML=ids.length?ids.map(id=>{const e=EXM[id];return `<button class="exrow" data-ex="${id}"><span><span class="n">${esc(e.name)}</span><br><span class="m">${esc(summary(e,sets.filter(s=>s.ex===id)))}</span></span></button>`}).join(''):'<p class="note">Nothing logged today. Pick an exercise and add your sets.</p>'}
+function lastLine(id){const ss=sessions(id);if(!ss.length)return '';return 'Last: '+summary(EXM[id],ss[0].sets)}
+function renderList(){
+ const q=S.q.trim().toLowerCase();
+ const list=EX.filter(e=>(!S.cat||e.cat===S.cat)&&(!S.mf||e.p.includes(S.mf)||e.s.includes(S.mf))&&(!q||e.name.toLowerCase().includes(q)||e.p.concat(e.s).some(m=>M[m].toLowerCase().includes(q))));
+ $('#exList').innerHTML=list.length?list.map(e=>{const r=exRank(e.id);const l=lastLine(e.id);return `<button class="exrow${e.id===S.sel?' on':''}" data-ex="${e.id}"><span><span class="n">${esc(e.name)}</span><br><span class="m">${e.p.map(m=>M[m]).join(', ')}${e.s.length?' · also '+e.s.map(m=>M[m]).join(', '):''}</span>${l?`<br><span class="m last">${esc(l)}</span>`:''}</span>${r?`<span class="tag" style="color:${TIERS[r.i].tc}">${TIERS[r.i].name}</span>`:''}</button>`}).join(''):'<p class="note">No exercise matches that search.</p>';
+ $('#cats').innerHTML=['All',...CATS].map(c=>`<button class="chip${(c==='All'?!S.cat:S.cat===c)?' on':''}" data-cat="${c}">${c}</button>`).join('');
+ $('#mchips').innerHTML=S.mf?`<button class="chip on" data-mf="">Muscle: ${M[S.mf]} ✕</button>`:''}
+function pick(id){if(!EXM[id])return;const changed=id!==S.sel;S.sel=id;S.allSess=false;if(changed){$('#fW').value='';$('#fR').value='';$('#fN').value='1';msg('')}renderEx();snap();if(matchMedia('(max-width:860px)').matches)$('#detail').scrollIntoView({behavior:'smooth'})}
+$('#q').addEventListener('input',e=>{S.q=e.target.value;renderList()});
+$('#cats').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(b){S.cat=b.dataset.cat==='All'?'':b.dataset.cat;renderList()}});
+$('#mchips').addEventListener('click',e=>{if(e.target.closest('[data-mf]')){S.mf='';renderEx()}});
+$('#exList').addEventListener('click',e=>{const b=e.target.closest('[data-ex]');if(b)pick(b.dataset.ex)});
+$('#todayW').addEventListener('click',e=>{const b=e.target.closest('[data-ex]');if(b)pick(b.dataset.ex)});
+$('#bodyFig').addEventListener('click',e=>{const m=e.target.closest('[data-m]');if(m){S.mf=S.mf===m.dataset.m?'':m.dataset.m;renderEx();$('#exList').scrollIntoView({behavior:'smooth',block:'nearest'})}});
+$('#tEx').innerHTML=CATS.map(c=>`<optgroup label="${c}">${EX.filter(e=>e.cat===c).map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join('')}</optgroup>`).join('');
+$('#fD').value=today();
+const msg=t=>{$('#logMsg').textContent=t};
+$('#logForm').addEventListener('submit',ev=>{
+ ev.preventDefault();
+ if(!S.logReady){msg('Still loading your saved log. Try again in a moment.');return}
+ const e=EXM[S.sel];const w=parseFloat($('#fW').value||$('#fW').placeholder);const r=parseInt($('#fR').value||$('#fR').placeholder,10);const n=Math.max(1,Math.min(20,parseInt($('#fN').value,10)||1));const d=$('#fD').value||today();
+ if(isW(e)&&!(w>=0)){msg('Enter the weight in pounds.');return}
+ if(!(r>0)){msg(e.t==='s'?'Enter how many seconds.':'Enter how many reps.');return}
+ const before=exRank(e.id);const prevBest=bestVal(e.id);
+ const add=Array.from({length:n},(_,k)=>({ex:e.id,w:isW(e)?w:0,u:'lb',r,t:Date.now()+k}));
+ S.days[d]=(S.days[d]||[]).concat(add);
+ saveDay(d);
+ const after=exRank(e.id);const v=isW(e)?e1rm(w,r):r;
+ let m='Added '+n+(n>1?' sets':' set')+': '+(isW(e)?fmtW(w)+' × ':'')+r+(e.t==='s'?' s':' reps')+'.';
+ if(!prevBest||v>prevBest.v)m+=' New personal best!';
+ const fromI=before?before.i:0;if(after&&after.i>fromI){m+=' You reached '+TIERS[after.i].name+'.';setTimeout(()=>playRankUp({from:fromI,to:after.i,title:TIERS[after.i].name,num:isW(e)?w:r,unit:isW(e)?'lb':unit(e),reps:isW(e)?r:0,sub:e.name+(isW(e)?': '+fmtW(w)+' × '+r+(r===1?' rep':' reps')+' counts as about '+fmtV(e,after.v)+' for one rep.':': '+fmtV(e,after.v)+' in one set.')+(after.nx!=null?' Next: '+TIERS[after.i+1].name+' at '+fmtV(e,after.nx)+(isW(e)?' for one rep':'')+'.':'')}),250)}
+ msg(m);refreshData()});
+function saveDay(d){
+ const sets=(S.days[d]||[]).slice();if(!sets.length)delete S.days[d];
+ if(S.cloud&&col){enqueue('d'+d,()=>sets.length?col.doc(d).set({sets}):col.doc(d).delete())}else saveLocal()}
+$('#sess').addEventListener('click',e=>{if(e.target.closest('#moreSess')){S.allSess=!S.allSess;renderDetailData();return}const b=e.target.closest('.x');if(!b)return;const d=b.dataset.d,i=+b.dataset.i;if(!S.days[d]||!S.days[d][i])return;S.days[d].splice(i,1);saveDay(d);refreshData();msg('Deleted that set.')});
+let ro=null;
+function drawChart(){
+ const el=$('#chart');if(!el.offsetParent)return;
+ const e=EXM[S.sel];const pts=sessions(e.id).slice().reverse().map(x=>({d:x.d,v:x.best}));
+ $('#chartNote').textContent=pts.length?(isW(e)?'Best estimated 1-rep max per session':'Best set per session'):'';
+ if(pts.length<2){el.innerHTML=`<p class="note">${pts.length?'Log another session to start your progress line.':'Your progress line starts after your first sessions.'}</p>`;el.style.minHeight='0';return}
+ el.style.minHeight='';
+ const W=el.clientWidth||600,H=200,pl=48,pr=14,pt=14,pb=30;
+ const vs=pts.map(p=>p.v);let lo=Math.min(...vs),hi=Math.max(...vs);if(hi===lo){lo=lo*.9;hi=hi*1.1||1}
+ const x=i=>pl+i*(W-pl-pr)/(pts.length-1);const y=v=>pt+(hi-v)*(H-pt-pb)/(hi-lo);
+ const line=pts.map((p,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(p.v).toFixed(1)).join(' ');
+ const ticks=[lo,(lo+hi)/2,hi];
+ el.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${ticks.map(t=>`<line x1="${pl}" x2="${W-pr}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${pl-6}" y="${y(t)+4}" text-anchor="end" fill="var(--mute)" font-size="12">${Math.round(t)}</text>`).join('')}<path d="${line} L${x(pts.length-1)} ${H-pb} L${x(0)} ${H-pb}Z" fill="var(--red)" opacity=".12"/><path d="${line}" fill="none" stroke="var(--red)" stroke-width="3" stroke-linejoin="round"/>${pts.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p.v)}" r="4.5" fill="var(--ink)"><title>${esc(fmtDate(p.d))}: ${esc(fmtV(e,p.v))}</title></circle>`).join('')}<text x="${pl}" y="${H-8}" fill="var(--mute)" font-size="12">${esc(fmtDate(pts[0].d))}</text><text x="${W-pr}" y="${H-8}" text-anchor="end" fill="var(--mute)" font-size="12">${esc(fmtDate(pts[pts.length-1].d))}</text><text x="${pl}" y="11" fill="var(--mute)" font-size="12">${isW(e)?'lb':e.t==='s'?'seconds':'reps'}</text></svg>`;
+ if(!ro){ro=new ResizeObserver(()=>{clearTimeout(ro.t);ro.t=setTimeout(drawChart,80)});ro.observe(el)}}
+
+/* ---------- ranks ---------- */
+function badgeSvg(t,frac){const c=t?TIERS[t.i].c:'var(--m-off)';const R=78,C=2*Math.PI*R;return `<svg viewBox="0 0 180 180" aria-hidden="true"><circle cx="90" cy="90" r="88" fill="var(--cell2)"/><circle cx="90" cy="90" r="${R}" fill="none" stroke="var(--fill)" stroke-width="10"/><circle cx="90" cy="90" r="${R}" fill="none" stroke="${c}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(C*(t?frac:0)).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 90 90)"/>${t?crest(t.i).replace('<svg ','<svg x="22" y="20" width="136" height="136" '):'<circle cx="90" cy="90" r="50" fill="var(--m-off)"/><text x="90" y="98" text-anchor="middle" font-family="-apple-system,system-ui,sans-serif" font-weight="800" font-size="22" fill="#111">–</text>'}</svg>`}
+function renderRanks(){
+ const o=overall();
+ $('#badge').innerHTML=badgeSvg(o,o?o.frac:0)+`<div><div class="note">Overall rank</div><div class="t" style="color:${o?TIERS[o.i].tc:'var(--label2)'}">${o?TIERS[o.i].name:'Unranked'}</div><div class="note">${o?(o.i<14?Math.round(o.frac*100)+'% of the way to '+TIERS[o.i+1].name+'. Based on your '+Math.min(5,o.n)+' best exercise'+(o.n>1?'s':'')+'.':'Top of the ladder.'):'Log a set of any exercise to get ranked.'}</div></div>`;
+ $('#ladder').innerHTML=TIERS.map((t,i)=>`<div class="${o&&i<=o.i?'got':''}${o&&i===o.i?' cur':''}" style="background:${t.c}" title="${t.name}">${(i%3)+1}</div>`).join('');
+ const rs=EX.map(e=>({e,r:exRank(e.id)})).filter(x=>x.r).sort((a,b)=>(b.r.i+b.r.frac)-(a.r.i+a.r.frac));
+ $('#myRanks').innerHTML=rs.length?`<table><thead><tr><th>Exercise</th><th>Rank</th><th class="num">Best</th></tr></thead><tbody>${rs.map(({e,r})=>`<tr><td>${esc(e.name)}<div class="prog"><i style="width:${Math.round(r.frac*100)}%;background:${TIERS[r.i].c}"></i></div></td><td style="color:${TIERS[r.i].tc};font-weight:700">${TIERS[r.i].name}</td><td class="num">${esc(fmtV(e,r.v))}${r.nx!==null?`<div class="note" style="margin:0">next ${esc(fmtV(e,r.nx))}</div>`:''}</td></tr>`).join('')}</tbody></table>`:'<p class="note">No lifts logged yet. Each exercise you log gets its own rank here.</p>';
+ const e=EXM[S.rankEx];const th=thresholds(e);const mine=exRank(e.id);
+ $('#thr').innerHTML=`<table><thead><tr><th>Rank</th><th class="num">${isW(e)?(e.t==='d'?'1-rep max per dumbbell':'Estimated 1-rep max'):e.t==='s'?'Hold time':'Reps in one set'}</th></tr></thead><tbody>${TIERS.map((t,i)=>`<tr${mine&&mine.i===i?' class="me"':''}><td><span class="dot" style="background:${t.c}"></span>${t.name}${mine&&mine.i===i?' (you)':''}</td><td class="num">${i===0?'any logged set':esc(fmtV(e,th[i]))}</td></tr>`).join('')}</tbody></table>`}
+$('#tEx').addEventListener('change',e=>{S.rankEx=e.target.value;renderRanks();snap()});
+
+/* ---------- ranked ---------- */
+const EVS={pushups:{n:'Push-ups',base:28},pullups:{n:'Pull-ups',base:9},situps:{n:'Sit-ups',base:30}};
+const BOTN=['Iron Ivy','Atlas','Chalk Hands','Rep Machine','Spotter Sam','Plate Pete','Kettle Kim','Barbell Bo','Grip Gus','Squat Sue','Lunge Lou','Deadlift Dee'];
+const BOTS=BOTN.map((n,i)=>({name:n,elo:700+i*90}));
+const blank=()=>({handle:'',elo:{pushups:1000,pullups:1000,situps:1000},games:{},wins:{},losses:{},draws:{},best:{},last:{},hist:[]});
+function me(){if(!S.player)S.player=blank();const p=S.player;for(const k of ['elo','games','wins','losses','draws','best','last'])p[k]=p[k]||{};p.hist=p.hist||[];for(const ev in EVS)if(typeof p.elo[ev]!=='number')p.elo[ev]=1000;return p}
+let M8=null,tick=null;
+function renderEvs(){const p=me();$('#evs').innerHTML=Object.entries(EVS).map(([k,v])=>`<button class="evb${S.ev===k?' on':''}" data-ev="${k}"><div class="k">${v.n}</div><div class="e">Elo ${Math.round(p.elo[k])} · ${p.games[k]||0} game${(p.games[k]||0)===1?'':'s'}</div></button>`).join('')}
+$('#evs').addEventListener('click',e=>{const b=e.target.closest('[data-ev]');if(b&&(!M8||!M8.accepted||M8.st==='result')){S.ev=b.dataset.ev;M8=null;scanId++;renderEvs();renderArena();renderBoard();snap()}});
+function realOpps(){const ev=S.ev;return S.players.filter(p=>p.id!==uid&&p.last&&p.last[ev]&&p.last[ev].v===true&&typeof p.last[ev].reps==='number'&&p.elo&&typeof p.elo[ev]==='number')}
+function findOpp(){
+ const my=me().elo[S.ev];const real=realOpps().sort((a,b)=>Math.abs(a.elo[S.ev]-my)-Math.abs(b.elo[S.ev]-my));
+ let o;if(real.length){const pick=real[Math.floor(Math.random()*Math.min(3,real.length))];o={name:String(pick.handle||'Player').slice(0,20),elo:pick.elo[S.ev],reps:Math.max(0,Math.min(300,Math.round(pick.last[S.ev].reps))),bot:false}}
+ else{const b=[...BOTS].sort((a,c)=>Math.abs(a.elo-my)-Math.abs(c.elo-my));const pick=b[Math.floor(Math.random()*3)];const base=EVS[S.ev].base;const reps=Math.max(1,Math.round(base*(0.4+0.6*pick.elo/1000)*(0.85+Math.random()*0.3)));o={name:pick.name,elo:pick.elo,reps,bot:true}}
+ M8={st:'found',o,count:0};renderArena();if(isPhone())prepModel()}
+function renderArena(){
+ const p=me(),ev=S.ev,E=EVS[ev],a=$('#arena');
+ if(!M8||M8.st==='idle'){const g=p.games[ev]||0;a.innerHTML=`${S.flash?`<p class="note" style="color:var(--t4)">${esc(S.flash)}</p>`:''}<div class="note">Your ${E.n.toLowerCase()} rating</div><div class="big">${Math.round(p.elo[ev])}</div><div class="note">${g} game${g===1?'':'s'} · ${p.wins[ev]||0} wins · ${p.losses[ev]||0} losses${p.best[ev]?' · best '+p.best[ev]+' reps':''}</div><div class="acts"><button class="btn" id="find">Find an opponent</button></div>${p.hist.filter(h=>h.ev===ev).length?`<div class="hist-m">${p.hist.filter(h=>h.ev===ev).slice(0,5).map(h=>`<div><span>${h.res==='W'?'<b class="win">Won</b>':h.res==='L'?'<b class="loss">Lost</b>':'<b class="draw">Draw</b>'} vs ${esc(h.opp)}${h.bot?'<span class="bot">BOT</span>':''}</span><span>${esc(h.my)}–${esc(h.their)} · ${h.d>0?'+':''}${esc(h.d)}</span></div>`).join('')}</div>`:''}`;return}
+ if(M8.st==='found'){a.innerHTML=`<div class="mid">Match found</div><div class="match lobby">${hud(null,null,'VS')}<p class="note">Do as many ${E.n.toLowerCase()} as you can in 60 seconds on video. Only reps with good form count. You see their score climb next to yours during the match, but never their video. Win: about +${Math.round(K()*(1-expScore()))} · Lose: about ${Math.round(K()*(0-expScore()))}</p>${isPhone()?'':'<p class="note" style="color:var(--t4)">Ranked recording needs a phone. On this computer you can look around, but you cannot record a set.</p>'}<p class="note">Accept to start the 1v1. A 3, 2, 1 countdown starts, then you record your set with your camera. Videos recorded before the match are not allowed. If you accept and then quit, it counts as a loss.</p><div class="acts"><button class="btn" id="go">Accept</button><button class="btn alt" id="deny">Decline</button></div>`;return}
+ if(M8.st==='cd'){a.innerHTML=`<div class="note">1v1 vs ${esc(M8.o.name)} starts in</div><div class="big cdn" id="cdn">${M8.cd}</div><p class="note">Get your phone propped up and get into position.</p>`;return}
+
+ if(M8.st==='rec'){a.innerHTML=`<div class="mid">GO! Record your set</div><p class="note">${ev==='pushups'?'Put your phone on the floor in front of you, facing you, so it sees your head, shoulders, arms and hands. Filming from the side works too.':ev==='pullups'?'Prop your phone up facing you, with your arms, head and the bar in frame.':'Prop your phone up to film you from the side, with your shoulders, hips and knees in frame.'} Start recording, do as many ${E.n.toLowerCase()} as you can, and stop. Only the first 60 seconds count.</p>${isPhone()?`<div class="acts"><label class="btn rec" for="vidCam" tabindex="0" role="button">● Record now</label></div>`:`<p class="mid" style="color:var(--t4)">Recording works on a phone only</p><p class="note">On a computer, the page can only open a file picker, and old videos aren't allowed. Open moglifter on your phone, sign in to Claude there, and play ranked from your phone.</p>`}<p class="note">This opens your phone's camera. Only a video you record now, after the countdown, is accepted. Your video stays on your device, and your opponent never sees it.</p><p class="note" id="mstat" ${M8.err?'style="color:var(--accent-text)"':''}>${M8.err?esc(M8.err):esc(S.mstat||'Loading the form checker…')}</p><div class="acts"><button class="btn alt" id="forfeit">Quit match (counts as a loss)</button></div>`;return}
+ if(M8.st==='live'){a.innerHTML=`<div class="match live" id="match"><video id="lv" playsinline muted autoplay></video><canvas id="pv"></canvas>${hud(0,0,'1:00')}<div class="meter"><span>Depth</span><div class="mtube"><em id="mtick"></em><i id="mfill" style="height:0%"></i></div><b id="mpct">0%</b></div><div class="flash" id="flash"></div><div class="ov" id="ov"></div><div class="seen" id="seen"></div><div class="ana"><span id="pnote">Turning on your camera…</span></div></div><div class="acts"><button class="btn alt" id="forfeit">Quit match (counts as a loss)</button></div>`;return}
+ if(M8.st==='camerr'){a.innerHTML=`<div class="mid">Camera needed</div><p class="note" style="color:var(--accent-text)">${esc(M8.err)}</p><div class="acts"><button class="btn" id="retry">Try again</button><button class="btn alt" id="forfeit">Quit match (counts as a loss)</button></div>`;return}
+ if(M8.st==='scan'){a.innerHTML=`<div class="match" id="match"><canvas id="pv"></canvas>${hud(0,0,'1:00')}<div class="meter"><span>Depth</span><div class="mtube"><em id="mtick"></em><i id="mfill" style="height:0%"></i></div><b id="mpct">0%</b></div><div class="flash" id="flash"></div><div class="ana"><div class="prog"><i id="pbar" style="width:0%;background:var(--ink)"></i></div><span id="pnote">Loading the form checker…</span></div></div><div class="acts"><button class="btn alt" id="cancel">Stop and record again</button></div>`;return}
+ if(M8.st==='review'){const r=M8.scan;const unclear=r.seen<0.4;a.innerHTML=unclear?`<div class="mid">I couldn't see you clearly</div><p class="note">Your body was only in view for ${Math.round(r.seen*100)}% of the video. Film from the side with your whole body in frame and good light, then try again.</p><div class="acts"><button class="btn" id="retry">Try another video</button></div>`:`<div class="note">Verified reps</div><div class="big">${r.good}</div><div class="note">${r.bad} no rep${r.bad===1?'':'s'} · ${Math.round(r.seconds)} seconds checked</div>${r.bad?`<div class="hist-m">${r.reps.filter(x=>!x.good).slice(0,8).map(x=>`<div><span class="loss">No rep at ${x.t.toFixed(1)} s</span><span>${esc(x.why)}</span></div>`).join('')}</div>`:''}<div class="acts"><button class="btn" id="sub">Submit ${r.good} rep${r.good===1?'':'s'}</button><button class="btn alt" id="retry">Record again</button></div>`;return}
+ if(M8.st==='result'){const r=M8.r;const nr=M8.scan&&M8.scan.bad?M8.scan.reps.filter(x=>!x.good):[];a.innerHTML=`<div class="match final">${hud(r.my,r.their,'Final')}<div class="resbox"><div class="big ${r.res==='W'?'win':r.res==='L'?'loss':'draw'}">${r.res==='W'?'Victory':r.res==='L'?'Defeat':'Draw'}</div><div class="mid">${r.d>0?'+':''}${r.d} Elo → ${Math.round(p.elo[ev])}</div>${M8.scan&&M8.scan.forfeit?'<p class="note">You quit the match.</p>':''}${nr.length?`<p class="note">${nr.length} no rep${nr.length===1?'':'s'} didn't count.</p><div class="hist-m">${nr.slice(0,6).map(x=>`<div><span class="loss">${x.t.toFixed(1)} s</span><span>${esc(x.why)}</span></div>`).join('')}</div>`:''}${r.pb?'<p class="note" style="color:var(--t4)">New personal best!</p>':''}</div></div><div class="acts"><button class="btn" id="find">Play again</button><button class="btn alt" id="done">Back</button></div>`}}
+const K=()=>(me().games[S.ev]||0)<10?40:24;
+const expScore=()=>1/(1+10**((M8.o.elo-me().elo[S.ev])/400));
+const LIVE=!window.claude&&!/claude/i.test(location.hostname)&&!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
+const isPhone=()=>{if(LIVE)return true;try{return matchMedia('(pointer: coarse)').matches&&matchMedia('(hover: none)').matches}catch(e){return false}};
+const initials=n=>String(n||'?').replace(/[^\p{L}\p{N} ]/gu,'').split(' ').filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?';
+const eloColor=e=>TC[e<900?0:e<1100?1:e<1300?2:e<1500?3:4];
+const hexAv=(n,c)=>`<svg viewBox="0 0 64 72" class="hex" aria-hidden="true"><polygon points="32,3 61,19 61,53 32,69 3,53 3,19" fill="#16181d" stroke="${c}" stroke-width="5"/><text x="32" y="44" text-anchor="middle" font-family="-apple-system,system-ui,sans-serif" font-weight="800" font-size="26" fill="#f3f1ec">${esc(initials(n))}</text></svg>`;
+const shield=e=>`<div class="sh"><svg viewBox="0 0 40 46" aria-hidden="true"><path d="M20 2 37 8v14c0 11-7 19-17 22C10 41 3 33 3 22V8z" fill="#22262e" stroke="${eloColor(e)}" stroke-width="3"/><path d="M20 12l3 7h7l-6 4 2 7-6-4-6 4 2-7-6-4h7z" fill="${eloColor(e)}"/></svg><b style="color:${eloColor(e)}">${Math.round(e)}</b></div>`;
+function hud(my,opp,clock){const p=me(),o=M8.o;const pct=my==null?50:(my+opp)?Math.round(100*my/(my+opp)):50;return `<div class="hud"><div class="htitle">Ranked match · ${EVS[S.ev].n}</div><div class="hrow"><div class="pl">${hexAv(p.handle||'You','var(--good)')}<b>${esc(p.handle||'You')}</b></div>${shield(p.elo[S.ev])}<div class="clock" id="clock">${esc(clock)}</div>${shield(o.elo)}<div class="pl">${hexAv(o.name,'var(--red)')}<b>${esc(o.name)}${o.bot?'<span class="bot">BOT</span>':''}</b></div></div>${my==null?'':`<div class="srow"><span class="sc" style="color:var(--good)" id="scY">${my}</span><div class="tug"><i id="tug" style="width:${pct}%"></i></div><span class="sc" style="color:var(--accent-text)" id="scO">${opp}</span></div>`}</div>`}
+
+/* ---------- live camera match (own website only) ---------- */
+let liveStream=null,liveCtrl=null,liveT=null;
+function stopLive(){clearInterval(liveT);if(liveCtrl){try{liveCtrl.stop()}catch(e){}liveCtrl=null}if(liveStream){liveStream.getTracks().forEach(t=>t.stop());liveStream=null}}
+function hudUpdate(t,sec,G){const o=M8.o;const left=Math.max(0,60-sec);const c=$('#clock');if(c)c.textContent=Math.floor(left/60)+':'+String(Math.floor(left%60)).padStart(2,'0');const ghost=Math.min(o.reps,Math.floor(o.reps*Math.min(sec,60)/60));const y=$('#scY'),z=$('#scO'),g=$('#tug');if(y)y.textContent=t.good;if(z)z.textContent=ghost;if(g)g.style.width=((t.good+ghost)?Math.round(100*t.good/(t.good+ghost)):50)+'%';const dp=Math.round(100*(t.depth||0)),tg=Math.round(100*(t.target||.85));const mf=$('#mfill'),mp=$('#mpct'),mt=$('#mtick');if(mf){mf.style.height=dp+'%';mf.style.background=dp>=tg?'var(--goodfill)':'#ff7a1a'}if(mp)mp.textContent=dp+'%';if(mt)mt.style.bottom=tg+'%';const fl=$('#flash');if(fl&&t.good>G.g){fl.className='flash good';fl.textContent='+1';void fl.offsetWidth;fl.classList.add('on')}else if(fl&&t.bad>G.b){fl.className='flash bad';fl.innerHTML='NO REP<small>'+esc(t.last?t.last.why:'')+'</small>';void fl.offsetWidth;fl.classList.add('on')}G.g=t.good;G.b=t.bad}
+async function liveAccept(){
+ const id=++scanId;M8.accepted=true;M8.st='live';renderArena();
+ const note=t=>{const n=$('#pnote');if(n)n.textContent=t};
+ try{liveStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:720},height:{ideal:1280}},audio:false})}
+ catch(e){if(id!==scanId||!M8)return;M8.st='camerr';M8.err=e&&e.name==='NotAllowedError'?'moglifter needs your camera for ranked. Allow camera access for this site in your browser, then tap Try again.':'Your camera could not start. Close other apps that use the camera, then tap Try again.';renderArena();return}
+ if(id!==scanId||!M8){stopLive();return}
+ const v=$('#lv');v.srcObject=liveStream;try{await v.play()}catch(e){}
+ note('Starting the tracker…');
+ const G={g:0,b:0};let countdownOn=true;
+ try{liveCtrl=await MogForm.live(v,S.ev,{preview:$('#pv'),onStatus:m=>{if(id===scanId&&m)note(m)},onFrame:(t,sec,running)=>{if(id!==scanId)return;if(running)hudUpdate(t,sec,G);else{const mp=$('#mpct'),mf=$('#mfill');const dp=Math.round(100*(t.depth||0));if(mf)mf.style.height=dp+'%';if(mp)mp.textContent=dp+'%'}if(countdownOn){const b=$('#seen');if(b)b.textContent=t.seen?'I can see you. Get into position.':'Move back so your head, shoulders, arms and hands are in view.'}}})}
+ catch(e){if(id!==scanId||!M8)return;stopLive();M8.st='camerr';M8.err='The form checker could not start: '+((e&&e.message)||'unknown error')+'.';renderArena();return}
+ if(id!==scanId||!M8){stopLive();return}
+ note('Get ready');
+ const ov=$('#ov');let n=3;ov.textContent=n;ov.classList.add('show');
+ await new Promise(res=>{const iv=setInterval(()=>{if(id!==scanId){clearInterval(iv);res();return}n--;if(n>0)ov.textContent=n;else{clearInterval(iv);ov.textContent='GO';setTimeout(()=>ov.classList.remove('show'),700);res()}},1000)});
+ if(id!==scanId||!M8){stopLive();return}
+ countdownOn=false;const sb=$('#seen');if(sb)sb.textContent='';
+ liveCtrl.begin();note('Live · only good reps count');
+ await new Promise(res=>{const tEnd=Date.now()+60000;liveT=setInterval(()=>{if(id!==scanId||Date.now()>=tEnd){clearInterval(liveT);res()}},200)});
+ if(id!==scanId||!M8){stopLive();return}
+ const r=liveCtrl.stop();liveCtrl=null;stopLive();
+ M8.scan=r;if(r.seen<0.4){M8.st='review';renderArena()}else submit()}
+let cdT=null;
+function accept(){if(!M8)return;if(LIVE){liveAccept();return}M8.st='cd';M8.cd=3;M8.accepted=true;renderArena();prepModel();clearInterval(cdT);cdT=setInterval(()=>{if(!M8||M8.st!=='cd'){clearInterval(cdT);return}M8.cd--;if(M8.cd<=0){clearInterval(cdT);M8.startAt=Date.now();startRec()}else{const c=$('#cdn');if(c)c.textContent=M8.cd}},1000)}
+function forfeit(){if(!M8)return;scanId++;stopLive();M8.scan={good:0,bad:0,reps:[],seen:1,seconds:0,forfeit:true};submit()}
+function startRec(){M8.st='rec';M8.err='';renderArena()}
+function setMstat(t,bad){S.mstat=t;S.mbad=!!bad;const el=$('#mstat');if(el){el.textContent=t;el.style.color=bad?'var(--accent-text)':''}}
+let mT0=0;
+function prepModel(){if(!window.MogForm){setMstat('The form checker did not load. Close the page, open it again and try once more.',true);return}if(S.modelReady){setMstat('Form checker ready.');return}if(!mT0)mT0=Date.now();MogForm.getModel(t=>{if(!S.modelReady)setMstat(t+' ('+Math.round((Date.now()-mT0)/1000)+' s)')}).then(()=>{S.modelReady=true;setMstat('Form checker ready.')}).catch(e=>{mT0=0;setMstat('The form checker could not start: '+((e&&e.message)||'unknown error')+'. Close the page, open it again and try once more.',true)})}
+let scanId=0;
+async function runScan(file){
+ if(!M8||!file)return;
+ if(!(file.lastModified>=M8.startAt-3000&&file.lastModified<=Date.now()+60000)){M8.st='rec';M8.err='That video was recorded before this match started, so it can\'t be used. Tap Record now and film your set.';renderArena();return}
+ const id=++scanId;M8.st='scan';renderArena();
+ let lastG=0,lastB=0;const o=M8.o;
+ try{const r=await MogForm.analyze(file,S.ev,{preview:$('#pv'),stage:$('#match'),onStatus:m=>{if(id!==scanId)return;const n=$('#pnote');if(n&&m)n.textContent=m},cancelled:()=>id!==scanId,onProgress:(f,t,sec)=>{if(id!==scanId)return;const left=Math.max(0,60-sec);const c=$('#clock');if(c)c.textContent=Math.floor(left/60)+':'+String(Math.floor(left%60)).padStart(2,'0');const ghost=Math.min(o.reps,Math.floor(o.reps*Math.min(sec,60)/60));const y=$('#scY'),z=$('#scO'),g=$('#tug');if(y)y.textContent=t.good;if(z)z.textContent=ghost;if(g)g.style.width=((t.good+ghost)?Math.round(100*t.good/(t.good+ghost)):50)+'%';const dp=Math.round(100*(t.depth||0)),tg=Math.round(100*(t.target||.85));const mf=$('#mfill'),mp=$('#mpct'),mt=$('#mtick');if(mf){mf.style.height=dp+'%';mf.style.background=dp>=tg?'var(--good)':'#ff7a1a'}if(mp)mp.textContent=dp+'%';if(mt)mt.style.bottom=tg+'%';const fl=$('#flash');if(fl&&t.good>lastG){fl.className='flash good';fl.textContent='+1';void fl.offsetWidth;fl.classList.add('on')}else if(fl&&t.bad>lastB){fl.className='flash bad';fl.innerHTML='NO REP<small>'+esc(t.last?t.last.why:'')+'</small>';void fl.offsetWidth;fl.classList.add('on')}lastG=t.good;lastB=t.bad;const b=$('#pbar'),n=$('#pnote');if(b)b.style.width=Math.round(f*100)+'%';if(n)n.textContent='Checking your form · '+Math.round(f*100)+'%'+(t.mode?' · '+(t.mode==='front'?'front view':'side view'):'')+(t.bad?' · '+t.bad+' no rep'+(t.bad===1?'':'s'):'')}});
+  if(id!==scanId||!M8)return;M8.scan=r;if(r.seen<0.4){M8.st='review';renderArena()}else submit()}
+ catch(e){if(id!==scanId||!M8)return;M8.st='rec';M8.err=e&&e.message&&e.message!=='cancelled'?e.message:'That video could not be checked. Try an MP4 or MOV file.';renderArena()}}
+for(const idv of ['vidCam'])$('#'+idv).addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)runScan(f)});
+function submit(){
+ if(!M8||!M8.scan)return;const my=Math.max(0,Math.min(300,M8.scan.good|0));const p=me(),ev=S.ev,o=M8.o;
+ const ex=expScore(),k=K();const sc=my>o.reps?1:my===o.reps?.5:0;const d=Math.round(k*(sc-ex));
+ p.elo[ev]=Math.round(p.elo[ev]+d);p.games[ev]=(p.games[ev]||0)+1;const res=sc===1?'W':sc===0?'L':'D';
+ if(res==='W')p.wins[ev]=(p.wins[ev]||0)+1;else if(res==='L')p.losses[ev]=(p.losses[ev]||0)+1;else p.draws[ev]=(p.draws[ev]||0)+1;
+ const pb=my>(p.best[ev]||0);if(pb)p.best[ev]=my;
+ p.last[ev]={reps:my,at:Date.now(),v:true};
+ p.hist.unshift({ev,opp:o.name,bot:o.bot,my,their:o.reps,bad:M8.scan.bad,d,res,at:Date.now()});p.hist=p.hist.slice(0,20);
+ if(!p.handle)p.handle=defaultHandle();
+ M8.st='result';M8.r={my,their:o.reps,d,res,pb};
+ savePlayer();renderArena();renderEvs();renderBoard()}
+function defaultHandle(){return 'Lifter-'+String(uid||Math.random().toString(36)).replace(/[^a-z0-9]/gi,'').slice(-4).toUpperCase()}
+function savePlayer(){const p=JSON.parse(JSON.stringify(me()));p.updated=Date.now();if(S.canShare&&pcol){enqueue('player',()=>pcol.doc(uid).set(p))}saveLocal()}
+$('#arena').addEventListener('keydown',e=>{const l=e.target.closest('label[for]');if(l&&(e.key==='Enter'||e.key===' ')){e.preventDefault();document.getElementById(l.htmlFor).click()}});
+$('#arena').addEventListener('click',e=>{const id=e.target.closest('button')?.id;if(id==='find'||id==='done'||id==='deny')stopLive();if(id==='find'){scanId++;findOpp()}else if(id==='go'){if(isPhone())accept();else{const n=$('#arena .acts');if(n)n.insertAdjacentHTML('beforebegin','<p class="note" style="color:var(--accent-text)">Open moglifter on your phone to accept and record this match.</p>')}}else if(id==='deny'){M8=null;S.flash='You declined that match. No points changed.';renderArena();S.flash=''}else if(id==='forfeit')forfeit();else if(id==='cancel'||id==='retry'){scanId++;if(LIVE){stopLive();liveAccept()}else startRec()}else if(id==='sub')submit();else if(id==='done'){M8=null;renderArena()}});
+function renderBoard(){
+ const ev=S.ev;const rows=S.players.filter(p=>p.elo&&typeof p.elo[ev]==='number'&&p.games&&p.games[ev]>0).sort((a,b)=>b.elo[ev]-a.elo[ev]).slice(0,50);
+ if(!S.canShare){$('#board').innerHTML=LIVE?'<p class="note">The shared leaderboard works in the Claude version of moglifter for now. Here your ratings are kept on this device, and you play bots.</p>':'<p class="note">The shared leaderboard needs you signed in to Claude with access to save to this page. You can still play bots, and your rating is kept on this device.</p>';return}
+ $('#board').innerHTML=rows.length?`<table><thead><tr><th>#</th><th>Player</th><th class="num">Elo</th><th class="num">Best</th><th class="num">Games</th></tr></thead><tbody>${rows.map((p,i)=>`<tr${p.id===uid?' class="me"':''}><td>${i+1}</td><td>${esc(String(p.handle||'Player').slice(0,20))}${p.id===uid?' (you)':''}</td><td class="num">${Math.round(p.elo[ev])}</td><td class="num">${esc(p.best?.[ev]??'')}</td><td class="num">${esc(p.games[ev])}</td></tr>`).join('')}</tbody></table>`:`<p class="note">No one has played ranked ${EVS[ev].n.toLowerCase()} yet. Play a match to take the top spot.</p>`}
+const setConn=t=>{$('#connNote').textContent=t};
+let hT;$('#handle').addEventListener('input',e=>{const v=e.target.value.replace(/\s+/g,' ').trim().slice(0,20);clearTimeout(hT);hT=setTimeout(()=>{if(v&&v!==me().handle){me().handle=v;savePlayer();renderArena()}},800)});
+
+
+
+/* ---------- home ---------- */
+function renderHome(){const o=overall();const n=allSets().length;const p=me();const best=Math.max(...['pushups','pullups','situps'].map(k=>p.elo[k]));const el=$('#hstats');if(!el)return;el.innerHTML=`<div><b>${n}</b><span>sets logged</span></div><div><b style="color:${o?TIERS[o.i].tc:'inherit'}">${o?TIERS[o.i].name:'Unranked'}</b><span>your rank</span></div><div><b>${Math.round(best)}</b><span>best Elo</span></div>`}
+$('#v-home').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)location.hash=b.dataset.go});
+
+/* ---------- home tiles: 1 2 3 -> 2 3 1 ---------- */
+{let order=[0,1,2],paused=false;const T=[...document.querySelectorAll('#tiles .tile')];
+ const place=(wrapIdx)=>{order.forEach((ci,slot)=>{const el=T[ci];if(ci===wrapIdx){el.style.transition='none';el.style.opacity='0';el.style.setProperty('--s',slot);void el.offsetWidth;el.style.transition='';el.style.opacity='1'}else el.style.setProperty('--s',slot);el.classList.toggle('mid',slot===1)})};
+ place(-1);
+ const rm=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
+ const box=$('#tiles');for(const ev of ['pointerenter','focusin'])box.addEventListener(ev,()=>paused=true);for(const ev of ['pointerleave','focusout'])box.addEventListener(ev,()=>paused=false);
+ setInterval(()=>{if(paused||rm()||S.tab!=='home'||document.hidden)return;const first=order[0];order=[order[1],order[2],order[0]];place(first)},3000)}
+
+/* ---------- rank-up animation ---------- */
+let crestN=0;
+function starPath(cx,cy,R){let d='';for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,r=k%2?R*.45:R;d+=(k?'L':'M')+(cx+Math.cos(a)*r).toFixed(1)+' '+(cy+Math.sin(a)*r).toFixed(1)}return d+'Z'}
+function crest(i){
+ const t=TIERS[i],g=t.g,lvl=(i%3)+1,P=METAL[g],u='cr'+(++crestN);
+ const SH=g===4?'M80 16 L121 36 L125 72 L80 142 L35 72 L39 36 Z':'M80 22 L118 35 Q123 37 123 42 V78 Q123 113 80 140 Q37 113 37 78 V42 Q37 37 42 35 Z';
+ const IN='translate(80 80) scale(.84) translate(-80 -80)';
+ const wingP='M46 52 C30 40 12 37 1 44 C11 48 17 52 21 56 C10 56 4 61 0 68 C13 67 21 69 28 73 C19 75 12 80 10 87 C23 84 33 81 42 84 Z';
+ const wings=g>=1?`<g fill="url(#${u}w)" stroke="${P.r}" stroke-width="2.5" stroke-linejoin="round">${g<=2?`<g transform="translate(46 66) scale(.72) translate(-46 -66)"><path d="${wingP}"/></g><g transform="translate(160 0) scale(-1 1) translate(46 66) scale(.72) translate(-46 -66)"><path d="${wingP}"/></g>`:`<path d="${wingP}"/><path d="${wingP}" transform="translate(160 0) scale(-1 1)"/>`}</g>`:'';
+ const ears=(g===2||g===3)?`<g stroke="${P.r}" stroke-width="3"><circle cx="52" cy="30" r="15" fill="url(#${u}m)"/><circle cx="108" cy="30" r="15" fill="url(#${u}m)"/></g><circle cx="52" cy="30" r="7" fill="#ff9fb4"/><circle cx="108" cy="30" r="7" fill="#ff9fb4"/>`:'';
+ const crown=g===4?`<path d="M54 30 L57 6 L69 19 L80 2 L91 19 L103 6 L106 30 Z" fill="url(#${u}m)" stroke="${P.r}" stroke-width="3" stroke-linejoin="round"/><path d="M80 13 L85 20 L80 27 L75 20 Z" fill="#ff5fa2" stroke="${P.r}" stroke-width="1.2"/><circle cx="62" cy="22" r="3" fill="#fff"/><circle cx="98" cy="22" r="3" fill="#fff"/>`:'';
+ const facets=g===4?`<g clip-path="url(#${u}c)"><path d="M39 36 L80 58 L121 36 Z" fill="#fff" opacity=".35"/><path d="M35 72 L80 58 L39 36 Z" fill="#fff" opacity=".12"/><path d="M125 72 L80 58 L121 36 Z" fill="#0b2a57" opacity=".18"/><path d="M35 72 L80 58 L80 142 Z" fill="#0b2a57" opacity=".1"/><path d="M125 72 L80 58 L80 142 Z" fill="#0b2a57" opacity=".26"/><path d="M39 36 L80 58 L121 36 M35 72 L80 58 L125 72 M80 58 V142 M58 47 L56 100 M102 47 L104 100" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.2"/></g>`:'';
+ const tw=g===4?[[46,44,7],[118,60,5],[60,120,4.5]].map(([x,y,r])=>`<path d="M${x} ${y-r}Q${x} ${y} ${x+r} ${y}Q${x} ${y} ${x} ${y+r}Q${x} ${y} ${x-r} ${y}Q${x} ${y} ${x} ${y-r}Z" fill="#fff"/>`).join(''):'';
+ const em=`<g fill="${P.r}" stroke="${P.l}" stroke-width="1.6" stroke-opacity=".7"><rect x="57" y="72" width="46" height="8" rx="2"/><rect x="49" y="60" width="10" height="32" rx="3"/><rect x="101" y="60" width="10" height="32" rx="3"/><rect x="43" y="65" width="7" height="22" rx="2.5"/><rect x="110" y="65" width="7" height="22" rx="2.5"/></g>`;
+ const stars=[0,1,2].map(k=>`<path class="${k<lvl?'lvst':''}" style="${k<lvl?'animation-delay:'+(700+k*140)+'ms':''}" d="${starPath(80+(k-1)*19,113,9)}" fill="${k<lvl?'#fff':'rgba(0,0,0,.28)'}" stroke="${k<lvl?P.r:'none'}" stroke-width="1.5"/>`).join('');
+ return `<svg viewBox="0 0 160 160" aria-hidden="true"><defs>
+ <linearGradient id="${u}m" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="${P.l}"/><stop offset=".45" stop-color="${P.m}"/><stop offset="1" stop-color="${P.d}"/></linearGradient>
+ <linearGradient id="${u}r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${P.d}"/><stop offset="1" stop-color="${P.r}"/></linearGradient>
+ <linearGradient id="${u}w" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="${P.l}"/><stop offset="1" stop-color="${P.m}"/></linearGradient>
+ <linearGradient id="${u}gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+ <linearGradient id="${u}gem" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8fbff"/><stop offset=".5" stop-color="#5fd0ff"/><stop offset="1" stop-color="#1b5cff"/></linearGradient>
+ <linearGradient id="${u}sh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+ <clipPath id="${u}c"><path d="${SH}" transform="${IN}"/></clipPath></defs>
+ ${wings}${ears}
+ <path d="${SH}" fill="url(#${u}r)" stroke="${P.r}" stroke-width="3" stroke-linejoin="round"/>
+ <path d="${SH}" transform="${IN}" fill="url(#${u}m)"/>
+ <g clip-path="url(#${u}c)"><ellipse cx="68" cy="34" rx="58" ry="34" fill="url(#${u}gl)"/><g transform="skewX(-18)"><rect class="shine" x="-70" y="0" width="34" height="160" fill="url(#${u}sh)"/></g></g>
+ <path d="${SH}" transform="translate(80 80) scale(.84) translate(-80 -80)" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="1.5"/>
+ ${facets}${crown}${em}${tw}${stars}</svg>`}
+const tierBadge=crest;
+const STAR='<svg viewBox="0 0 20 20"><path d="M10 0c.8 5 4.2 8.4 10 10-5.8 1.6-9.2 5-10 10C9.2 15 5.8 11.6 0 10c5.8-1.6 9.2-5 10-10z" fill="#fff"/></svg>';
+let ruBusy=false,ruTimers=[],ruRaf=0;
+function ruLater(f,ms){ruTimers.push(setTimeout(f,ms))}
+function fmtNum(n){return (Math.round(n*2)/2).toLocaleString('en-US')}
+function playRankUp(o){
+ if(ruBusy)return;ruBusy=true;
+ const {from,to,title,sub,num,unit,reps}=o;
+ const ov=$('#rankup'),P=METAL[TIERS[to].g],old=$('#ruOld'),nw=$('#ruNew'),lb=$('#ruLb');
+ const rm=(()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}})();
+ ov.style.setProperty('--ru-glow',P.g);ov.style.setProperty('--ru-ray',P.g+'55');ov.style.setProperty('--ru-name',P.m==='#c3cbd4'?'#e6edf3':P.m);ov.classList.toggle('ice',TIERS[to].g===4);
+ ov.classList.remove('charge','pop','done');
+ old.innerHTML=from===to?'':'<div>'+crest(from)+'</div>';nw.innerHTML='<div>'+crest(to)+'</div>';
+ $('#ruTitle').textContent=title;$('#ruSub').textContent=sub;$('#ruCap').textContent=from===to?'Your rank':'Rank up!';
+ const showNum=v=>{lb.innerHTML=num!=null?`<b>${fmtNum(v)}</b> ${esc(unit||'lb')}${reps?' × '+reps+(reps===1?' rep':' reps'):''}`:''};
+ const sp=$('#ruSpark'),cols=[P.g,P.l,'#ffffff',P.m,'#ffd23d'];
+ sp.innerHTML=Array.from({length:28},(_,k)=>{const a=k/28*Math.PI*2+(k%2)*.12,r=120+(k%4)*34;const conf=k%3!==0;return `<i class="${conf?'cf':''}" style="--dx:${Math.round(Math.cos(a)*r)}px;--dy:${Math.round(Math.sin(a)*r)}px;--r:${(k%2?1:-1)*(180+k*23)}deg;--c:${cols[k%cols.length]};animation-delay:${(k%5)*25}ms">${conf?'':STAR}</i>`}).join('');
+ ov.hidden=false;void ov.offsetWidth;ov.classList.add('on');document.body.style.overflow='hidden';
+ const pop=()=>{ov.classList.remove('charge');ov.classList.add('pop');showNum(num==null?0:num);try{navigator.vibrate&&navigator.vibrate([40,30,80])}catch(e){}ruLater(()=>{ov.classList.add('done');ruBusy=false;$('#ruOk').focus()},rm?0:1300)};
+ if(rm){showNum(num==null?0:num);pop();return}
+ const steps=Math.max(0,to-from),charge=from===to?700:Math.min(2200,900+steps*220);
+ ruLater(()=>ov.classList.add('charge'),120);
+ if(num!=null){const t0=performance.now()+120,dur=charge;const run=now=>{const p=Math.min(1,Math.max(0,(now-t0)/dur)),e=1-Math.pow(1-p,3);showNum(num*e);if(p<1)ruRaf=requestAnimationFrame(run)};showNum(0);ruRaf=requestAnimationFrame(run)}else showNum(0);
+ for(let s=1;s<steps;s++){const ti=from+s;ruLater(()=>{old.innerHTML='<div>'+crest(ti)+'</div>';old.classList.remove('tick');void old.offsetWidth;old.classList.add('tick')},120+(charge*s/steps))}
+ ruLater(pop,120+charge)}
+function closeRankUp(){const ov=$('#rankup');ruTimers.forEach(clearTimeout);ruTimers=[];cancelAnimationFrame(ruRaf);ruBusy=false;ov.classList.remove('on');setTimeout(()=>{ov.hidden=true;ov.classList.remove('charge','pop','done');document.body.style.overflow=''},200)}
+$('#ruOk').addEventListener('click',closeRankUp);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#rankup').hidden)closeRankUp()});
+$('#ruPlay').addEventListener('click',()=>{const o=overall();if(!o){msg('');playRankUp({from:0,to:0,title:'Bronze 1',sub:'Log a set of any exercise to start climbing.'});return}const top=o.top[0];playRankUp({from:0,to:o.i,title:TIERS[o.i].name,num:isW(top.e)?lb(top.r.s):top.r.v,unit:isW(top.e)?'lb':unit(top.e),reps:isW(top.e)?top.r.s.r:0,sub:'Your overall rank. Best lift: '+top.e.name+', '+(isW(top.e)?fmtW(lb(top.r.s))+' × '+top.r.s.r+' reps, about '+fmtV(top.e,top.r.v)+' for one rep.':fmtV(top.e,top.r.v)+'.')})});
+/* ---------- refresh + snapshot ---------- */
+function refreshData(){renderEx();if(S.tab==='home')renderHome();if(S.tab==='ranks')renderRanks();$('#storeNote').textContent=S.cloud?'Your log is saved to your Claude account and only you can see it.':'Your log is saved in this browser only.'}
+const H=window.claude?.hot;
+function snap(){}
+function boot(d){
+ if(LIVE){const a=$('#li-rec');if(a)a.textContent='When a match is found, you accept or decline it. Accepting turns on your camera, then a 3, 2, 1 countdown starts and the match runs live for 60 seconds with your score next to your opponent\'s.';const b=$('#li-vid');if(b)b.textContent='The camera is checked inside your own browser. Nothing is recorded, uploaded or saved, and no other player can see you. You can\'t see your opponent either, only their score.'}
+ if(d&&typeof d==='object'){for(const k of ['sel','rankEx','ev'])if(typeof d[k]==='string')S[k]=d[k]}
+ if(!EXM[S.sel])S.sel='bench';if(!EXM[S.rankEx])S.rankEx='bench';if(!EVS[S.ev])S.ev='pushups';
+ $('#tEx').value=S.rankEx;
+ refreshData();
+ if(d&&d.f){for(const [id,val] of Object.entries(d.f)){const el=document.getElementById(id);if(el&&typeof val==='string')el.value=val}if(typeof d.f.q==='string'){S.q=d.f.q;renderList()}}
+ show(location.hash.slice(1)||'home')}
+H?.snapshot?.(()=>({sel:S.sel,rankEx:S.rankEx,ev:S.ev,f:Object.fromEntries(['fW','fR','fN','fD','q'].map(i=>[i,document.getElementById(i).value]))}));
+if(H?.ready)H.ready(boot);else boot(H?.data??{});
+
+/* ---------- cloud ---------- */
+(async()=>{
+ const C=window.claude;if(!C?.use){setConn('Playing offline: you can face bots, and your rating is kept on this device.');return}
+ let user=null;try{[user,db]=await Promise.all([C.use('user'),C.use('db')]);uid=user?await user.id():null}catch(e){db=null}
+ if(!db||!uid){setConn('Sign in to Claude to save to the shared leaderboard. For now you can face bots, and your rating is kept on this device.');return}
+ col=db.collection('data/users/'+uid);pcol=db.collection('players');
+ S.logReady=false;
+ const lt=setTimeout(()=>{if(!S.logReady){S.logReady=true;S.cloud=false;col=null;$('#storeNote').textContent='Your saved log could not be reached, so new sets are kept in this browser for now.'}},10000);
+ col.onSnapshot(snp=>{
+  if(snp.metadata.fromCache&&!S.cloud&&snp.empty)return;
+  clearTimeout(lt);
+  const days={};
+  for(const d of snp.docs){const v=d.data()||{};if(d.id!=='settings'&&Array.isArray(v.sets))days[d.id]=v.sets.filter(s=>s&&EXM[s.ex])}
+  if(!S.cloud){const local=loadLocal().days||{};if(snp.empty&&Object.keys(local).length){/* first cloud visit: keep this browser's sets and copy them up */S.cloud=true;S.logReady=true;S.days=local;for(const k of Object.keys(local))saveDay(k);refreshData();return}}
+  S.cloud=true;S.logReady=true;S.days=days;refreshData()
+ },err=>{clearTimeout(lt);S.logReady=true;S.cloud=false;col=null;$('#storeNote').textContent='Your saved log could not be reached, so new sets are kept in this browser for now.'});
+ let canW=null;try{canW=await user.can('data.write')}catch(e){}
+ S.canShare=canW!==false;
+ const pt=setTimeout(()=>setConn('The shared leaderboard is slow to load. Bots are ready while it catches up.'),10000);
+ pcol.onSnapshot(snp=>{
+  if(!snp.metadata.fromCache){clearTimeout(pt)}
+  S.players=snp.docs.map(d=>({id:d.id,...(d.data()||{})}));
+  const mine=S.players.find(p=>p.id===uid);
+  if(mine&&!snp.metadata.hasPendingWrites){const c=JSON.parse(JSON.stringify(mine));delete c.id;S.player=c}
+  else if(!mine&&!snp.metadata.fromCache&&S.player&&(Object.values(S.player.games||{}).some(Boolean))&&S.canShare){savePlayer()}
+  const others=S.players.filter(p=>p.id!==uid).length;
+  setConn(S.canShare?(others?others+' other player'+(others>1?'s are':' is')+' on the board. Your name and ratings are visible to everyone who can open this page.':'You are connected to the shared board. No other players yet, so you will face bots until someone else plays.'):'You can view the board, but your access to this page is view-only, so your games stay on this device.');
+  if(document.activeElement!==$('#handle'))$('#handle').value=me().handle||'';
+  if(S.tab==='ranked'){renderEvs();renderBoard();if(!M8)renderArena()}
+ },err=>{clearTimeout(pt);S.canShare=false;setConn('The shared leaderboard is unavailable right now. Bots are ready, and your rating is kept on this device.');renderBoard()});
+})();
+}
+</script>
+</body>
+</html>

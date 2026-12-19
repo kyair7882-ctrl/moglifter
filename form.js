@@ -1,0 +1,296 @@
+/* moglifter form checker: watches a recorded set with MoveNet and counts only reps done with good form.
+   Runs entirely in the viewer's browser. The video never leaves the device. */
+(function (g) {
+  'use strict';
+  const RULES = {
+    pushups: { top: 150, start: 135, deep: 100, line: 145 },
+    pullups: { bottom: 145, start: 125 },
+    situps: { down: 115, start: 100, up: 70 }
+  };
+  const BONES = [[5, 7], [7, 9], [6, 8], [8, 10], [5, 6], [5, 11], [6, 12], [11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [3, 1], [1, 0], [0, 2], [2, 4]];
+
+  function ang(a, b, c) {
+    const v1 = [a[0] - b[0], a[1] - b[1]], v2 = [c[0] - b[0], c[1] - b[1]];
+    const d = Math.hypot(v1[0], v1[1]) * Math.hypot(v2[0], v2[1]);
+    if (!d) return null;
+    const cos = Math.max(-1, Math.min(1, (v1[0] * v2[0] + v1[1] * v2[1]) / d));
+    return Math.acos(cos) * 180 / Math.PI;
+  }
+  // kp: 17 x [y, x, score] in the square model frame. pt returns [x, y].
+  const pt = (kp, i, min) => { const p = kp[i]; return p && p[2] >= (min || 0.25) ? [p[1], p[0]] : null; };
+  function side(kp) {
+    const s = a => a.reduce((t, i) => t + kp[i][2], 0);
+    return s([5, 7, 9, 11, 13, 15]) >= s([6, 8, 10, 12, 14, 16]) ? 0 : 1;
+  }
+  function features(ev, kp) {
+    const r = side(kp);
+    const I = r ? { s: 6, e: 8, w: 10, h: 12, k: 14, a: 16 } : { s: 5, e: 7, w: 9, h: 11, k: 13, a: 15 };
+    const S = pt(kp, I.s), E = pt(kp, I.e), W = pt(kp, I.w), H = pt(kp, I.h), K = pt(kp, I.k), A = pt(kp, I.a);
+    const f = { ok: false };
+    if (ev === 'pushups') {
+      const ls = pt(kp, 5), rs = pt(kp, 6), lw = pt(kp, 9), rw = pt(kp, 10), lh = pt(kp, 11), rh = pt(kp, 12);
+      const ws = [lw, rw].filter(Boolean);
+      if (ls && rs && ws.length) {
+        const sw = Math.abs(ls[0] - rs[0]);
+        const sy = (ls[1] + rs[1]) / 2, wy = ws.reduce((t, p) => t + p[1], 0) / ws.length;
+        const hip = lh || rh;
+        const torso = hip ? Math.hypot(((ls[0] + rs[0]) / 2) - hip[0], sy - hip[1]) : 0;
+        f.front = { d: wy - sy, sw, vote: sw > 0.08 && (!hip || sw > 0.55 * torso) };
+      }
+      if (S && E && W && H) {
+        f.elbow = ang(S, E, W);
+        f.line = A ? ang(S, H, A) : (K ? ang(S, H, K) : null);
+      }
+      f.ok = !!f.front || f.elbow != null;
+    } else if (ev === 'pullups') {
+      if (!(S && E && W)) return f;
+      const ws = [pt(kp, 9), pt(kp, 10)].filter(Boolean);
+      const head = pt(kp, 0) || pt(kp, 1) || pt(kp, 2);
+      f.elbow = ang(S, E, W);
+      const wy = ws.reduce((t, p) => t + p[1], 0) / ws.length;
+      f.chinOver = !!head && head[1] < wy;
+      f.ok = f.elbow != null;
+    } else {
+      if (!(S && H && K)) return f;
+      f.hip = ang(S, H, K);
+      f.ok = f.hip != null;
+    }
+    return f;
+  }
+
+  function makeCounter(ev) {
+    const R = RULES[ev];
+    const reps = [];
+    const hist = {};
+    let phase = 'rest', cur = null, mode = null, votes = 0, seen = 0, dTop = 0;
+    const queue = [];
+    const out = { depth: 0, target: 0.85, mode: null };
+    const clamp = v => Math.max(0, Math.min(1, v));
+    const sm = (k, v) => { const a = hist[k] = (hist[k] || []).concat(v).slice(-3); return a.slice().sort((x, y) => x - y)[Math.floor(a.length / 2)]; };
+    const done = (t, why) => { if (t - cur.t0 >= 0.3) reps.push({ t: cur.t0, good: !why, why: why || '' }); };
+    function push(t, f) {
+      if (!f.ok) return;
+      if (ev === 'pushups' && !mode) {
+        seen++; if (f.front && f.front.vote) votes++; queue.push([t, f]);
+        if (seen < 10) return;
+        mode = votes >= seen / 2 ? 'front' : 'side'; out.mode = mode; out.target = mode === 'front' ? 0.6 : 0.875;
+        const q = queue.splice(0); for (const [qt, qf] of q) push(qt, qf);
+        return;
+      }
+      if (ev === 'pushups' && mode === 'front') {
+        if (!f.front) return;
+        const d = sm('d', f.front.d);
+        dTop = Math.max(dTop * 0.997, d);
+        if (dTop <= 0.02) return;
+        const dep = clamp(1 - d / dTop); out.depth = dep;
+        if (phase === 'rest') { if (dep < 0.2) phase = 'top'; return; }
+        if (phase === 'top') { if (dep > 0.3) { phase = 'move'; cur = { t0: t, maxD: dep }; } return; }
+        cur.maxD = Math.max(cur.maxD, dep);
+        if (dep < 0.2) { done(t, cur.maxD >= 0.6 ? '' : 'Not low enough: bring your chest down to the floor'); phase = 'top'; }
+      } else if (ev === 'pushups') {
+        if (f.elbow == null) return;
+        const e = sm('e', f.elbow), l = f.line == null ? null : sm('l', f.line);
+        out.depth = clamp((170 - e) / 80);
+        if (phase === 'rest') { if (e >= R.top) phase = 'top'; return; }
+        if (phase === 'top') { if (e < R.start) { phase = 'move'; cur = { t0: t, minE: e, minL: l == null ? 180 : l }; } return; }
+        cur.minE = Math.min(cur.minE, e); if (l != null) cur.minL = Math.min(cur.minL, l);
+        if (e >= R.top) { done(t, cur.minE > R.deep ? 'Not low enough: bend your elbows to 90°' : cur.minL < R.line ? 'Body not straight: hips sagging or piked' : ''); phase = 'top'; }
+      } else if (ev === 'pullups') {
+        const e = sm('e', f.elbow);
+        out.depth = clamp((165 - e) / 105); out.target = 0.8;
+        if (phase === 'rest') { if (e >= R.bottom) phase = 'bottom'; return; }
+        if (phase === 'bottom') { if (e < R.start) { phase = 'move'; cur = { t0: t, top: false }; } return; }
+        if (f.chinOver) cur.top = true;
+        if (e >= R.bottom) { done(t, cur.top ? '' : 'Chin did not get over the bar'); phase = 'bottom'; }
+      } else {
+        const h = sm('h', f.hip);
+        out.depth = clamp((135 - h) / 65); out.target = 0.95;
+        if (phase === 'rest') { if (h >= R.down) phase = 'down'; return; }
+        if (phase === 'down') { if (h < R.start) { phase = 'move'; cur = { t0: t, minH: h }; } return; }
+        cur.minH = Math.min(cur.minH, h);
+        if (h >= R.down) { done(t, cur.minH > R.up ? 'Did not sit all the way up' : ''); phase = 'down'; }
+      }
+    }
+    return { push, reps, out };
+  }
+
+  let modelP = null;
+  function loadScript(src) {
+    return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('Could not load ' + src)); document.head.appendChild(s); });
+  }
+  let modelStatus = '';
+  const withTimeout = (p, ms, msg) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error(msg)), ms))]);
+  function getModel(onStatus) {
+    const say = t => { modelStatus = t; if (onStatus) onStatus(t); };
+    if (!modelP) {
+      modelP = (async () => {
+        say('Downloading the tracker (1 of 2)…');
+        if (!g.tf) await withTimeout(loadScript('tf.min.js'), 45000, 'The tracker took too long to download. Check your connection and try again.');
+        say('Downloading the tracker (2 of 2)…');
+        if (!g.MOVENET) await withTimeout(loadScript('movenet.js'), 90000, 'The tracker took too long to download. Check your connection and try again.');
+        say('Starting the tracker…');
+        const tf = g.tf;
+        let ok = false;
+        try { ok = await withTimeout(tf.setBackend('webgl'), 15000, 'webgl'); } catch (e) { ok = false; }
+        if (!ok) await tf.setBackend('cpu');
+        await tf.ready();
+        const M = g.MOVENET;
+        const raw = atob(M.b64), bin = new Uint8Array(raw.length);
+        for (let i = 0; i < raw.length; i++) bin[i] = raw.charCodeAt(i);
+        say('Building the tracker…');
+        const build = () => withTimeout(tf.loadGraphModel(tf.io.fromMemory({ modelTopology: M.topo, weightSpecs: M.specs, weightData: bin.buffer.slice(0), format: 'graph-model' })), 30000, 'building the tracker took too long');
+        let m = await build();
+        say('Warming up the tracker…');
+        await new Promise(r => setTimeout(r, 30));
+        try { const o = tf.tidy(() => m.execute(tf.zeros([1, 192, 192, 3], 'int32')).arraySync()); if (!o || !o[0]) throw new Error('empty'); }
+        catch (e) {
+          say('Switching to the slower tracker…');
+          await tf.setBackend('cpu'); await tf.ready(); m = await build();
+          tf.tidy(() => m.execute(tf.zeros([1, 192, 192, 3], 'int32')).arraySync());
+        }
+        say('Tracker ready.');
+        return m;
+      })();
+      modelP.catch(() => { modelP = null; });
+    } else if (onStatus && modelStatus) onStatus(modelStatus);
+    return modelP;
+  }
+  function infer(m, canvas) {
+    const tf = g.tf;
+    return tf.tidy(() => m.execute(tf.browser.fromPixels(canvas).toInt().expandDims(0)).arraySync()[0][0]);
+  }
+
+  const once = (el, ev, ms) => new Promise(res => { let t; const h = () => { clearTimeout(t); el.removeEventListener(ev, h); res(true); }; el.addEventListener(ev, h); t = setTimeout(() => { el.removeEventListener(ev, h); res(false); }, ms || 4000); });
+
+  function drawPreview(pv, v, kp, map, tally) {
+    const ctx = pv.getContext('2d');
+    const W = pv.width, H = pv.height;
+    ctx.clearRect(0, 0, W, H);
+    const toPx = p => [((p[1] * 192 - map.ox) / map.sc) * W / v.videoWidth, ((p[0] * 192 - map.oy) / map.sc) * H / v.videoHeight];
+    ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.strokeStyle = '#ff7a1a'; ctx.fillStyle = '#ffffff';
+    for (const [a, b] of BONES) { if (kp[a][2] < 0.25 || kp[b][2] < 0.25) continue; const p = toPx(kp[a]), q = toPx(kp[b]); ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); }
+    for (const k of kp) { if (k[2] < 0.25) continue; const p = toPx(k); ctx.beginPath(); ctx.arc(p[0], p[1], 7, 0, 7); ctx.fill(); }
+  }
+
+  async function analyze(file, ev, opt) {
+    opt = opt || {};
+    const maxSec = opt.maxSec || 60;
+    const status = opt.onStatus || (() => {});
+    const m = await withTimeout(getModel(status), 150000, 'The tracker did not start. Close the page, open it again and try once more.');
+    status('Opening your video…');
+    const url = URL.createObjectURL(file);
+    const v = document.createElement('video');
+    v.muted = true; v.defaultMuted = true; v.playsInline = true;
+    v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', ''); v.setAttribute('muted', '');
+    v.preload = 'auto';
+    if (opt.stage) { v.style.cssText = 'display:block;width:100%;height:auto'; opt.stage.prepend(v); }
+    else { v.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none'; document.body.appendChild(v); }
+    v.src = url;
+    try {
+      try { await withTimeout(v.play(), 10000, 'play'); }
+      catch (e) { throw new Error('Your phone did not let the video play. Tap Record again and try once more.'); }
+      const t0 = performance.now();
+      while (!(v.videoWidth > 0 && v.readyState >= 2)) {
+        if (performance.now() - t0 > 10000) throw new Error('This video could not be opened. Record it again with the camera.');
+        await new Promise(r => setTimeout(r, 100));
+      }
+      const dur = isFinite(v.duration) && v.duration > 0 ? v.duration : maxSec;
+      const end = Math.min(dur, maxSec);
+      const c = document.createElement('canvas'); c.width = c.height = 192;
+      const ctx = c.getContext('2d', { willReadFrequently: true });
+      const sc = 192 / Math.max(v.videoWidth, v.videoHeight);
+      const map = { sc, ox: (192 - v.videoWidth * sc) / 2, oy: (192 - v.videoHeight * sc) / 2 };
+      if (opt.preview) { opt.preview.width = 720; opt.preview.height = Math.round(720 * v.videoHeight / v.videoWidth) || 540; }
+      const counter = makeCounter(ev);
+      let frames = 0, okF = 0;
+      status('');
+      await new Promise((res, rej) => {
+        let done = false, lastT = -1, lastMove = performance.now(), tuned = false;
+        const finish = () => { if (done) return; done = true; clearInterval(dog); v.pause(); res(); };
+        const fail = e => { if (done) return; done = true; clearInterval(dog); v.pause(); rej(e); };
+        v.addEventListener('ended', finish);
+        const dog = setInterval(() => {
+          if (v.currentTime !== lastT) { lastT = v.currentTime; lastMove = performance.now(); return; }
+          const idle = performance.now() - lastMove;
+          if (idle > 4000 && v.paused && !v.ended) v.play().catch(() => {});
+          if (idle > 12000) finish();
+        }, 1000);
+        const step = () => {
+          if (done) return;
+          if (opt.cancelled && opt.cancelled()) { fail(new Error('cancelled')); return; }
+          const t = v.currentTime;
+          if (t >= end) { finish(); return; }
+          if (v.readyState >= 2 && t !== step.lt) {
+            step.lt = t;
+            try {
+              ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 192, 192);
+              ctx.drawImage(v, map.ox, map.oy, v.videoWidth * sc, v.videoHeight * sc);
+              const kp = infer(m, c);
+              const f = features(ev, kp);
+              frames++; if (f.ok) okF++;
+              counter.push(t, f);
+              const tally = { good: counter.reps.filter(r => r.good).length, bad: counter.reps.filter(r => !r.good).length, last: counter.reps[counter.reps.length - 1] || null, depth: counter.out.depth, target: counter.out.target, mode: counter.out.mode };
+              if (opt.preview) drawPreview(opt.preview, v, kp, map, tally);
+              if (opt.onProgress) opt.onProgress(Math.min(1, t / end), tally, t);
+              if (!tuned && t > 2) {
+                tuned = true;
+                const fps = frames / t;
+                if (fps < 7) v.playbackRate = Math.max(0.25, fps / 8);
+              }
+            } catch (e) { fail(e); return; }
+          }
+          requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      });
+      const reps = counter.reps;
+      return { reps, good: reps.filter(r => r.good).length, bad: reps.filter(r => !r.good).length, seen: frames ? okF / frames : 0, seconds: end, frames };
+    } finally {
+      URL.revokeObjectURL(url);
+      v.pause(); v.removeAttribute('src'); v.load(); v.remove();
+    }
+  }
+
+  /* Live camera mode (only where the page may use the camera, such as moglifter's own website) */
+  async function live(v, ev, opt) {
+    opt = opt || {};
+    const m = await getModel(opt.onStatus);
+    const t1 = performance.now();
+    while (!(v.videoWidth > 0 && v.readyState >= 2)) { if (performance.now() - t1 > 10000) throw new Error('The camera did not start.'); await new Promise(r => setTimeout(r, 100)); }
+    const c = document.createElement('canvas'); c.width = c.height = 192;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    const sc = 192 / Math.max(v.videoWidth, v.videoHeight);
+    const map = { sc, ox: (192 - v.videoWidth * sc) / 2, oy: (192 - v.videoHeight * sc) / 2 };
+    if (opt.preview) { opt.preview.width = v.videoWidth; opt.preview.height = v.videoHeight; }
+    const counter = makeCounter(ev);
+    let frames = 0, okF = 0, running = false, stopped = false, t0 = 0, last = 0;
+    const loop = () => {
+      if (stopped) return;
+      if (v.readyState >= 2) {
+        try {
+          ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 192, 192);
+          ctx.drawImage(v, map.ox, map.oy, v.videoWidth * sc, v.videoHeight * sc);
+          const kp = infer(m, c);
+          const f = features(ev, kp);
+          let t = 0;
+          if (running) { t = (performance.now() - t0) / 1000; frames++; if (f.ok) okF++; counter.push(t, f); }
+          const tally = { good: counter.reps.filter(r => r.good).length, bad: counter.reps.filter(r => !r.good).length, last: counter.reps[counter.reps.length - 1] || null, depth: counter.out.depth, target: counter.out.target, mode: counter.out.mode, seen: !!f.ok };
+          if (opt.preview) drawPreview(opt.preview, v, kp, map, tally);
+          if (opt.onFrame) opt.onFrame(tally, t, running);
+        } catch (e) { if (opt.onError) opt.onError(e); }
+      }
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+    return {
+      begin() { running = true; t0 = performance.now(); },
+      stop() {
+        stopped = true;
+        const reps = counter.reps, secs = running ? (performance.now() - t0) / 1000 : 0;
+        return { reps, good: reps.filter(r => r.good).length, bad: reps.filter(r => !r.good).length, seen: frames ? okF / frames : 0, seconds: secs, frames };
+      }
+    };
+  }
+
+  g.MogForm = { features, makeCounter, getModel, analyze, live, RULES };
+})(typeof self !== 'undefined' ? self : globalThis);
