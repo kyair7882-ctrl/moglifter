@@ -212,7 +212,7 @@ nav button[aria-current=page]{color:#000!important}
 .hsub{color:var(--label2);font-size:17px;line-height:22px;margin:0 0 8px;max-width:30ch}
 .tiles{--g:24px;position:relative;width:100%;max-width:540px;height:200px;margin:10px auto 8px}
 /* Only transform, translate and opacity animate, so the browser can run it on the GPU without repainting. */
-.tile{position:absolute;left:0;top:18px;width:calc((100% - 2 * var(--g))/3);height:156px;border-radius:24px;border:0;background:#fff;color:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px;box-shadow:0 1px 2px rgba(0,0,0,.06),0 14px 32px rgba(0,0,0,.12);transform:translate3d(0,0,0);transition:transform .3s cubic-bezier(.32,.72,0,1),opacity .25s;animation:bob 3.6s ease-in-out infinite;will-change:transform,translate;backface-visibility:hidden}
+.tile{position:absolute;left:0;top:18px;width:calc((100% - 2 * var(--g))/3);height:156px;border-radius:24px;border:0;background:#fff;color:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px;box-shadow:0 1px 2px rgba(0,0,0,.06),0 14px 32px rgba(0,0,0,.12);transform:translate3d(0,0,0);transition:transform .6s cubic-bezier(.32,.72,0,1),opacity .4s;animation:bob 3.6s ease-in-out infinite;will-change:transform,translate;backface-visibility:hidden}
 .tile::before{content:"";position:absolute;inset:0;border-radius:inherit;background:#000;opacity:0;transition:opacity .35s ease-out}
 .tile::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 22px 44px rgba(0,0,0,.26);opacity:0;transition:opacity .35s ease-out}
 .tile>*{position:relative;z-index:1}
@@ -397,7 +397,7 @@ nav button[aria-current=page]{color:#000!important}
   <div class="tiles" id="tiles" role="list"><button class="tile" data-go="exercises" data-i="0" role="listitem"><span class="ri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span><b>Track</b><span>Log your progress</span></button><button class="tile" data-go="ranks" data-i="1" role="listitem"><span class="ri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 8.5l1.3 2.7 3 .4-2.2 2 .6 3-2.7-1.5-2.7 1.5.6-3-2.2-2 3-.4z" fill="currentColor"/></svg></span><b>Rank up</b><span>Bronze to Powerlifter</span></button><button class="tile" data-go="ranked" data-i="2" role="listitem"><span class="ri"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 20c.6-3.4 2.8-5.5 5.5-5.5s4.9 2.1 5.5 5.5M10.5 20c.6-3.4 2.8-5.5 5.5-5.5s4.9 2.1 5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><b>1v1</b><span>Live matches</span></button></div>
   <div class="hstats" id="hstats"></div>
   <button class="btn wgo" data-go="exercises">Get Started</button>
-  <p class="note" style="margin-top:10px;font-size:12px">Version 29</p>
+  <p class="note" style="margin-top:10px;font-size:12px">Version 30</p>
  </div>
 </section>
 <section id="v-exercises" class="view">
@@ -481,7 +481,7 @@ nav button[aria-current=page]{color:#000!important}
 </section>
 </main>
 
-<script src="form.js?v=29"></script>
+<script src="form.js?v=30"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -798,7 +798,7 @@ $('#v-home').addEventListener('click',e=>{const b=e.target.closest('[data-go]');
  place(-1);
  const rm=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
  const box=$('#tiles');for(const ev of ['pointerenter','focusin'])box.addEventListener(ev,()=>paused=true);for(const ev of ['pointerleave','focusout'])box.addEventListener(ev,()=>paused=false);
- setInterval(()=>{if(paused||rm()||S.tab!=='home'||document.hidden)return;const first=order[0];order=[order[1],order[2],order[0]];place(first)},2000)}
+ setInterval(()=>{if(paused||rm()||S.tab!=='home'||document.hidden)return;const first=order[0];order=[order[1],order[2],order[0]];place(first)},1600)}
 
 /* ---------- rank-up animation ---------- */
 let crestN=0;
