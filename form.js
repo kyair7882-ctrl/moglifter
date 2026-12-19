@@ -36,10 +36,13 @@
         const hip = lh || rh;
         const torso = hip ? Math.hypot(((ls[0] + rs[0]) / 2) - hip[0], sy - hip[1]) : 0;
         f.front = { d: wy - sy, sw, vote: sw > 0.08 && (!hip || sw > 0.55 * torso) };
+        // knees on the floor seen from the front: with the phone on the floor, knees that touch the floor show up level with the hands
+        const ks = [pt(kp, 13, 0.35), pt(kp, 14, 0.35)].filter(Boolean);
+        if (ks.length && hip) { const ky = ks.reduce((t, p) => t + p[1], 0) / ks.length; f.frontKnees = ky > hip[1] && (wy - ky) < 0.35 * sw; }
       }
       if (S && E && W && H) {
         f.elbow = ang(S, E, W);
-        // knee push-ups: knees on the floor with the shins bent up, so the body line ends at the knee
+        // knee push-ups (not allowed): knees on the floor with the shins bent up
         f.knees = !!(K && A && ang(H, K, A) < 135);
         f.line = f.knees ? ang(S, H, K) : (A ? ang(S, H, A) : (K ? ang(S, H, K) : null));
       }
@@ -60,6 +63,7 @@
     return f;
   }
 
+  const KNEES = 'Knees on the floor: only full push-ups count';
   function makeCounter(ev) {
     const R = RULES[ev];
     const reps = [];
@@ -86,17 +90,17 @@
         if (dTop <= 0.02) return;
         const dep = clamp(1 - d / dTop); out.depth = dep;
         if (phase === 'rest') { if (dep < 0.2) phase = 'top'; return; }
-        if (phase === 'top') { if (dep > 0.3) { phase = 'move'; cur = { t0: t, maxD: dep }; } return; }
-        cur.maxD = Math.max(cur.maxD, dep);
-        if (dep < 0.2) { done(t, cur.maxD >= 0.6 ? '' : 'Not low enough: bring your chest down to the floor'); phase = 'top'; }
+        if (phase === 'top') { if (dep > 0.3) { phase = 'move'; cur = { t0: t, maxD: dep, n: 0, kn: 0 }; } return; }
+        cur.maxD = Math.max(cur.maxD, dep); cur.n++; if (f.frontKnees || f.knees) cur.kn++;
+        if (dep < 0.2) { done(t, cur.kn > cur.n / 2 ? KNEES : cur.maxD >= 0.6 ? '' : 'Not low enough: bring your chest down to the floor'); phase = 'top'; }
       } else if (ev === 'pushups') {
         if (f.elbow == null) return;
         const e = sm('e', f.elbow), l = f.line == null ? null : sm('l', f.line);
         out.depth = clamp((170 - e) / 80);
         if (phase === 'rest') { if (e >= R.top) phase = 'top'; return; }
-        if (phase === 'top') { if (e < R.start) { phase = 'move'; cur = { t0: t, minE: e, minL: l == null ? 180 : l }; } return; }
-        cur.minE = Math.min(cur.minE, e); if (l != null) cur.minL = Math.min(cur.minL, l);
-        if (e >= R.top) { done(t, cur.minE > R.deep ? 'Not low enough: bend your elbows to 90°' : cur.minL < R.line ? 'Body not straight: hips sagging or piked' : ''); phase = 'top'; }
+        if (phase === 'top') { if (e < R.start) { phase = 'move'; cur = { t0: t, minE: e, minL: l == null ? 180 : l, n: 0, kn: 0 }; } return; }
+        cur.minE = Math.min(cur.minE, e); if (l != null) cur.minL = Math.min(cur.minL, l); cur.n++; if (f.knees || f.frontKnees) cur.kn++;
+        if (e >= R.top) { done(t, cur.kn > cur.n / 2 ? KNEES : cur.minE > R.deep ? 'Not low enough: bend your elbows to 90°' : cur.minL < R.line ? 'Body not straight: hips sagging or piked' : ''); phase = 'top'; }
       } else if (ev === 'pullups') {
         const e = sm('e', f.elbow);
         out.depth = clamp((165 - e) / 105); out.target = 0.8;

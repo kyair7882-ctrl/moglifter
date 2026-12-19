@@ -345,6 +345,20 @@ nav button[aria-current=page]{color:#000!important}
 .rankup.done.g3 .wl,.badge.g3 .wl{animation:rflapL .8s ease-in-out infinite alternate}.rankup.done.g3 .wr,.badge.g3 .wr{animation:rflapR .8s ease-in-out infinite alternate}
 .badge.g4 .tw,.rankup.done.g4 .tw{animation:rtwink 1.4s ease-in-out infinite}.badge.g4 .tw:nth-of-type(2n){animation-delay:.5s}
 @media(prefers-reduced-motion:reduce){.wing,.ear,.crown,.tw,.rufx i{animation:none!important}.rufx{display:none}}
+/* Bronze: impact shake and sparks; every rank: repeating shine and pulsing stars when idle */
+.rankup.g0.pop .rustage{animation:shake .06s linear .6s 7}
+.rufx .bspark{left:50%;top:80%;width:6px;height:14px;margin:-7px -3px;border-radius:3px;background:linear-gradient(#fff3c4,#ff9a4a)}
+.rankup.g0.pop .rufx .bspark{animation:rbspark .75s cubic-bezier(.15,.7,.3,1) .6s forwards}
+@keyframes rbspark{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(200deg)}}
+.lvst{transform-box:fill-box;transform-origin:center}
+.rankup.done .runew .shine,.badge .shine{animation:rshineloop 3.2s ease-in-out infinite}
+@keyframes rshineloop{0%{transform:translateX(0)}35%,100%{transform:translateX(300px)}}
+.rankup.done .runew .lvst,.badge .lvst{animation:rstarp 2.4s ease-in-out infinite}
+.rankup.done .runew .lvst:nth-of-type(2),.badge .lvst:nth-of-type(2){animation-delay:.2s}
+@keyframes rstarp{0%,70%,100%{opacity:1;transform:scale(1)}80%{opacity:1;transform:scale(1.35)}}
+.rankup.done.g0 .runew>div{animation:rrock 2.6s ease-in-out infinite}
+@keyframes rrock{0%,100%{transform:rotate(-3deg) translateY(-3px)}50%{transform:rotate(3deg) translateY(3px)}}
+@media(prefers-reduced-motion:reduce){.rankup .shine,.badge .shine,.lvst{animation:none!important}}
 [hidden],input[hidden]{display:none!important}
 @media(max-width:860px){.ex-grid,.rank-grid,.ranked-grid{grid-template-columns:minmax(0,1fr)}#exList{max-height:none}.ladder div{font-size:0}.big{font-size:72px}}
 @media(max-width:600px){.row4{grid-template-columns:repeat(2,minmax(0,1fr))}.lt{font-size:30px;line-height:36px}.cdn{font-size:130px}}
@@ -383,7 +397,7 @@ nav button[aria-current=page]{color:#000!important}
   <div class="tiles" id="tiles" role="list"><button class="tile" data-go="exercises" data-i="0" role="listitem"><span class="ri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span><b>Track</b><span>Log your progress</span></button><button class="tile" data-go="ranks" data-i="1" role="listitem"><span class="ri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 8.5l1.3 2.7 3 .4-2.2 2 .6 3-2.7-1.5-2.7 1.5.6-3-2.2-2 3-.4z" fill="currentColor"/></svg></span><b>Rank up</b><span>Bronze to Powerlifter</span></button><button class="tile" data-go="ranked" data-i="2" role="listitem"><span class="ri"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 20c.6-3.4 2.8-5.5 5.5-5.5s4.9 2.1 5.5 5.5M10.5 20c.6-3.4 2.8-5.5 5.5-5.5s4.9 2.1 5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><b>1v1</b><span>Live matches</span></button></div>
   <div class="hstats" id="hstats"></div>
   <button class="btn wgo" data-go="exercises">Get Started</button>
-  <p class="note" style="margin-top:10px;font-size:12px">Version 25</p>
+  <p class="note" style="margin-top:10px;font-size:12px">Version 26</p>
  </div>
 </section>
 <section id="v-exercises" class="view">
@@ -467,7 +481,7 @@ nav button[aria-current=page]{color:#000!important}
 </section>
 </main>
 
-<script src="form.js?v=25"></script>
+<script src="form.js?v=26"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -685,7 +699,7 @@ function findOpp(){
 function renderArena(){
  const p=me(),ev=S.ev,E=EVS[ev],a=$('#arena');
  if(!M8||M8.st==='idle'){const g=p.games[ev]||0;a.innerHTML=`${S.flash?`<p class="note" style="color:var(--t4)">${esc(S.flash)}</p>`:''}<div class="note">Your ${E.n.toLowerCase()} rating</div><div class="big">${Math.round(p.elo[ev])}</div><div class="note">${g} game${g===1?'':'s'} · ${p.wins[ev]||0} wins · ${p.losses[ev]||0} losses${p.best[ev]?' · best '+p.best[ev]+' reps':''}</div><div class="acts"><button class="btn" id="find">Find an opponent</button></div>${p.hist.filter(h=>h.ev===ev).length?`<div class="hist-m">${p.hist.filter(h=>h.ev===ev).slice(0,5).map(h=>`<div><span>${h.res==='W'?'<b class="win">Won</b>':h.res==='L'?'<b class="loss">Lost</b>':'<b class="draw">Draw</b>'} vs ${esc(h.opp)}${h.bot?'<span class="bot">BOT</span>':''}</span><span>${esc(h.my)}–${esc(h.their)} · ${h.d>0?'+':''}${esc(h.d)}</span></div>`).join('')}</div>`:''}`;return}
- if(M8.st==='found'){a.innerHTML=`<div class="mid">Match found</div><div class="match lobby">${hud(null,null,'VS')}<p class="note">Do as many ${E.n.toLowerCase()} as you can in 60 seconds on video. Only reps with good form count. You see their score climb next to yours during the match, but never their video. Win: about +${Math.round(K()*(1-expScore()))} · Lose: about ${Math.round(K()*(0-expScore()))}</p>${isPhone()?'':'<p class="note" style="color:var(--t4)">Ranked recording needs a phone. On this computer you can look around, but you cannot record a set.</p>'}<p class="note">Accept to start the 1v1. A 3, 2, 1 countdown starts, then you record your set with your camera. Videos recorded before the match are not allowed. If you accept and then quit, it counts as a loss.</p><div class="acts"><button class="btn" id="go">Accept</button><button class="btn alt" id="deny">Decline</button></div>`;return}
+ if(M8.st==='found'){a.innerHTML=`<div class="mid">Match found</div><div class="match lobby">${hud(null,null,'VS')}<p class="note">Do as many ${E.n.toLowerCase()} as you can in 60 seconds on video. Only reps with good form count${ev==='pushups'?', and knee push-ups do not count':''}. You see their score climb next to yours during the match, but never their video. Win: about +${Math.round(K()*(1-expScore()))} · Lose: about ${Math.round(K()*(0-expScore()))}</p>${isPhone()?'':'<p class="note" style="color:var(--t4)">Ranked recording needs a phone. On this computer you can look around, but you cannot record a set.</p>'}<p class="note">Accept to start the 1v1. A 3, 2, 1 countdown starts, then you record your set with your camera. Videos recorded before the match are not allowed. If you accept and then quit, it counts as a loss.</p><div class="acts"><button class="btn" id="go">Accept</button><button class="btn alt" id="deny">Decline</button></div>`;return}
  if(M8.st==='cd'){a.innerHTML=`<div class="note">1v1 vs ${esc(M8.o.name)} starts in</div><div class="big cdn" id="cdn">${M8.cd}</div><p class="note">Get your phone propped up and get into position.</p>`;return}
 
  if(M8.st==='rec'){a.innerHTML=`<div class="mid">GO! Record your set</div><p class="note">${ev==='pushups'?'Put your phone on the floor in front of you, facing you, so it sees your head, shoulders, arms and hands. Filming from the side works too.':ev==='pullups'?'Prop your phone up facing you, with your arms, head and the bar in frame.':'Prop your phone up to film you from the side, with your shoulders, hips and knees in frame.'} Start recording, do as many ${E.n.toLowerCase()} as you can, and stop. Only the first 60 seconds count.</p>${isPhone()?`<div class="acts"><label class="btn rec" for="vidCam" tabindex="0" role="button">● Record now</label></div>`:`<p class="mid" style="color:var(--t4)">Recording works on a phone only</p><p class="note">On a computer, the page can only open a file picker, and old videos aren't allowed. Open moglifter on your phone, sign in to Claude there, and play ranked from your phone.</p>`}<p class="note">This opens your phone's camera. Only a video you record now, after the countdown, is accepted. Your video stays on your device, and your opponent never sees it.</p><p class="note" id="mstat" ${M8.err?'style="color:var(--accent-text)"':''}>${M8.err?esc(M8.err):esc(S.mstat||'Loading the form checker…')}</p><div class="acts"><button class="btn alt" id="forfeit">Quit match (counts as a loss)</button></div>`;return}
@@ -843,7 +857,7 @@ function playRankUp(o){
  ruLater(pop,120+charge)}
 /* every rank group gets its own entrance and idle animation */
 function ruFxFill(el,g,lv,P){const n=6+lv*4;let h='';
- if(g===0)for(let k=0;k<n;k++){const a=(k/n)*Math.PI*2;h+=`<i class="dust" style="--dx:${Math.round(Math.cos(a)*(90+(k%3)*20))}px;--dy:${Math.round(Math.abs(Math.sin(a))*22+8)}px;animation-delay:${(k%4)*20}ms"></i>`}
+ if(g===0){for(let k=0;k<n+4;k++){const a=(k/(n+4))*Math.PI*2;h+=`<i class="dust" style="--dx:${Math.round(Math.cos(a)*(110+(k%3)*26))}px;--dy:${Math.round(Math.abs(Math.sin(a))*26+10)}px;animation-delay:${(k%4)*20}ms"></i>`}for(let k=0;k<n;k++){const a=-Math.PI*(0.1+0.8*k/(n-1));h+=`<i class="bspark" style="--dx:${Math.round(Math.cos(a)*(120+(k%3)*40))}px;--dy:${Math.round(Math.sin(a)*(140+(k%2)*50))}px;animation-delay:${(k%3)*30}ms"></i>`}}
  else if(g===1)for(let k=0;k<n;k++){h+=`<i class="streak" style="left:${8+((k*37)%84)}%;animation-delay:${k*90}ms"></i>`}
  else if(g===2)for(let k=0;k<n;k++){h+=`<i class="hop" style="left:${10+((k*29)%80)}%;--c:${k%2?P.l:P.m};animation-delay:${k*70}ms"></i>`}
  else if(g===3)for(let k=0;k<n+6;k++){h+=`<i class="flame" style="left:${14+((k*31)%72)}%;--s:${(0.6+(k%4)*0.2).toFixed(2)};animation-delay:${(k*130)%1600}ms"></i>`}
