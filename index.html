@@ -111,7 +111,7 @@ input::placeholder{color:var(--label3)}
 .badge svg{width:min(36vw,160px);height:auto;flex:none}
 .badge .t{font-weight:800;font-size:34px;line-height:41px;letter-spacing:-.02em}
 .ladder{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:3px;margin:0 0 6px}
-.ladder div{height:30px;border-radius:7px;opacity:.25;display:flex;align-items:center;justify-content:center;font:700 13px var(--font);color:#111}
+.ladder div{cursor:pointer;height:30px;border-radius:7px;opacity:.25;display:flex;align-items:center;justify-content:center;font:700 13px var(--font);color:#111}
 .ladder div.got{opacity:1}.ladder div.cur{outline:3px solid var(--label);outline-offset:1px}
 .lgroups{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;margin:0 0 16px;font-size:13px;font-weight:600;color:var(--label2);text-align:center}
 .rank-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
@@ -302,6 +302,49 @@ nav button[aria-current=page]{color:#000!important}
 .rankup.done .ruok{opacity:1;transform:none}
 @media(max-height:700px){.rustage{width:220px;height:220px}.ruold svg,.runew svg{width:170px;height:170px}.rucap{font-size:34px;line-height:38px}.rut{font-size:32px;line-height:38px}}
 @media(prefers-reduced-motion:reduce){.rankup *,.rankup{animation:none!important;transition:none!important}.rankup.pop .rucap,.rankup.pop .rut,.rankup.pop .runew,.rankup.pop .runew .lvst,.rankup.done .rusub,.rankup.done .ruok{opacity:1;transform:none}.rankup.pop .ruold,.ruspark,.rurings,.ruflash{display:none}.rankup.pop .rurays{opacity:.6;transform:scale(1.3)}.runew .shine{display:none}}
+/* per-rank animations: Bronze stamps down, Silver flaps its wings, Rat hops and wiggles its ears, Gym Rat bursts into flames, Powerlifter sparkles like a diamond */
+.wing,.ear,.crown,.tw{transform-box:fill-box}
+.wl{transform-origin:100% 60%}.wr{transform-origin:0% 60%}.ear{transform-origin:50% 100%}.crown{transform-origin:50% 100%}.tw{transform-origin:50% 50%}
+.rufx{pointer-events:none;overflow:visible}
+.rufx i{position:absolute;opacity:0;will-change:transform,opacity}
+.rankup.g0.pop .runew{animation:rstamp .6s cubic-bezier(.5,0,.75,0) forwards,rsquash .35s ease-out .6s}
+@keyframes rstamp{0%{opacity:0;transform:translateY(-240px) scale(1.5)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes rsquash{0%{transform:scale(1.14,.86)}60%{transform:scale(.97,1.03)}100%{transform:scale(1)}}
+.rufx .dust{left:50%;top:84%;width:18px;height:18px;margin:-9px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,200,150,.9),rgba(201,130,74,0))}
+.rankup.g0.pop .rufx .dust{animation:rdust .8s ease-out .58s forwards}
+@keyframes rdust{0%{opacity:1;transform:translate(0,0) scale(.4)}100%{opacity:0;transform:translate(var(--dx),calc(var(--dy) * -1)) scale(1.8)}}
+.rankup.g1.pop .wl{animation:rflapL .32s ease-in-out .45s 4 alternate}.rankup.g1.pop .wr{animation:rflapR .32s ease-in-out .45s 4 alternate}
+@keyframes rflapL{to{transform:rotate(-24deg)}}@keyframes rflapR{to{transform:rotate(24deg)}}
+.rufx .streak{top:-10%;width:3px;height:70px;border-radius:2px;background:linear-gradient(transparent,#fff,transparent)}
+.rankup.g1.pop .rufx .streak{animation:rstreak .7s ease-in forwards}
+@keyframes rstreak{0%{opacity:0;transform:translateY(0)}20%{opacity:.9}100%{opacity:0;transform:translateY(340px)}}
+.rankup.g2.pop .runew{animation:popin .7s cubic-bezier(.2,1.5,.35,1) forwards,rhop .5s cubic-bezier(.3,0,.4,1) .7s 2}
+@keyframes rhop{0%,100%{transform:translateY(0) scale(1)}15%{transform:translateY(0) scale(1.08,.92)}50%{transform:translateY(-34px) scale(.96,1.05)}}
+.rankup.g2.pop .el,.rankup.g3.pop .el{animation:rearL .18s ease-in-out .7s 6 alternate}.rankup.g2.pop .er,.rankup.g3.pop .er{animation:rearR .18s ease-in-out .7s 6 alternate}
+@keyframes rearL{to{transform:rotate(-22deg)}}@keyframes rearR{to{transform:rotate(22deg)}}
+.rufx .hop{bottom:6%;width:10px;height:10px;border-radius:50%;background:var(--c)}
+.rankup.g2.pop .rufx .hop{animation:rbounce .9s cubic-bezier(.3,0,.4,1) .7s forwards}
+@keyframes rbounce{0%{opacity:0;transform:translateY(0)}20%{opacity:1}50%{transform:translateY(-120px)}100%{opacity:0;transform:translateY(0)}}
+.rankup.g3.pop .runew{animation:popin .7s cubic-bezier(.2,1.5,.35,1) forwards,shake .07s linear .7s 8}
+.rankup.g3.pop .wl{animation:rflapL .16s ease-in-out .7s 10 alternate}.rankup.g3.pop .wr{animation:rflapR .16s ease-in-out .7s 10 alternate}
+.rufx .flame{bottom:8%;width:22px;height:34px;margin-left:-11px;border-radius:50% 50% 45% 45%/60% 60% 40% 40%;background:radial-gradient(ellipse at 50% 70%,#fff6b0 0%,#ffb020 35%,#ff3b30 70%,rgba(255,59,48,0) 100%)}
+.rankup.g3.pop .rufx .flame{animation:rflame 1.4s ease-out infinite}
+@keyframes rflame{0%{opacity:0;transform:translateY(0) scale(var(--s))}15%{opacity:1}100%{opacity:0;transform:translateY(-200px) scale(.2)}}
+.rankup.g4 .rurays{background:repeating-conic-gradient(from 0deg,#ff5fa2aa 0deg 6deg,transparent 6deg 12deg,#7fe0ffaa 12deg 18deg,transparent 18deg 24deg,#fff3a0aa 24deg 30deg,transparent 30deg 36deg)}
+.rankup.g4.pop .crown{animation:rcrown .6s cubic-bezier(.2,1.6,.4,1) .55s both}
+@keyframes rcrown{0%{transform:translateY(-40px) scale(.4);opacity:0}100%{transform:none;opacity:1}}
+.rankup.g4.pop .tw{animation:rtwink 1.2s ease-in-out .6s infinite}
+@keyframes rtwink{0%,100%{transform:scale(.2);opacity:.2}50%{transform:scale(1.3);opacity:1}}
+.rufx .glint{width:16px;height:16px;margin:-8px}.rufx .glint svg{width:100%;height:100%;display:block}
+.rankup.g4.pop .rufx .glint{animation:rtwink 1.6s ease-in-out infinite}
+/* idle loops after the reveal and on the Ranks tab */
+.rankup.done.g1 .wl,.badge.g1 .wl{animation:rflapL 1.2s ease-in-out infinite alternate}.rankup.done.g1 .wr,.badge.g1 .wr{animation:rflapR 1.2s ease-in-out infinite alternate}
+.rankup.done.g2 .el,.badge.g2 .el,.rankup.done.g3 .el,.badge.g3 .el{animation:rtwitchL 3s ease-in-out infinite}.rankup.done.g2 .er,.badge.g2 .er,.rankup.done.g3 .er,.badge.g3 .er{animation:rtwitchR 3s ease-in-out infinite .15s}
+@keyframes rtwitchL{0%,86%,100%{transform:none}90%{transform:rotate(-20deg)}94%{transform:rotate(6deg)}}
+@keyframes rtwitchR{0%,86%,100%{transform:none}90%{transform:rotate(20deg)}94%{transform:rotate(-6deg)}}
+.rankup.done.g3 .wl,.badge.g3 .wl{animation:rflapL .8s ease-in-out infinite alternate}.rankup.done.g3 .wr,.badge.g3 .wr{animation:rflapR .8s ease-in-out infinite alternate}
+.badge.g4 .tw,.rankup.done.g4 .tw{animation:rtwink 1.4s ease-in-out infinite}.badge.g4 .tw:nth-of-type(2n){animation-delay:.5s}
+@media(prefers-reduced-motion:reduce){.wing,.ear,.crown,.tw,.rufx i{animation:none!important}.rufx{display:none}}
 [hidden],input[hidden]{display:none!important}
 @media(max-width:860px){.ex-grid,.rank-grid,.ranked-grid{grid-template-columns:minmax(0,1fr)}#exList{max-height:none}.ladder div{font-size:0}.big{font-size:72px}}
 @media(max-width:600px){.row4{grid-template-columns:repeat(2,minmax(0,1fr))}.lt{font-size:30px;line-height:36px}.cdn{font-size:130px}}
@@ -319,7 +362,7 @@ nav button[aria-current=page]{color:#000!important}
  <div class="rubg"></div>
  <div class="rubox">
   <div class="rucap" id="ruCap">Rank up</div>
-  <div class="rustage"><div class="rurays"></div><div class="ruhalo"></div><div class="rurings"><i></i><i></i></div><div class="ruold" id="ruOld"></div><div class="runew" id="ruNew"></div><div class="ruspark" id="ruSpark"></div></div>
+  <div class="rustage"><div class="rurays"></div><div class="ruhalo"></div><div class="rurings"><i></i><i></i></div><div class="ruold" id="ruOld"></div><div class="runew" id="ruNew"></div><div class="rufx" id="ruFx"></div><div class="ruspark" id="ruSpark"></div></div>
   <div class="rulb" id="ruLb" aria-live="polite"></div>
   <h2 id="ruTitle" class="rut"></h2>
   <p class="rusub" id="ruSub"></p>
@@ -340,7 +383,7 @@ nav button[aria-current=page]{color:#000!important}
   <div class="tiles" id="tiles" role="list"><button class="tile" data-go="exercises" data-i="0" role="listitem"><span class="ri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span><b>Track</b><span>Log your progress</span></button><button class="tile" data-go="ranks" data-i="1" role="listitem"><span class="ri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 8.5l1.3 2.7 3 .4-2.2 2 .6 3-2.7-1.5-2.7 1.5.6-3-2.2-2 3-.4z" fill="currentColor"/></svg></span><b>Rank up</b><span>Bronze to Powerlifter</span></button><button class="tile" data-go="ranked" data-i="2" role="listitem"><span class="ri"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 20c.6-3.4 2.8-5.5 5.5-5.5s4.9 2.1 5.5 5.5M10.5 20c.6-3.4 2.8-5.5 5.5-5.5s4.9 2.1 5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><b>1v1</b><span>Live matches</span></button></div>
   <div class="hstats" id="hstats"></div>
   <button class="btn wgo" data-go="exercises">Get Started</button>
-  <p class="note" style="margin-top:10px;font-size:12px">Version 24</p>
+  <p class="note" style="margin-top:10px;font-size:12px">Version 25</p>
  </div>
 </section>
 <section id="v-exercises" class="view">
@@ -386,7 +429,7 @@ nav button[aria-current=page]{color:#000!important}
 <section id="v-ranks" class="view">
  <div class="lt" role="heading" aria-level="1">Ranks</div>
  <div class="card"><div class="badge" id="badge"></div><div class="acts" style="justify-content:flex-start;margin-top:14px"><button class="btn alt" id="ruPlay">Play my rank animation</button></div></div>
- <div class="ladder" id="ladder"></div>
+ <div class="ladder" id="ladder"></div><p class="note" style="margin:0 0 8px">Tap any rank to see its animation.</p>
  <div class="lgroups"><span>Bronze</span><span>Silver</span><span>Rat</span><span>Gym Rat</span><span>Powerlifter</span></div>
  <div class="rank-grid">
   <div class="card"><h2>Your lifts</h2><div id="myRanks"></div></div>
@@ -424,7 +467,7 @@ nav button[aria-current=page]{color:#000!important}
 </section>
 </main>
 
-<script src="form.js?v=24"></script>
+<script src="form.js?v=25"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -616,8 +659,8 @@ function drawChart(){
 function badgeSvg(t,frac){const c=t?TIERS[t.i].c:'var(--m-off)';const R=78,C=2*Math.PI*R;return `<svg viewBox="0 0 180 180" aria-hidden="true"><circle cx="90" cy="90" r="88" fill="var(--cell2)"/><circle cx="90" cy="90" r="${R}" fill="none" stroke="var(--fill)" stroke-width="10"/><circle cx="90" cy="90" r="${R}" fill="none" stroke="${c}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(C*(t?frac:0)).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 90 90)"/>${t?crest(t.i).replace('<svg ','<svg x="22" y="20" width="136" height="136" '):'<circle cx="90" cy="90" r="50" fill="var(--m-off)"/><text x="90" y="98" text-anchor="middle" font-family="-apple-system,system-ui,sans-serif" font-weight="800" font-size="22" fill="#111">–</text>'}</svg>`}
 function renderRanks(){
  const o=overall();
- $('#badge').innerHTML=badgeSvg(o,o?o.frac:0)+`<div><div class="note">Overall rank</div><div class="t" style="color:${o?TIERS[o.i].tc:'var(--label2)'}">${o?TIERS[o.i].name:'Unranked'}</div><div class="note">${o?(o.i<14?Math.round(o.frac*100)+'% of the way to '+TIERS[o.i+1].name+'. Based on your '+Math.min(5,o.n)+' best exercise'+(o.n>1?'s':'')+'.':'Top of the ladder.'):'Log a set of any exercise to get ranked.'}</div></div>`;
- $('#ladder').innerHTML=TIERS.map((t,i)=>`<div class="${o&&i<=o.i?'got':''}${o&&i===o.i?' cur':''}" style="background:${t.c}" title="${t.name}">${(i%3)+1}</div>`).join('');
+ $('#badge').className='badge'+(o?' g'+TIERS[o.i].g:'');$('#badge').innerHTML=badgeSvg(o,o?o.frac:0)+`<div><div class="note">Overall rank</div><div class="t" style="color:${o?TIERS[o.i].tc:'var(--label2)'}">${o?TIERS[o.i].name:'Unranked'}</div><div class="note">${o?(o.i<14?Math.round(o.frac*100)+'% of the way to '+TIERS[o.i+1].name+'. Based on your '+Math.min(5,o.n)+' best exercise'+(o.n>1?'s':'')+'.':'Top of the ladder.'):'Log a set of any exercise to get ranked.'}</div></div>`;
+ $('#ladder').innerHTML=TIERS.map((t,i)=>`<div class="${o&&i<=o.i?'got':''}${o&&i===o.i?' cur':''}" style="background:${t.c}" title="${t.name}" data-t="${i}" role="button" tabindex="0" aria-label="Play the ${t.name} animation">${(i%3)+1}</div>`).join('');
  const rs=EX.map(e=>({e,r:exRank(e.id)})).filter(x=>x.r).sort((a,b)=>(b.r.i+b.r.frac)-(a.r.i+a.r.frac));
  $('#myRanks').innerHTML=rs.length?`<table><thead><tr><th>Exercise</th><th>Rank</th><th class="num">Best</th></tr></thead><tbody>${rs.map(({e,r})=>`<tr><td>${esc(e.name)}<div class="prog"><i style="width:${Math.round(r.frac*100)}%;background:${TIERS[r.i].c}"></i></div></td><td style="color:${TIERS[r.i].tc};font-weight:700">${TIERS[r.i].name}</td><td class="num">${esc(fmtV(e,r.v))}${r.nx!==null?`<div class="note" style="margin:0">next ${esc(fmtV(e,r.nx))}</div>`:''}</td></tr>`).join('')}</tbody></table>`:'<p class="note">No lifts logged yet. Each exercise you log gets its own rank here.</p>';
  const e=EXM[S.rankEx];const th=thresholds(e);const mine=exRank(e.id);
@@ -751,11 +794,11 @@ function crest(i){
  const SH=g===4?'M80 16 L121 36 L125 72 L80 142 L35 72 L39 36 Z':'M80 22 L118 35 Q123 37 123 42 V78 Q123 113 80 140 Q37 113 37 78 V42 Q37 37 42 35 Z';
  const IN='translate(80 80) scale(.84) translate(-80 -80)';
  const wingP='M46 52 C30 40 12 37 1 44 C11 48 17 52 21 56 C10 56 4 61 0 68 C13 67 21 69 28 73 C19 75 12 80 10 87 C23 84 33 81 42 84 Z';
- const wings=g>=1?`<g fill="url(#${u}w)" stroke="${P.r}" stroke-width="2.5" stroke-linejoin="round">${g<=2?`<g transform="translate(46 66) scale(.72) translate(-46 -66)"><path d="${wingP}"/></g><g transform="translate(160 0) scale(-1 1) translate(46 66) scale(.72) translate(-46 -66)"><path d="${wingP}"/></g>`:`<path d="${wingP}"/><path d="${wingP}" transform="translate(160 0) scale(-1 1)"/>`}</g>`:'';
- const ears=(g===2||g===3)?`<g stroke="${P.r}" stroke-width="3"><circle cx="52" cy="30" r="15" fill="url(#${u}m)"/><circle cx="108" cy="30" r="15" fill="url(#${u}m)"/></g><circle cx="52" cy="30" r="7" fill="#ff9fb4"/><circle cx="108" cy="30" r="7" fill="#ff9fb4"/>`:'';
- const crown=g===4?`<path d="M54 30 L57 6 L69 19 L80 2 L91 19 L103 6 L106 30 Z" fill="url(#${u}m)" stroke="${P.r}" stroke-width="3" stroke-linejoin="round"/><path d="M80 13 L85 20 L80 27 L75 20 Z" fill="#ff5fa2" stroke="${P.r}" stroke-width="1.2"/><circle cx="62" cy="22" r="3" fill="#fff"/><circle cx="98" cy="22" r="3" fill="#fff"/>`:'';
+ const wings=g>=1?`<g fill="url(#${u}w)" stroke="${P.r}" stroke-width="2.5" stroke-linejoin="round">${g<=2?`<g class="wing wl"><g transform="translate(46 66) scale(.72) translate(-46 -66)"><path d="${wingP}"/></g></g><g class="wing wr"><g transform="translate(160 0) scale(-1 1) translate(46 66) scale(.72) translate(-46 -66)"><path d="${wingP}"/></g></g>`:`<g class="wing wl"><path d="${wingP}"/></g><g class="wing wr"><path d="${wingP}" transform="translate(160 0) scale(-1 1)"/></g>`}</g>`:'';
+ const ears=(g===2||g===3)?[52,108].map((x,k)=>`<g class="ear ${k?'er':'el'}"><circle cx="${x}" cy="30" r="15" fill="url(#${u}m)" stroke="${P.r}" stroke-width="3"/><circle cx="${x}" cy="30" r="7" fill="#ff9fb4"/></g>`).join(''):'';
+const crown=g===4?`<g class="crown"><path d="M54 30 L57 6 L69 19 L80 2 L91 19 L103 6 L106 30 Z" fill="url(#${u}m)" stroke="${P.r}" stroke-width="3" stroke-linejoin="round"/><path d="M80 13 L85 20 L80 27 L75 20 Z" fill="#ff5fa2" stroke="${P.r}" stroke-width="1.2"/><circle cx="62" cy="22" r="3" fill="#fff"/><circle cx="98" cy="22" r="3" fill="#fff"/></g>`:'';
  const facets=g===4?`<g clip-path="url(#${u}c)"><path d="M39 36 L80 58 L121 36 Z" fill="#fff" opacity=".35"/><path d="M35 72 L80 58 L39 36 Z" fill="#fff" opacity=".12"/><path d="M125 72 L80 58 L121 36 Z" fill="#0b2a57" opacity=".18"/><path d="M35 72 L80 58 L80 142 Z" fill="#0b2a57" opacity=".1"/><path d="M125 72 L80 58 L80 142 Z" fill="#0b2a57" opacity=".26"/><path d="M39 36 L80 58 L121 36 M35 72 L80 58 L125 72 M80 58 V142 M58 47 L56 100 M102 47 L104 100" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.2"/></g>`:'';
- const tw=g===4?[[46,44,7],[118,60,5],[60,120,4.5]].map(([x,y,r])=>`<path d="M${x} ${y-r}Q${x} ${y} ${x+r} ${y}Q${x} ${y} ${x} ${y+r}Q${x} ${y} ${x-r} ${y}Q${x} ${y} ${x} ${y-r}Z" fill="#fff"/>`).join(''):'';
+ const tw=g===4?[[46,44,7],[118,60,5],[60,120,4.5]].map(([x,y,r])=>`<path d="M${x} ${y-r}Q${x} ${y} ${x+r} ${y}Q${x} ${y} ${x} ${y+r}Q${x} ${y} ${x-r} ${y}Q${x} ${y} ${x} ${y-r}Z" fill="#fff" class="tw"/>`).join(''):'';
  const em=`<g fill="${P.r}" stroke="${P.l}" stroke-width="1.6" stroke-opacity=".7"><rect x="57" y="72" width="46" height="8" rx="2"/><rect x="49" y="60" width="10" height="32" rx="3"/><rect x="101" y="60" width="10" height="32" rx="3"/><rect x="43" y="65" width="7" height="22" rx="2.5"/><rect x="110" y="65" width="7" height="22" rx="2.5"/></g>`;
  const stars=[0,1,2].map(k=>`<path class="${k<lvl?'lvst':''}" style="${k<lvl?'animation-delay:'+(700+k*140)+'ms':''}" d="${starPath(80+(k-1)*19,113,9)}" fill="${k<lvl?'#fff':'rgba(0,0,0,.28)'}" stroke="${k<lvl?P.r:'none'}" stroke-width="1.5"/>`).join('');
  return `<svg viewBox="0 0 160 160" aria-hidden="true"><defs>
@@ -783,7 +826,8 @@ function playRankUp(o){
  const ov=$('#rankup'),P=METAL[TIERS[to].g],old=$('#ruOld'),nw=$('#ruNew'),lb=$('#ruLb');
  const rm=(()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}})();
  ov.style.setProperty('--ru-glow',P.g);ov.style.setProperty('--ru-ray',P.g+'55');ov.style.setProperty('--ru-name',P.m==='#c3cbd4'?'#e6edf3':P.m);ov.classList.toggle('ice',TIERS[to].g===4);
- ov.classList.remove('charge','pop','done');
+ ov.classList.remove('charge','pop','done','g0','g1','g2','g3','g4');const TG=TIERS[to].g,LV=(to%3)+1;ov.classList.add('g'+TG);
+ ruFxFill($('#ruFx'),TG,LV,P);
  old.innerHTML=from===to?'':'<div>'+crest(from)+'</div>';nw.innerHTML='<div>'+crest(to)+'</div>';
  $('#ruTitle').textContent=title;$('#ruSub').textContent=sub;$('#ruCap').textContent=from===to?'Your rank':'Rank up!';
  const showNum=v=>{lb.innerHTML=num!=null?`<b>${fmtNum(v)}</b> ${esc(unit||'lb')}${reps?' × '+reps+(reps===1?' rep':' reps'):''}`:''};
@@ -797,8 +841,17 @@ function playRankUp(o){
  if(num!=null){const t0=performance.now()+120,dur=charge;const run=now=>{const p=Math.min(1,Math.max(0,(now-t0)/dur)),e=1-Math.pow(1-p,3);showNum(num*e);if(p<1)ruRaf=requestAnimationFrame(run)};showNum(0);ruRaf=requestAnimationFrame(run)}else showNum(0);
  for(let s=1;s<steps;s++){const ti=from+s;ruLater(()=>{old.innerHTML='<div>'+crest(ti)+'</div>';old.classList.remove('tick');void old.offsetWidth;old.classList.add('tick')},120+(charge*s/steps))}
  ruLater(pop,120+charge)}
+/* every rank group gets its own entrance and idle animation */
+function ruFxFill(el,g,lv,P){const n=6+lv*4;let h='';
+ if(g===0)for(let k=0;k<n;k++){const a=(k/n)*Math.PI*2;h+=`<i class="dust" style="--dx:${Math.round(Math.cos(a)*(90+(k%3)*20))}px;--dy:${Math.round(Math.abs(Math.sin(a))*22+8)}px;animation-delay:${(k%4)*20}ms"></i>`}
+ else if(g===1)for(let k=0;k<n;k++){h+=`<i class="streak" style="left:${8+((k*37)%84)}%;animation-delay:${k*90}ms"></i>`}
+ else if(g===2)for(let k=0;k<n;k++){h+=`<i class="hop" style="left:${10+((k*29)%80)}%;--c:${k%2?P.l:P.m};animation-delay:${k*70}ms"></i>`}
+ else if(g===3)for(let k=0;k<n+6;k++){h+=`<i class="flame" style="left:${14+((k*31)%72)}%;--s:${(0.6+(k%4)*0.2).toFixed(2)};animation-delay:${(k*130)%1600}ms"></i>`}
+ else for(let k=0;k<n+4;k++){h+=`<i class="glint" style="left:${6+((k*41)%88)}%;top:${6+((k*53)%82)}%;animation-delay:${(k*170)%2000}ms"><svg viewBox="0 0 20 20"><path d="M10 0c.8 5 4.2 8.4 10 10-5.8 1.6-9.2 5-10 10C9.2 15 5.8 11.6 0 10c5.8-1.6 9.2-5 10-10z" fill="#fff"/></svg></i>`}
+ el.innerHTML=h}
 function closeRankUp(){const ov=$('#rankup');ruTimers.forEach(clearTimeout);ruTimers=[];cancelAnimationFrame(ruRaf);ruBusy=false;ov.classList.remove('on');setTimeout(()=>{ov.hidden=true;ov.classList.remove('charge','pop','done');document.body.style.overflow=''},200)}
 $('#ruOk').addEventListener('click',closeRankUp);
+$('#ladder').addEventListener('click',e=>{const d=e.target.closest('[data-t]');if(!d)return;const i=+d.dataset.t;playRankUp({from:i,to:i,title:TIERS[i].name,sub:'This is the '+TIERS[i].name+' animation. Tap any rank on the ladder to see its own.'})});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#rankup').hidden)closeRankUp()});
 $('#ruPlay').addEventListener('click',()=>{const o=overall();if(!o){msg('');playRankUp({from:0,to:0,title:'Bronze 1',sub:'Log a set of any exercise to start climbing.'});return}const top=o.top[0];playRankUp({from:0,to:o.i,title:TIERS[o.i].name,num:isW(top.e)?lb(top.r.s):top.r.v,unit:isW(top.e)?'lb':unit(top.e),reps:isW(top.e)?top.r.s.r:0,sub:'Your overall rank. Best lift: '+top.e.name+', '+(isW(top.e)?fmtW(lb(top.r.s))+' × '+top.r.s.r+' reps, about '+fmtV(top.e,top.r.v)+' for one rep.':fmtV(top.e,top.r.v)+'.')})});
 /* ---------- refresh + snapshot ---------- */
