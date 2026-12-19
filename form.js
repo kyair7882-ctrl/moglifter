@@ -39,7 +39,9 @@
       }
       if (S && E && W && H) {
         f.elbow = ang(S, E, W);
-        f.line = A ? ang(S, H, A) : (K ? ang(S, H, K) : null);
+        // knee push-ups: knees on the floor with the shins bent up, so the body line ends at the knee
+        f.knees = !!(K && A && ang(H, K, A) < 135);
+        f.line = f.knees ? ang(S, H, K) : (A ? ang(S, H, A) : (K ? ang(S, H, K) : null));
       }
       f.ok = !!f.front || f.elbow != null;
     } else if (ev === 'pullups') {
