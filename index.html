@@ -202,7 +202,7 @@ nav button[aria-current=page]{color:#000!important}
 .match.lobby,.match.final{background:#fff;color:#000;--label:#000;--label2:rgba(60,60,67,.76);--cell:#f5f5f7;--cell2:#fff;--accent-text:#1d1d1f;border:.5px solid rgba(60,60,67,.18)}
 .match.lobby .hud,.match.final .hud{background:#f5f5f7;border:0;-webkit-backdrop-filter:none;backdrop-filter:none;color:#000}
 .match.lobby .htitle,.match.final .htitle{color:rgba(60,60,67,.76)}
-.match.lobby .hex polygon,.match.final .hex polygon{fill:#fff}.match.lobby .hex text,.match.final .hex text{fill:#000}
+.match.lobby .hex .hb,.match.final .hex .hb{fill:#fff}.hex .ho{fill:none!important}.match.lobby .hex text,.match.final .hex text{fill:#000}
 .match.lobby .sh path:first-child,.match.final .sh path:first-child{fill:#fff}
 .match.final .loss{color:#c4000f!important}.match.final .win{color:#1f7a35}
 .top{background:rgba(255,255,255,.8)!important}
@@ -402,6 +402,7 @@ nav button[aria-current=page]{color:#000!important}
 .avgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:10px}.avb{aspect-ratio:1;border-radius:14px;border:2px solid transparent;background:var(--fill2);font-size:24px;line-height:1;cursor:pointer}.avb.on{border-color:var(--label)}.avb:active{transform:scale(.92)}
 .lbn{display:inline-flex;align-items:center;gap:8px}
 .hyou{display:inline-flex;align-items:center;gap:10px;border:0;background:var(--cell);border-radius:999px;padding:6px 16px 6px 6px;margin:4px auto 10px;font:600 15px var(--font);color:var(--label);cursor:pointer}
+.netpill{font-size:13px;line-height:18px;margin:0 0 10px;padding:8px 12px;border-radius:12px;background:var(--fill2);color:var(--label2)}.netpill.on{background:#e8f7ec;color:#1f7a35}.netpill.off{background:#fdecea;color:#b3261e}
 [hidden],input[hidden]{display:none!important}
 @media(max-width:860px){.ex-grid,.rank-grid,.ranked-grid{grid-template-columns:minmax(0,1fr)}#exList{max-height:none}.ladder div{font-size:0}.big{font-size:72px}}
 @media(max-width:600px){.row4{grid-template-columns:repeat(2,minmax(0,1fr))}.lt{font-size:30px;line-height:36px}.cdn{font-size:130px}}
@@ -442,7 +443,7 @@ nav button[aria-current=page]{color:#000!important}
   <button class="hyou" id="hyou" data-go="ranked" aria-label="Your profile"></button>
   <div class="hstats" id="hstats"></div>
   <button class="btn wgo" data-go="exercises">Get Started</button>
-  <p class="note" style="margin-top:10px;font-size:12px">Version 38</p>
+  <p class="note" style="margin-top:10px;font-size:12px">Version 39</p>
  </div>
 </section>
 <section id="v-exercises" class="view">
@@ -504,6 +505,7 @@ nav button[aria-current=page]{color:#000!important}
 
 <section id="v-ranked" class="view">
  <div class="lt" role="heading" aria-level="1">Ranked</div>
+ <p class="netpill" id="netPill">Connecting…</p>
  <div class="evs" id="evs"></div>
  <div class="ranked-grid">
   <div class="card arena" id="arena" aria-live="polite"></div>
@@ -526,8 +528,8 @@ nav button[aria-current=page]{color:#000!important}
 </section>
 </main>
 
-<script src="config.js?v=38"></script>
-<script src="form.js?v=38"></script>
+<script src="config.js?v=39"></script>
+<script src="form.js?v=39"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -779,7 +781,7 @@ const okAv=v=>false; /* emoji avatars removed at the user's request */
 let hexN=0;
 const hexAv=(n,c,pic,av)=>{const id='hx'+(++hexN),pts='32,3 61,19 61,53 32,69 3,53 3,19';
  const inner=okPic(pic)?`<clipPath id="${id}"><polygon points="${pts}"/></clipPath><image href="${pic}" x="0" y="0" width="64" height="72" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id})"/>`:okAv(av)?`<text x="32" y="47" text-anchor="middle" font-size="32">${AVS[av]}</text>`:`<text x="32" y="44" text-anchor="middle" font-family="-apple-system,system-ui,sans-serif" font-weight="800" font-size="26" fill="#f3f1ec">${esc(initials(n))}</text>`;
- return `<svg viewBox="0 0 64 72" class="hex" aria-hidden="true"><polygon points="${pts}" fill="#16181d"/>${inner}<polygon points="${pts}" fill="none" stroke="${c}" stroke-width="5"/></svg>`};
+ return `<svg viewBox="0 0 64 72" class="hex" aria-hidden="true"><polygon class="hb" points="${pts}" fill="#16181d"/>${inner}<polygon class="ho" points="${pts}" fill="none" stroke="${c}" stroke-width="5"/></svg>`};
 const miniAv=(p,sz)=>{sz=sz||28;const st=`width:${sz}px;height:${sz}px`;return okPic(p.pic)?`<img class="mav" style="${st}" src="${p.pic}" alt="">`:okAv(p.av)?`<span class="mav" style="${st};font-size:${Math.round(sz*.6)}px">${AVS[p.av]}</span>`:`<span class="mav ini" style="${st};font-size:${Math.round(sz*.4)}px">${esc(initials(p.handle||'Player'))}</span>`};
 const shield=e=>`<div class="sh"><svg viewBox="0 0 40 46" aria-hidden="true"><path d="M20 2 37 8v14c0 11-7 19-17 22C10 41 3 33 3 22V8z" fill="#22262e" stroke="${eloColor(e)}" stroke-width="3"/><path d="M20 12l3 7h7l-6 4 2 7-6-4-6 4 2-7-6-4h7z" fill="${eloColor(e)}"/></svg><b style="color:${eloColor(e)}">${Math.round(e)}</b></div>`;
 function hud(my,opp,clock){const p=me(),o=M8.o;const pct=my==null?50:(my+opp)?Math.round(100*my/(my+opp)):50;return `<div class="hud"><div class="htitle">Ranked match · ${EVS[S.ev].n}</div><div class="hrow"><div class="pl">${hexAv(p.handle||'You','var(--good)',p.pic,p.av)}<b>${esc(p.handle||'You')}</b></div>${shield(p.elo[S.ev])}<div class="clock" id="clock">${esc(clock)}</div>${shield(o.elo)}<div class="pl">${hexAv(o.name,'var(--red)',o.pic,o.av)}<b>${esc(o.name)}${o.bot?'<span class="bot">BOT</span>':''}</b></div></div>${my==null?'':`<div class="srow"><span class="sc" style="color:var(--good)" id="scY">${my}</span><div class="tug"><i id="tug" style="width:${pct}%"></i></div><span class="sc" style="color:var(--accent-text)" id="scO">${opp}</span></div>`}</div>`}
@@ -864,7 +866,7 @@ function renderBoard(){
  const ev=S.ev;const rows=S.players.filter(p=>p.elo&&typeof p.elo[ev]==='number'&&p.games&&p.games[ev]>0).sort((a,b)=>b.elo[ev]-a.elo[ev]).slice(0,50);
  if(!S.canShare){$('#board').innerHTML=LIVE?'<p class="note">The shared leaderboard works in the Claude version of moglifter for now. Here your ratings are kept on this device, and you play bots.</p>':'<p class="note">The shared leaderboard needs you signed in to Claude with access to save to this page. You can still play bots, and your rating is kept on this device.</p>';return}
  $('#board').innerHTML=rows.length?`<table><thead><tr><th>#</th><th>Player</th><th class="num">Elo</th><th class="num">Best</th><th class="num">Games</th></tr></thead><tbody>${rows.map((p,i)=>`<tr${p.id===uid?' class="me"':''}><td>${i+1}</td><td><span class="lbn">${miniAv(p,26)}<span>${esc(String(p.handle||'Player').slice(0,20))}${p.id===uid?' (you)':''}</span></span></td><td class="num">${Math.round(p.elo[ev])}</td><td class="num">${esc(p.best?.[ev]??'')}</td><td class="num">${esc(p.games[ev])}</td></tr>`).join('')}</tbody></table>`:`<p class="note">No one has played ranked ${EVS[ev].n.toLowerCase()} yet. Play a match to take the top spot.</p>`}
-const setConn=t=>{$('#connNote').textContent=t};
+const setConn=t=>{$('#connNote').textContent=t;const n=$('#netPill');if(n){const ok=/on the online board|connected to the shared board|on the board\./.test(t)&&!/could not|not answering|unavailable|view-only/.test(t);n.textContent=(ok?'Online: ':'Offline, bots only: ')+t;n.className='netpill '+(ok?'on':'off')}};
 function renderPic(){const p=me();const n=$('#picNow');if(n)n.innerHTML=miniAv(p,64);}
 function shrinkPic(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{try{const S0=96,c=document.createElement('canvas');c.width=c.height=S0;const x=c.getContext('2d');const m=Math.min(im.naturalWidth,im.naturalHeight);x.drawImage(im,(im.naturalWidth-m)/2,(im.naturalHeight-m)/2,m,m,0,0,S0,S0);let d=c.toDataURL('image/jpeg',.72);if(d.length>16000)d=c.toDataURL('image/jpeg',.45);URL.revokeObjectURL(u);okPic(d)?res(d):rej(new Error('too big'))}catch(e){rej(e)}};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('bad image'))};im.src=u})}
 $('#picFile').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;try{const d=await shrinkPic(f);const p=me();p.pic=d;delete p.av;savePlayer();renderPic();renderHome();renderBoard();haptic(15)}catch(err){setConn('That picture could not be used. Try another photo.')}});
