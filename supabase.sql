@@ -13,5 +13,9 @@ drop policy if exists "add own row" on public.players;
 create policy "add own row" on public.players for insert to authenticated with check (id = auth.uid());
 drop policy if exists "change own row" on public.players;
 create policy "change own row" on public.players for update to authenticated using (id = auth.uid()) with check (id = auth.uid());
+-- let the website's roles use the table (the rules above still limit each player to their own row)
+grant usage on schema public to anon, authenticated;
+grant select on public.players to anon, authenticated;
+grant insert, update on public.players to authenticated;
 -- nobody can delete rows from the site
 revoke delete on public.players from anon, authenticated;
