@@ -442,7 +442,7 @@ nav button[aria-current=page]{color:#000!important}
   <button class="hyou" id="hyou" data-go="ranked" aria-label="Your profile"></button>
   <div class="hstats" id="hstats"></div>
   <button class="btn wgo" data-go="exercises">Get Started</button>
-  <p class="note" style="margin-top:10px;font-size:12px">Version 37</p>
+  <p class="note" style="margin-top:10px;font-size:12px">Version 38</p>
  </div>
 </section>
 <section id="v-exercises" class="view">
@@ -526,8 +526,8 @@ nav button[aria-current=page]{color:#000!important}
 </section>
 </main>
 
-<script src="config.js?v=37"></script>
-<script src="form.js?v=37"></script>
+<script src="config.js?v=38"></script>
+<script src="form.js?v=38"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -704,7 +704,7 @@ $('#logForm').addEventListener('submit',ev=>{
  const after=exRank(e.id);const v=isW(e)?e1rm(w,r):r;
  let m='Added '+n+(n>1?' sets':' set')+': '+(isW(e)?fmtW(w)+' × ':'')+r+(e.t==='s'?' s':' reps')+'.';
  const isPR=!!prevBest&&v>prevBest.v;if(!prevBest||v>prevBest.v)m+=' New personal best!';if(isPR)showPR(e,prevBest.s,{w,r});
- const fromI=before?before.i:0;if(after&&after.i>fromI){m+=' You reached '+TIERS[after.i].name+'.';setTimeout(()=>playRankUp({from:fromI,to:after.i,title:TIERS[after.i].name,num:isW(e)?w:r,unit:isW(e)?'lb':unit(e),reps:isW(e)?r:0,sub:e.name+(isW(e)?': '+fmtW(w)+' × '+r+(r===1?' rep':' reps')+' counts as about '+fmtV(e,after.v)+' for one rep.':': '+fmtV(e,after.v)+' in one set.')+(after.nx!=null?' Next: '+TIERS[after.i+1].name+' at '+fmtV(e,after.nx)+(isW(e)?' for one rep':'')+'.':'')}),isPR?2300:250)}
+ const fromI=before?before.i:0;if(after&&(after.i>fromI||!before)){m+=' You reached '+TIERS[after.i].name+'.';setTimeout(()=>playRankUp({from:fromI,to:after.i,title:TIERS[after.i].name,cap:before?'':'New rank!',num:isW(e)?w:r,unit:isW(e)?'lb':unit(e),reps:isW(e)?r:0,sub:e.name+(isW(e)?': '+fmtW(w)+' × '+r+(r===1?' rep':' reps')+' counts as about '+fmtV(e,after.v)+' for one rep.':': '+fmtV(e,after.v)+' in one set.')+(after.nx!=null?' Next: '+TIERS[after.i+1].name+' at '+fmtV(e,after.nx)+(isW(e)?' for one rep':'')+'.':'')}),isPR?2300:250)}
  msg(m);refreshData()});
 function showPR(e,oldS,newS){const el=$('#prt');if(!el)return;const f=x=>isW(e)?fmtW(lb(x.u?x:{w:x.w,u:'lb'}))+' × '+x.r:x.r+(e.t==='s'?' s':' reps');
  el.innerHTML=`<div class="prcard"><b>NEW PR</b><div class="prwin"><div class="prroll"><span>${esc(f(oldS))}</span><span>${esc(f(newS))}</span></div></div><small>${esc(e.name)}</small></div>`;
@@ -969,14 +969,14 @@ function ruLater(f,ms){ruTimers.push(setTimeout(f,ms))}
 function fmtNum(n){return (Math.round(n*2)/2).toLocaleString('en-US')}
 function playRankUp(o){
  if(ruBusy)return;ruBusy=true;
- const {from,to,title,sub,num,unit,reps}=o;
+ const {from,to,title,sub,num,unit,reps,cap}=o;
  const ov=$('#rankup'),P=METAL[TIERS[to].g],old=$('#ruOld'),nw=$('#ruNew'),lb=$('#ruLb');
  const rm=(()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}})();
  ov.style.setProperty('--ru-glow',P.g);ov.style.setProperty('--ru-ray',P.g+'55');ov.style.setProperty('--ru-name',P.m==='#c3cbd4'?'#e6edf3':P.m);ov.classList.toggle('ice',TIERS[to].g===4);
  ov.classList.remove('charge','pop','done','g0','g1','g2','g3','g4');const TG=TIERS[to].g,LV=(to%3)+1;ov.classList.add('g'+TG);
  ruFxFill($('#ruFx'),TG,LV,P);
  old.innerHTML=from===to?'':'<div>'+crest(from)+'</div>';nw.innerHTML='<div>'+crest(to)+'</div>';
- $('#ruTitle').innerHTML=[...title].map((ch,i)=>`<span style="animation-delay:${280+i*45}ms">${ch===' '?'&nbsp;':esc(ch)}</span>`).join('');$('#ruTitle').setAttribute('aria-label',title);$('#ruSub').textContent=sub;$('#ruCap').textContent=from===to?'Your rank':'Rank up!';
+ $('#ruTitle').innerHTML=[...title].map((ch,i)=>`<span style="animation-delay:${280+i*45}ms">${ch===' '?'&nbsp;':esc(ch)}</span>`).join('');$('#ruTitle').setAttribute('aria-label',title);$('#ruSub').textContent=sub;$('#ruCap').textContent=cap||(from===to?'Your rank':'Rank up!');
  const showNum=v=>{lb.innerHTML=num!=null?`<b>${fmtNum(v)}</b> ${esc(unit||'lb')}${reps?' × '+reps+(reps===1?' rep':' reps'):''}`:''};
  const sp=$('#ruSpark'),cols=[P.g,P.l,'#ffffff',P.m,'#ffd23d'];
  sp.innerHTML='';FX.stop('ruIn');FX.stop('ruIdle');const stage=$('.rustage'),box=$('.rubox');let zoom=null;const M=0.8+0.2*LV;
@@ -1033,14 +1033,15 @@ H?.snapshot?.(()=>({sel:S.sel,rankEx:S.rankEx,ev:S.ev,f:Object.fromEntries(['fW'
 if(H?.ready)H.ready(boot);else boot(H?.data??{});
 
 /* ---------- online board for the website: Supabase, public key only, rows protected by row-level security ---------- */
-async function supaStart(){
+let supaT=0;function supaRetry(){addEventListener('hashchange',function h(){if(location.hash==='#ranked'&&Date.now()-supaT>20000&&!S.supa){supaT=Date.now();removeEventListener('hashchange',h);supaStart()}})}
+async function supaStart(){supaT=Date.now();
  const U=String(MOG_SUPA.url).replace(/\/+$/,''),K=String(MOG_SUPA.key),SK='moglifter-supa';
  let ses=null;try{ses=JSON.parse(localStorage.getItem(SK)||'null')}catch(e){}
  const keep=()=>{try{localStorage.setItem(SK,JSON.stringify(ses))}catch(e){}};
- const auth=async(path,body)=>{const r=await fetch(U+'/auth/v1/'+path,{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body:JSON.stringify(body||{})});if(!r.ok)throw new Error('auth '+r.status);const j=await r.json();ses={access:j.access_token,refresh:j.refresh_token,exp:Date.now()+((j.expires_in||3600)-60)*1000,uid:j.user&&j.user.id};keep();return ses};
+ const auth=async(path,body)=>{const r=await fetch(U+'/auth/v1/'+path,{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body:JSON.stringify(body||{})});if(!r.ok){let m='';try{const j=await r.json();m=j.msg||j.message||j.error_description||j.error||''}catch(e){}throw new Error('sign-in '+r.status+(m?': '+m:''))}const j=await r.json();ses={access:j.access_token,refresh:j.refresh_token,exp:Date.now()+((j.expires_in||3600)-60)*1000,uid:j.user&&j.user.id};keep();return ses};
  const token=async()=>{if(ses&&ses.access&&ses.uid&&Date.now()<ses.exp)return ses.access;if(ses&&ses.refresh){try{await auth('token?grant_type=refresh_token',{refresh_token:ses.refresh});return ses.access}catch(e){}}await auth('signup',{});return ses.access};
- const rest=async(path,opt)=>{opt=opt||{};const t=await token();const r=await fetch(U+'/rest/v1/'+path,{method:opt.method||'GET',body:opt.body,headers:Object.assign({apikey:K,Authorization:'Bearer '+t,'Content-Type':'application/json'},opt.headers||{})});if(!r.ok)throw new Error('board '+r.status);const tx=await r.text();return tx?JSON.parse(tx):null};
- try{await token()}catch(e){setConn('The online board could not be reached. Bots are ready, and your rating is kept on this device.');return}
+ const rest=async(path,opt)=>{opt=opt||{};const t=await token();const r=await fetch(U+'/rest/v1/'+path,{method:opt.method||'GET',body:opt.body,headers:Object.assign({apikey:K,Authorization:'Bearer '+t,'Content-Type':'application/json'},opt.headers||{})});if(!r.ok){let m='';try{const j=JSON.parse(await r.text());m=j.message||j.hint||j.code||''}catch(e){}throw new Error('board '+r.status+(m?': '+m:''))}const tx=await r.text();return tx?JSON.parse(tx):null};
+ try{await token()}catch(e){setConn('The online board could not be reached ('+String(e&&e.message||e).slice(0,140)+'). Bots are ready, and your rating is kept on this device.');supaRetry();return}
  uid=ses.uid;S.canShare=true;S.supa=true;
  pcol={doc:id=>({set:p=>rest('players?on_conflict=id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({id,data:p,updated_at:new Date().toISOString()})})})};
  const pull=async()=>{try{
@@ -1053,7 +1054,7 @@ async function supaStart(){
   setConn(others?others+' other player'+(others>1?'s are':' is')+' on the online board. Your name and ratings are visible to everyone who opens this site.':'You are on the online board. No other players yet, so you face bots until a friend plays.');
   if(document.activeElement!==$('#handle'))$('#handle').value=me().handle||'';
   if(S.tab==='ranked'){renderEvs();renderBoard();if(!M8)renderArena()}
- }catch(e){setConn('The online board is not answering right now. Bots are ready, and your rating is kept on this device.')}};
+ }catch(e){setConn('The online board is not answering ('+String(e&&e.message||e).slice(0,140)+'). Bots are ready, and your rating is kept on this device.')}};
  await pull();
  setInterval(()=>{if(!document.hidden&&S.tab==='ranked'&&(!M8||M8.st==='idle'||M8.st==='result'))pull()},15000);
  addEventListener('hashchange',()=>{if(location.hash==='#ranked')pull()});
