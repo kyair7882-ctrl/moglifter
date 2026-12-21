@@ -152,11 +152,25 @@
     const hist = {};
     let topT = 0, phase = 'rest', cur = null, mode = null, votes = 0, seen = 0, dTop = 0, topS = null, topL = null;
     const queue = [];
-    const out = { depth: 0, target: 0.85, mode: null };
+    const out = { depth: 0, target: 0.85, mode: null, plank: false };
     const clamp = v => Math.max(0, Math.min(1, v));
     const sm = (k, v) => { const a = hist[k] = (hist[k] || []).concat(v).slice(-3); return a.slice().sort((x, y) => x - y)[Math.floor(a.length / 2)]; };
     const done = (t, why) => { if (t - cur.t0 >= 0.3) reps.push({ t: cur.t0, good: !why, why: why || '' }); };
+    // the depth meter only moves while you are clearly in a push-up position, and it moves smoothly
+    let pk = 0, pkNow = false; const wq = [];
+    const plankish = f => {
+      if (!f.ok || (f.conf || 0) < 0.35 || f.upright) return false;
+      const r = mode === 'front' ? f.rise : mode === 'side' ? f.sideRise : (f.rise || f.sideRise);
+      if (!r || r.off || r.above || r.vert || f.knees || f.frontKnees) return false;
+      // hands must stay planted: in the last second they may not wander
+      wq.push([r.wx, r.wy]); if (wq.length > 22) wq.shift();
+      const sc = r.sc || 0; if (!sc || wq.length < 8) return false;
+      const xs = wq.map(q => q[0]), ys = wq.map(q => q[1]);
+      return Math.max(...xs) - Math.min(...xs) < 0.3 * sc && Math.max(...ys) - Math.min(...ys) < 0.3 * sc;
+    };
+    const setD = v => { const tg = pkNow && out.plank ? v : 0; out.depth += (tg - out.depth) * 0.45; if (out.depth < 0.01) out.depth = 0; };
     function push(t, f) {
+      if (ev === 'pushups') { pkNow = plankish(f); pk = pk * 0.8 + (pkNow ? 0.2 : 0); out.plank = out.plank ? pk > 0.4 : pk > 0.8; if (!pkNow) setD(0); }
       if (!f.ok) return;
       if (ev === 'pushups' && !mode) {
         seen++; if (f.front && f.front.vote) votes++; queue.push([t, f]);
@@ -170,7 +184,7 @@
         const d = sm('d', f.front.d);
         dTop = Math.max(dTop * 0.997, d);
         if (dTop <= 0.02) return;
-        const dep = clamp(1 - d / dTop); out.depth = dep;
+        const dep = clamp(1 - d / dTop); setD(dep);
         if (phase === 'rest') { if (dep < 0.2) { phase = 'top'; topT = t; } return; }
         if (phase === 'top') { const r = f.rise ? sm('rs', f.rise.sy) : null; if (r != null) topS = r; if (dep > 0.3) { if (t - topT < 0.12) { phase = 'rest'; return; } phase = 'move'; cur = { t0: t, maxD: dep, n: 0, kn: 0 }; trk(cur, 'sy', topS); } return; }
         cur.maxD = Math.max(cur.maxD, dep); cur.n++; if (f.frontKnees || f.knees) cur.kn++; upd(cur, f); feed(cur, f.rise, sm, true, t, f);
@@ -178,7 +192,7 @@
       } else if (ev === 'pushups') {
         if (f.elbow == null) return;
         const e = sm('e', f.elbow), l = f.line == null ? null : sm('l', f.line);
-        out.depth = clamp((170 - e) / 80);
+        setD(clamp((170 - e) / 80));
         if (phase === 'rest') { if (e >= R.top) { phase = 'top'; topT = t; } return; }
         if (phase === 'top') { if (f.sideRise) { topS = sm('rs', f.sideRise.sy); topL = f.sideRise.lift; } if (e < R.start) { if (t - topT < 0.12) { phase = 'rest'; return; } phase = 'move'; cur = { t0: t, minE: e, minL: l == null ? 180 : l, n: 0, kn: 0 }; trk(cur, 'sy', topS); if (topL != null) { cur.maxLift = topL; cur.liftN = 1; } } return; }
         cur.minE = Math.min(cur.minE, e); if (l != null) cur.minL = Math.min(cur.minL, l); cur.n++; if (f.knees || f.frontKnees) cur.kn++; upd(cur, f); feed(cur, f.sideRise, sm, false, t, f);
@@ -318,7 +332,7 @@
               const f = features(ev, kp);
               frames++; if (f.ok) okF++;
               counter.push(t, f);
-              const tally = { good: counter.reps.filter(r => r.good).length, bad: counter.reps.filter(r => !r.good).length, last: counter.reps[counter.reps.length - 1] || null, depth: counter.out.depth, target: counter.out.target, mode: counter.out.mode };
+              const tally = { good: counter.reps.filter(r => r.good).length, bad: counter.reps.filter(r => !r.good).length, last: counter.reps[counter.reps.length - 1] || null, depth: counter.out.depth, plank: counter.out.plank, target: counter.out.target, mode: counter.out.mode };
               if (opt.preview) drawPreview(opt.preview, v, kp, map, tally);
               if (opt.onProgress) opt.onProgress(Math.min(1, t / end), tally, t);
               if (!tuned && t > 2) {
@@ -364,7 +378,7 @@
           const f = features(ev, kp);
           let t = 0;
           if (running) { t = (performance.now() - t0) / 1000; frames++; if (f.ok) okF++; counter.push(t, f); }
-          const tally = { good: counter.reps.filter(r => r.good).length, bad: counter.reps.filter(r => !r.good).length, last: counter.reps[counter.reps.length - 1] || null, depth: counter.out.depth, target: counter.out.target, mode: counter.out.mode, seen: !!f.ok };
+          const tally = { good: counter.reps.filter(r => r.good).length, bad: counter.reps.filter(r => !r.good).length, last: counter.reps[counter.reps.length - 1] || null, depth: counter.out.depth, plank: counter.out.plank, target: counter.out.target, mode: counter.out.mode, seen: !!f.ok };
           if (opt.preview) { if ((frames & 31) === 0) fitPv(); drawPreview(opt.preview, v, kp, map, tally); }
           if (opt.onFrame) opt.onFrame(tally, t, running);
         } catch (e) { if (opt.onError) opt.onError(e); }
