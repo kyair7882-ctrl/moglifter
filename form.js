@@ -36,9 +36,10 @@
         const hip = lh || rh;
         const torso = hip ? Math.hypot(((ls[0] + rs[0]) / 2) - hip[0], sy - hip[1]) : 0;
         f.front = { d: wy - sy, sw, vote: sw > 0.08 && (!hip || sw > 0.55 * torso) };
-        // knees on the floor seen from the front: with the phone on the floor, knees that touch the floor show up level with the hands
-        const ks = [pt(kp, 13, 0.35), pt(kp, 14, 0.35)].filter(Boolean);
-        if (ks.length && hip) { const ky = ks.reduce((t, p) => t + p[1], 0) / ks.length; f.frontKnees = ky > hip[1] && (wy - ky) < 0.35 * sw; }
+        // knee push-ups seen from the front: the shins are bent up, so the ankles show clearly above the knees.
+        // (In a real push-up the knees are also close to the floor, so knee height alone can't tell them apart.)
+        const ks = [pt(kp, 13, 0.35), pt(kp, 14, 0.35)].filter(Boolean), as = [pt(kp, 15, 0.35), pt(kp, 16, 0.35)].filter(Boolean);
+        if (ks.length && as.length) { const ky = ks.reduce((t, p) => t + p[1], 0) / ks.length, ay = as.reduce((t, p) => t + p[1], 0) / as.length; f.frontKnees = ay < ky - 0.25 * sw; }
       }
       if (S && E && W && H) {
         f.elbow = ang(S, E, W);

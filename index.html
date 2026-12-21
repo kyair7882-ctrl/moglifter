@@ -394,6 +394,7 @@ nav button[aria-current=page]{color:#000!important}
 .lbn{display:inline-flex;align-items:center;gap:8px}
 .hyou{display:inline-flex;align-items:center;gap:10px;border:0;background:var(--cell);border-radius:999px;padding:6px 16px 6px 6px;margin:4px auto 10px;font:600 15px var(--font);color:var(--label);cursor:pointer}
 .netpill{font-size:13px;line-height:18px;margin:0 0 10px;padding:8px 12px;border-radius:12px;background:var(--fill2);color:var(--label2)}.netpill.on{background:#e8f7ec;color:#1f7a35}.netpill.off{background:#fdecea;color:#b3261e}
+.srch{display:flex;align-items:center;justify-content:center;gap:12px;margin:14px 0;font-size:22px;font-variant-numeric:tabular-nums}.spin{width:26px;height:26px;border-radius:50%;border:3px solid var(--fill2);border-top-color:var(--label);animation:spin2 .8s linear infinite}@keyframes spin2{to{transform:rotate(360deg)}}
 [hidden],input[hidden]{display:none!important}
 @media(max-width:860px){.ex-grid,.rank-grid,.ranked-grid{grid-template-columns:minmax(0,1fr)}#exList{max-height:none}.ladder div{font-size:0}.big{font-size:72px}}
 @media(max-width:600px){.row4{grid-template-columns:repeat(2,minmax(0,1fr))}.lt{font-size:30px;line-height:36px}.cdn{font-size:130px}}
@@ -434,7 +435,7 @@ nav button[aria-current=page]{color:#000!important}
   <button class="hyou" id="hyou" data-go="ranked" aria-label="Your profile"></button>
   <div class="hstats" id="hstats"></div>
   <button class="btn wgo" data-go="exercises">Get Started</button>
-  <p class="note" style="margin-top:10px;font-size:12px">Version 40</p>
+  <p class="note" style="margin-top:10px;font-size:12px">Version 41</p>
  </div>
 </section>
 <section id="v-exercises" class="view">
@@ -519,8 +520,8 @@ nav button[aria-current=page]{color:#000!important}
 </section>
 </main>
 
-<script src="config.js?v=40"></script>
-<script src="form.js?v=40"></script>
+<script src="config.js?v=41"></script>
+<script src="form.js?v=41"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -743,15 +744,46 @@ let M8=null,tick=null;
 function renderEvs(){renderPic();const p=me();$('#evs').innerHTML=Object.entries(EVS).map(([k,v])=>`<button class="evb${S.ev===k?' on':''}" data-ev="${k}"><div class="k">${v.n}</div><div class="e">Elo ${Math.round(p.elo[k])} · ${p.games[k]||0} game${(p.games[k]||0)===1?'':'s'}</div></button>`).join('')}
 $('#evs').addEventListener('click',e=>{const b=e.target.closest('[data-ev]');if(b&&(!M8||!M8.accepted||M8.st==='result')){S.ev=b.dataset.ev;M8=null;scanId++;renderEvs();renderArena();renderBoard();snap()}});
 function realOpps(){const ev=S.ev;return S.players.filter(p=>p.id!==uid&&p.last&&p.last[ev]&&p.last[ev].v===true&&typeof p.last[ev].reps==='number'&&p.elo&&typeof p.elo[ev]==='number')}
-function findOpp(){
+function findOpp(){startSearch()}
+function findOppNow(timedOut){
  const my=me().elo[S.ev];const real=realOpps().sort((a,b)=>Math.abs(a.elo[S.ev]-my)-Math.abs(b.elo[S.ev]-my));
  let o;if(real.length){const pick=real[Math.floor(Math.random()*Math.min(3,real.length))];o={name:String(pick.handle||'Player').slice(0,20),elo:pick.elo[S.ev],reps:Math.max(0,Math.min(300,Math.round(pick.last[S.ev].reps))),bot:false,pic:okPic(pick.pic)?pick.pic:null,av:okAv(pick.av)?pick.av:null}}
  else{const b=[...BOTS].sort((a,c)=>Math.abs(a.elo-my)-Math.abs(c.elo-my));const pick=b[Math.floor(Math.random()*3)];const mine=(me().hist||[]).filter(h=>h.ev===S.ev&&!h.forfeit&&typeof h.my==='number').slice(0,5).map(h=>h.my);const base=mine.length?Math.max(3,(mine.reduce((a,x)=>a+x,0)/mine.length+EVS[S.ev].base)/2):EVS[S.ev].base;const reps=Math.max(1,Math.round(base*Math.max(.5,1+(pick.elo-my)/800)*(0.8+Math.random()*0.35)));o={name:pick.name,elo:pick.elo,reps,bot:true}}
- M8={st:'found',o,count:0};renderArena();if(isPhone())prepModel()}
+ M8={st:'found',o,count:0,timedOut:!!timedOut};renderArena();if(isPhone())prepModel()}
+/* ---------- live matchmaking (website with the online board): search up to 60 s for a real player ---------- */
+const MM={seen:{},iv:null,tv:null,hb:0};
+const liveOn=()=>!!(S.supa&&LIVE&&window.netPull);
+function mmAlive(p){const s=p.seek;if(!s)return false;const k=p.id,r=MM.seen[k];const v=s.at+'|'+(s.acc?1:0)+'|'+(s.mid||'');if(!r||r.v!==v){MM.seen[k]={v,local:Date.now(),changed:!!r}}const q=MM.seen[k];return q.changed&&Date.now()-q.local<9000}
+function mmSeek(fields){const p=me();p.seek=Object.assign(p.seek||{},{ev:S.ev,at:Date.now(),elo:p.elo[S.ev]},fields||{});savePlayer()}
+function mmClear(){clearInterval(MM.iv);clearInterval(MM.tv);MM.iv=MM.tv=null;const p=me();if(p.seek){delete p.seek;savePlayer()}}
+function mmOpp(id){return S.players.find(p=>p.id===id)}
+function startSearch(){if(!liveOn()){findOppNow();return}MM.seen={};const t0=Date.now();M8={st:'search',t0};mmSeek({mid:null,with:null,acc:false});renderArena();
+ clearInterval(MM.tv);MM.tv=setInterval(()=>{const el=$('#srcht');if(!M8||M8.st!=='search'){clearInterval(MM.tv);return}const s=Math.floor((Date.now()-t0)/1000);if(el)el.textContent='0:'+String(Math.min(60,s)).padStart(2,'0')+' / 1:00';if(s>=60){mmClear();findOppNow(true)}},500);
+ clearInterval(MM.iv);MM.iv=setInterval(mmTick,2000);mmTick()}
+async function mmTick(){if(!M8)return mmClear();try{await window.netPull(true)}catch(e){}if(!M8)return;
+ const p=me(),ev=S.ev,mine=p.seek||{};if(Date.now()-(MM.hb||0)>2500){MM.hb=Date.now();mmSeek({})}
+ const others=S.players.filter(o=>o.id!==uid&&o.seek&&o.seek.ev===ev&&mmAlive(o));
+ if(M8.st==='search'){const n=$('#srchn');if(n)n.textContent=others.length?others.length+' other player'+(others.length>1?'s are':' is')+' searching right now.':'No one else is searching yet. Send your friends the link so they can press Find too.';
+  const inv=others.find(o=>o.seek.with===uid&&o.seek.mid);
+  if(inv&&(mine.with===inv.id||!mine.with||uid>inv.id)){mmSeek({with:inv.id,mid:inv.seek.mid,acc:false});return mmFound(inv)}
+  if(mine.with){const o=others.find(x=>x.id===mine.with);if(!o){mmSeek({with:null,mid:null})}else if(o.seek.with===uid&&o.seek.mid===mine.mid)return mmFound(o);return}
+  const free=others.filter(o=>!o.seek.with||o.seek.with===uid).sort((a,b)=>Math.abs((a.seek.elo||1000)-p.elo[ev])-Math.abs((b.seek.elo||1000)-p.elo[ev]));
+  if(free.length&&uid<free[0].id)mmSeek({with:free[0].id,mid:Math.random().toString(36).slice(2,10)});return}
+ if(M8.st==='found'&&M8.o.live){const o=mmOpp(M8.o.id);const os=o&&o.seek;if(!os||os.mid!==M8.mid||!mmAlive(o)){if(Date.now()-M8.at>6000)return mmAbort((M8.o.name||'Your opponent')+' left the match. No points changed.')}else if(os.acc&&mine.acc&&M8.waiting){M8.waiting=false;clearInterval(MM.iv);MM.iv=setInterval(mmLiveTick,1500);liveAccept()}if(M8.st==='found'&&Date.now()-M8.at>25000)return mmAbort((M8.o.name||'Your opponent')+' did not accept in time. No points changed.')}}
+function mmFound(o){M8={st:'found',at:Date.now(),mid:me().seek.mid,o:{name:String(o.handle||'Player').slice(0,20),elo:(o.elo&&o.elo[S.ev])||1000,reps:0,bot:false,live:true,id:o.id,pic:okPic(o.pic)?o.pic:null},count:0};clearInterval(MM.tv);haptic([30,40,60]);renderArena();if(isPhone())prepModel()}
+function mmAccept(){if(!M8||!M8.o.live)return;M8.waiting=true;mmSeek({acc:true});const n=$('#arena .acts');if(n)n.innerHTML='<p class="note">Waiting for '+esc(M8.o.name)+' to accept…</p>'}
+function mmAbort(msg){mmClear();scanId++;stopLive();M8=null;S.flash=msg;renderArena();S.flash=''}
+/* during the set: share my reps, read theirs */
+function mmLiveTick(){if(!M8||!M8.o.live)return;window.netPull(true).catch(()=>{});const o=mmOpp(M8.o.id);const L=o&&o.live;if(L&&L.mid===M8.mid){M8.oppReps=Math.max(M8.oppReps|0,L.reps|0);if(L.done)M8.oppDone=true}const p=me();p.live={mid:M8.mid,reps:M8.myReps|0,done:!!M8.myDone};if(p.seek)p.seek.at=Date.now();savePlayer()}
+async function mmFinish(){M8.myDone=true;M8.myReps=Math.max(0,Math.min(300,M8.scan.good|0));mmLiveTick();M8.st='wait';renderArena();const t0=Date.now();
+ while(M8&&M8.st==='wait'&&!M8.oppDone&&Date.now()-t0<25000){await new Promise(r=>setTimeout(r,1500))}
+ if(!M8)return;clearInterval(MM.iv);MM.iv=null;M8.o.reps=M8.oppReps|0;const p=me();if(p.seek){delete p.seek}submit()}
 function renderArena(){
  const p=me(),ev=S.ev,E=EVS[ev],a=$('#arena');
  if(!M8||M8.st==='idle'){const g=p.games[ev]||0;a.innerHTML=`${S.flash?`<p class="note" style="color:var(--t4)">${esc(S.flash)}</p>`:''}<div class="note">Your ${E.n.toLowerCase()} rating</div><div class="big">${Math.round(p.elo[ev])}</div><div class="note">${g} game${g===1?'':'s'} · ${p.wins[ev]||0} wins · ${p.losses[ev]||0} losses${p.best[ev]?' · best '+p.best[ev]+' reps':''}</div><div class="acts"><button class="btn" id="find">Find an opponent</button></div>${p.hist.filter(h=>h.ev===ev).length?`<div class="hist-m">${p.hist.filter(h=>h.ev===ev).slice(0,5).map(h=>`<div><span>${h.res==='W'?'<b class="win">Won</b>':h.res==='L'?'<b class="loss">Lost</b>':'<b class="draw">Draw</b>'} vs ${esc(h.opp)}${h.bot?'<span class="bot">BOT</span>':''}</span><span>${esc(h.my)}–${esc(h.their)} · ${h.d>0?'+':''}${esc(h.d)}</span></div>`).join('')}</div>`:''}`;return}
- if(M8.st==='found'){a.innerHTML=`<div class="mid">Match found</div><div class="match lobby">${hud(null,null,'VS')}<p class="note">Do as many ${E.n.toLowerCase()} as you can in 60 seconds on video. Only reps with good form count${ev==='pushups'?', and knee push-ups do not count':''}. You see their score climb next to yours during the match, but never their video. Win: about +${Math.round(K()*(1-expScore()))} · Lose: about ${Math.round(K()*(0-expScore()))}</p>${isPhone()?'':'<p class="note" style="color:var(--t4)">Ranked recording needs a phone. On this computer you can look around, but you cannot record a set.</p>'}<p class="note">Accept to start the 1v1. A 3, 2, 1 countdown starts, then you record your set with your camera. Videos recorded before the match are not allowed. If you accept and then quit, it counts as a loss.</p><div class="acts"><button class="btn" id="go">Accept</button><button class="btn alt" id="deny">Decline</button></div>`;return}
+ if(M8.st==='search'){a.innerHTML=`<div class="mid">Searching for an online player…</div><div class="srch"><span class="spin"></span><b id="srcht">0:00 / 1:00</b></div><p class="note" id="srchn">Looking for anyone who pressed Find in the last few seconds.</p><p class="note">If no one turns up within a minute, you get a match against a recorded set or a bot.</p><div class="acts"><button class="btn alt" id="botnow">Play a bot now</button><button class="btn alt" id="stopsrch">Cancel</button></div>`;return}
+ if(M8.st==='wait'){a.innerHTML=`<div class="mid">Waiting for ${esc(M8.o.name)} to finish…</div><div class="srch"><span class="spin"></span><b>${M8.myReps|0} good reps</b></div><p class="note">Your set is in. The result shows as soon as their set ends.</p>`;return}
+ if(M8.st==='found'){a.innerHTML=`<div class="mid">${M8.o.live?'Live match found':M8.timedOut?'No one online right now':'Match found'}</div>${M8.o.live?'<p class="note" style="color:#1f7a35">'+esc(M8.o.name)+' is online now. You both record at the same time and see each other\'s score live.</p>':M8.timedOut?'<p class="note">Nobody else searched in the last minute, so here is a recorded set or a bot instead.</p>':''}<div class="match lobby">${hud(null,null,'VS')}<p class="note">Do as many ${E.n.toLowerCase()} as you can in 60 seconds on video. Only reps with good form count${ev==='pushups'?', and knee push-ups do not count':''}. You see their score climb next to yours during the match, but never their video. Win: about +${Math.round(K()*(1-expScore()))} · Lose: about ${Math.round(K()*(0-expScore()))}</p>${isPhone()?'':'<p class="note" style="color:var(--t4)">Ranked recording needs a phone. On this computer you can look around, but you cannot record a set.</p>'}<p class="note">Accept to start the 1v1. A 3, 2, 1 countdown starts, then you record your set with your camera. Videos recorded before the match are not allowed. If you accept and then quit, it counts as a loss.</p><div class="acts"><button class="btn" id="go">Accept</button><button class="btn alt" id="deny">Decline</button></div>`;return}
  if(M8.st==='cd'){a.innerHTML=`<div class="note">1v1 vs ${esc(M8.o.name)} starts in</div><div class="big cdn" id="cdn">${M8.cd}</div><p class="note">Get your phone propped up and get into position.</p>`;return}
 
  if(M8.st==='rec'){a.innerHTML=`<div class="mid">GO! Record your set</div><p class="note">${ev==='pushups'?'Put your phone on the floor in front of you, facing you, so it sees your head, shoulders, arms and hands. Filming from the side works too.':ev==='pullups'?'Prop your phone up facing you, with your arms, head and the bar in frame.':'Prop your phone up to film you from the side, with your shoulders, hips and knees in frame.'} Start recording, do as many ${E.n.toLowerCase()} as you can, and stop. Only the first 60 seconds count.</p>${isPhone()?`<div class="acts"><label class="btn rec" for="vidCam" tabindex="0" role="button">● Record now</label></div>`:`<p class="mid" style="color:var(--t4)">Recording works on a phone only</p><p class="note">On a computer, the page can only open a file picker, and old videos aren't allowed. Open moglifter on your phone, sign in to Claude there, and play ranked from your phone.</p>`}<p class="note">This opens your phone's camera. Only a video you record now, after the countdown, is accepted. Your video stays on your device, and your opponent never sees it.</p><p class="note" id="mstat" ${M8.err?'style="color:var(--accent-text)"':''}>${M8.err?esc(M8.err):esc(S.mstat||'Loading the form checker…')}</p><div class="acts"><button class="btn alt" id="forfeit">Quit match (counts as a loss)</button></div>`;return}
@@ -783,7 +815,7 @@ function stopLive(){clearInterval(liveT);if(liveCtrl){try{liveCtrl.stop()}catch(
 function repFX(good){const m=$('#match');if(!m)return;const r=m.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height*.46+44;
  if(good){FX.burst(x,y,{n:18,kind:'dot',colors:['#30d158','#a7f3c0','#ffffff'],speed:[220,560],gravity:700,drag:2,life:[.4,.8],size:[2,5]});FX.burst(x,y,{n:8,kind:'star',colors:['#30d158','#ffffff'],speed:[120,300],gravity:0,drag:3,life:[.35,.6],size:[3,6]});FX.ring(x,y,{color:'#30d158',r1:120,width:6,life:.4});const sc=$('#scY');if(sc){const [a,b]=ctr(sc);FX.burst(a,b,{n:8,kind:'dot',colors:['#30d158','#fff'],speed:[100,260],gravity:300,drag:3,life:[.3,.5],size:[2,3]})}haptic(18)}
  else{FX.burst(x,y,{n:12,kind:'dot',colors:['#ff453a','#ff9f95'],speed:[150,380],gravity:700,drag:2,life:[.35,.6],size:[2,4]});shakeEl(m,7,240);haptic([30,40,30])}}
-function hudUpdate(t,sec,G){const o=M8.o;const left=Math.max(0,60-sec);const c=$('#clock');if(c)c.textContent=Math.floor(left/60)+':'+String(Math.floor(left%60)).padStart(2,'0');const ghost=Math.min(o.reps,Math.floor(o.reps*Math.min(sec,60)/60));const y=$('#scY'),z=$('#scO'),g=$('#tug');if(y)y.textContent=t.good;if(z)z.textContent=ghost;if(g)g.style.width=((t.good+ghost)?Math.round(100*t.good/(t.good+ghost)):50)+'%';const dp=Math.round(100*(t.depth||0)),tg=Math.round(100*(t.target||.85));const mf=$('#mfill'),mp=$('#mpct'),mt=$('#mtick');if(mf){mf.style.height=dp+'%';mf.style.background=dp>=tg?'var(--goodfill)':'#ff7a1a'}if(mp)mp.textContent=dp+'%';if(mt)mt.style.bottom=tg+'%';const fl=$('#flash');if(fl&&t.good>G.g){fl.className='flash good';fl.textContent='+1';void fl.offsetWidth;fl.classList.add('on');for(const el of [$('#match .tug'),y]){if(!el)continue;el.classList.remove('jolt');void el.offsetWidth;el.classList.add('jolt')}repFX(true)}else if(fl&&t.bad>G.b){fl.className='flash bad';fl.innerHTML='NO REP<small>'+esc(t.last?t.last.why:'')+'</small>';void fl.offsetWidth;fl.classList.add('on');repFX(false)}G.g=t.good;G.b=t.bad}
+function hudUpdate(t,sec,G){const o=M8.o;const left=Math.max(0,60-sec);const c=$('#clock');if(c)c.textContent=Math.floor(left/60)+':'+String(Math.floor(left%60)).padStart(2,'0');if(o.live)M8.myReps=t.good;const ghost=o.live?(M8.oppReps|0):Math.min(o.reps,Math.floor(o.reps*Math.min(sec,60)/60));const y=$('#scY'),z=$('#scO'),g=$('#tug');if(y)y.textContent=t.good;if(z)z.textContent=ghost;if(g)g.style.width=((t.good+ghost)?Math.round(100*t.good/(t.good+ghost)):50)+'%';const dp=Math.round(100*(t.depth||0)),tg=Math.round(100*(t.target||.85));const mf=$('#mfill'),mp=$('#mpct'),mt=$('#mtick');if(mf){mf.style.height=dp+'%';mf.style.background=dp>=tg?'var(--goodfill)':'#ff7a1a'}if(mp)mp.textContent=dp+'%';if(mt)mt.style.bottom=tg+'%';const fl=$('#flash');if(fl&&t.good>G.g){fl.className='flash good';fl.textContent='+1';void fl.offsetWidth;fl.classList.add('on');for(const el of [$('#match .tug'),y]){if(!el)continue;el.classList.remove('jolt');void el.offsetWidth;el.classList.add('jolt')}repFX(true)}else if(fl&&t.bad>G.b){fl.className='flash bad';fl.innerHTML='NO REP<small>'+esc(t.last?t.last.why:'')+'</small>';void fl.offsetWidth;fl.classList.add('on');repFX(false)}G.g=t.good;G.b=t.bad}
 /* zoom the camera out as far as it goes (about half the old zoom) so the whole body fits */
 async function widest(stream){try{const tr=stream.getVideoTracks()[0];const c=tr.getCapabilities?tr.getCapabilities():{};if(c.zoom&&c.zoom.min!=null){const cur=(tr.getSettings().zoom)||1;await tr.applyConstraints({advanced:[{zoom:Math.max(c.zoom.min,cur*0.5)}]})}}catch(e){}}
 async function liveAccept(){
@@ -808,10 +840,10 @@ async function liveAccept(){
  await new Promise(res=>{const tEnd=Date.now()+60000;liveT=setInterval(()=>{if(id!==scanId||Date.now()>=tEnd){clearInterval(liveT);res()}},200)});
  if(id!==scanId||!M8){stopLive();return}
  const r=liveCtrl.stop();liveCtrl=null;stopLive();
- M8.scan=r;if(r.seen<0.4){M8.st='review';renderArena()}else submit()}
+ M8.scan=r;if(M8.o&&M8.o.live){mmFinish();return}if(r.seen<0.4){M8.st='review';renderArena()}else submit()}
 let cdT=null;
 function accept(){if(!M8)return;if(LIVE){liveAccept();return}M8.st='cd';M8.cd=3;M8.accepted=true;renderArena();prepModel();clearInterval(cdT);cdT=setInterval(()=>{if(!M8||M8.st!=='cd'){clearInterval(cdT);return}M8.cd--;if(M8.cd<=0){clearInterval(cdT);M8.startAt=Date.now();startRec()}else{const c=$('#cdn');if(c)c.textContent=M8.cd}},1000)}
-function forfeit(){if(!M8)return;scanId++;stopLive();M8.scan={good:0,bad:0,reps:[],seen:1,seconds:0,forfeit:true};submit()}
+function forfeit(){if(!M8)return;scanId++;stopLive();M8.scan={good:0,bad:0,reps:[],seen:1,seconds:0,forfeit:true};if(M8.o&&M8.o.live){M8.myDone=true;M8.myReps=0;mmLiveTick();clearInterval(MM.iv);MM.iv=null;M8.o.reps=M8.oppReps|0;const p=me();if(p.seek)delete p.seek}submit()}
 function startRec(){M8.st='rec';M8.err='';renderArena()}
 function setMstat(t,bad){S.mstat=t;S.mbad=!!bad;const el=$('#mstat');if(el){el.textContent=t;el.style.color=bad?'var(--accent-text)':''}}
 let mT0=0;
@@ -835,7 +867,7 @@ function submit(){
  p.last[ev]={reps:my,at:Date.now(),v:true};
  p.hist.unshift({ev,opp:o.name,bot:o.bot,my,their:o.reps,bad:M8.scan.bad,forfeit:!!M8.scan.forfeit,d,res,at:Date.now()});p.hist=p.hist.slice(0,20);
  if(!p.handle)p.handle=defaultHandle();
- M8.st='result';M8.r={my,their:o.reps,d,res,pb};
+ M8.st='result';M8.r={my,their:o.reps,d,res,pb};if(p.seek)delete p.seek;
  savePlayer();renderArena();renderEvs();renderBoard();countElo(d);resultFX(res)}
 function resultFX(res){const m=$('#match'),w=m&&m.querySelector('.resword');if(!m||!w)return;FX.stop('ash');
  setTimeout(()=>{if(!document.body.contains(w))return;const [x,y]=ctr(w);
@@ -850,7 +882,7 @@ function countElo(d){const el=$('#resD');if(!el||!d)return;const t0=performance.
 function defaultHandle(){return 'Lifter-'+String(uid||Math.random().toString(36)).replace(/[^a-z0-9]/gi,'').slice(-4).toUpperCase()}
 function savePlayer(){const P0=me();P0.updated=Date.now();const p=JSON.parse(JSON.stringify(P0));if(S.canShare&&pcol){enqueue('player',()=>pcol.doc(uid).set(p))}saveLocal()}
 $('#arena').addEventListener('keydown',e=>{const l=e.target.closest('label[for]');if(l&&(e.key==='Enter'||e.key===' ')){e.preventDefault();document.getElementById(l.htmlFor).click()}});
-$('#arena').addEventListener('click',e=>{const id=e.target.closest('button')?.id;if(id==='find'||id==='done'||id==='deny')stopLive();if(id==='find'){scanId++;findOpp()}else if(id==='go'){if(isPhone())accept();else{const n=$('#arena .acts');if(n)n.insertAdjacentHTML('beforebegin','<p class="note" style="color:var(--accent-text)">Open moglifter on your phone to accept and record this match.</p>')}}else if(id==='deny'){M8=null;S.flash='You declined that match. No points changed.';renderArena();S.flash=''}else if(id==='forfeit')forfeit();else if(id==='cancel'||id==='retry'){scanId++;if(LIVE){stopLive();liveAccept()}else startRec()}else if(id==='sub')submit();else if(id==='done'){M8=null;renderArena()}});
+$('#arena').addEventListener('click',e=>{const id=e.target.closest('button')?.id;if(id==='find'||id==='done'||id==='deny')stopLive();if(id==='find'){scanId++;findOpp()}else if(id==='botnow'){mmClear();findOppNow()}else if(id==='stopsrch'){mmClear();M8=null;renderArena()}else if(id==='go'){if(isPhone()){if(M8&&M8.o&&M8.o.live)mmAccept();else accept()}else{const n=$('#arena .acts');if(n)n.insertAdjacentHTML('beforebegin','<p class="note" style="color:var(--accent-text)">Open moglifter on your phone to accept and record this match.</p>')}}else if(id==='deny'){mmClear();M8=null;S.flash='You declined that match. No points changed.';renderArena();S.flash=''}else if(id==='forfeit')forfeit();else if(id==='cancel'||id==='retry'){scanId++;if(LIVE){stopLive();liveAccept()}else startRec()}else if(id==='sub')submit();else if(id==='done'){M8=null;renderArena()}});
 function renderBoard(){
  const ev=S.ev;const rows=S.players.filter(p=>p.elo&&typeof p.elo[ev]==='number'&&p.games&&p.games[ev]>0).sort((a,b)=>b.elo[ev]-a.elo[ev]).slice(0,50);
  if(!S.canShare){$('#board').innerHTML=LIVE?'<p class="note">The shared leaderboard works in the Claude version of moglifter for now. Here your ratings are kept on this device, and you play bots.</p>':'<p class="note">The shared leaderboard needs you signed in to Claude with access to save to this page. You can still play bots, and your rating is kept on this device.</p>';return}
@@ -1042,6 +1074,7 @@ async function supaStart(){supaT=Date.now();
   if(document.activeElement!==$('#handle'))$('#handle').value=me().handle||'';
   if(S.tab==='ranked'){renderEvs();renderBoard();if(!M8)renderArena()}
  }catch(e){setConn('The online board is not answering ('+String(e&&e.message||e).slice(0,140)+'). Bots are ready, and your rating is kept on this device.')}};
+ window.netPull=pull;
  await pull();
  setInterval(()=>{if(!document.hidden&&S.tab==='ranked'&&(!M8||M8.st==='idle'||M8.st==='result'))pull()},15000);
  addEventListener('hashchange',()=>{if(location.hash==='#ranked')pull()});
