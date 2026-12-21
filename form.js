@@ -36,6 +36,9 @@
         const hip = lh || rh;
         const torso = hip ? Math.hypot(((ls[0] + rs[0]) / 2) - hip[0], sy - hip[1]) : 0;
         f.front = { d: wy - sy, sw, vote: sw > 0.08 && (!hip || sw > 0.55 * torso) };
+        // body-rise data: the shoulders (and hips, when seen) must travel up and down, while the hands stay planted
+        const hs = [pt(kp, 11, 0.4), pt(kp, 12, 0.4)].filter(Boolean);
+        f.rise = { sy, wy, hy: hs.length ? hs.reduce((t, p) => t + p[1], 0) / hs.length : null, sc: sw };
         // knee push-ups seen from the front: the shins are bent up, so the ankles show clearly above the knees.
         // (In a real push-up the knees are also close to the floor, so knee height alone can't tell them apart.)
         const ks = [pt(kp, 13, 0.35), pt(kp, 14, 0.35)].filter(Boolean), as = [pt(kp, 15, 0.35), pt(kp, 16, 0.35)].filter(Boolean);
@@ -46,6 +49,11 @@
         // knee push-ups (not allowed): knees on the floor with the shins bent up
         f.knees = !!(K && A && ang(H, K, A) < 135);
         f.line = f.knees ? ang(S, H, K) : (A ? ang(S, H, A) : (K ? ang(S, H, K) : null));
+        // side view body-rise data: hip height above the floor line (hands to feet), shoulder and hand height
+        const torso = Math.hypot(S[0] - H[0], S[1] - H[1]);
+        let lift = null;
+        if (A && Math.abs(A[0] - W[0]) > 0.05) { const fy = W[1] + (A[1] - W[1]) * (H[0] - W[0]) / (A[0] - W[0]); lift = (fy - H[1]) / (torso || 1); }
+        f.sideRise = { sy: S[1], wy: W[1], sc: torso, lift };
       }
       f.ok = !!f.front || f.elbow != null;
     } else if (ev === 'pullups') {
@@ -65,11 +73,32 @@
   }
 
   const KNEES = 'Knees on the floor: only full push-ups count';
+  const FLOOR = 'Body stayed on the floor: push your whole body up, not just your arms';
+  // track how far the shoulders, hands and hips travel during one rep
+  const trk = (cur, k, v) => { if (v == null) return; const a = cur[k] || (cur[k] = [v, v]); if (v < a[0]) a[0] = v; if (v > a[1]) a[1] = v; };
+  const rng = a => a ? a[1] - a[0] : 0;
+  // a real push-up moves the whole body; arms moving while the body lies on the floor is not a rep
+  function stayedDown(cur, front) {
+    if (!cur.sc) return false;
+    const sc = cur.sc / Math.max(1, cur.scN), sR = rng(cur.sy), wR = rng(cur.wy);
+    if (sR < (front ? 0.3 : 0.25) * sc) return true;
+    if (wR > 0.6 * sR) return true;
+    if (front && cur.hy && cur.hyN >= cur.n / 2 && rng(cur.hy) < 0.35 * sR) return true;
+    if (!front && cur.liftN >= 3 && cur.maxLift < 0.35) return true;
+    return false;
+  }
+  function feed(cur, r, sm, front) {
+    if (!r) return;
+    trk(cur, 'sy', sm('rs', r.sy)); trk(cur, 'wy', sm('rw', r.wy));
+    if (r.sc) { cur.sc = (cur.sc || 0) + r.sc; cur.scN = (cur.scN || 0) + 1; }
+    if (front && r.hy != null) { trk(cur, 'hy', sm('rh', r.hy)); cur.hyN = (cur.hyN || 0) + 1; }
+    if (!front && r.lift != null) { cur.maxLift = Math.max(cur.maxLift == null ? -9 : cur.maxLift, r.lift); cur.liftN = (cur.liftN || 0) + 1; }
+  }
   function makeCounter(ev) {
     const R = RULES[ev];
     const reps = [];
     const hist = {};
-    let phase = 'rest', cur = null, mode = null, votes = 0, seen = 0, dTop = 0;
+    let phase = 'rest', cur = null, mode = null, votes = 0, seen = 0, dTop = 0, topS = null, topL = null;
     const queue = [];
     const out = { depth: 0, target: 0.85, mode: null };
     const clamp = v => Math.max(0, Math.min(1, v));
@@ -91,17 +120,17 @@
         if (dTop <= 0.02) return;
         const dep = clamp(1 - d / dTop); out.depth = dep;
         if (phase === 'rest') { if (dep < 0.2) phase = 'top'; return; }
-        if (phase === 'top') { if (dep > 0.3) { phase = 'move'; cur = { t0: t, maxD: dep, n: 0, kn: 0 }; } return; }
-        cur.maxD = Math.max(cur.maxD, dep); cur.n++; if (f.frontKnees || f.knees) cur.kn++;
-        if (dep < 0.2) { done(t, cur.kn > cur.n / 2 ? KNEES : cur.maxD >= 0.6 ? '' : 'Not low enough: bring your chest down to the floor'); phase = 'top'; }
+        if (phase === 'top') { const r = f.rise ? sm('rs', f.rise.sy) : null; if (r != null) topS = r; if (dep > 0.3) { phase = 'move'; cur = { t0: t, maxD: dep, n: 0, kn: 0 }; trk(cur, 'sy', topS); } return; }
+        cur.maxD = Math.max(cur.maxD, dep); cur.n++; if (f.frontKnees || f.knees) cur.kn++; feed(cur, f.rise, sm, true);
+        if (dep < 0.2) { done(t, cur.kn > cur.n / 2 ? KNEES : cur.maxD < 0.6 ? 'Not low enough: bring your chest down to the floor' : stayedDown(cur, true) ? FLOOR : ''); phase = 'top'; }
       } else if (ev === 'pushups') {
         if (f.elbow == null) return;
         const e = sm('e', f.elbow), l = f.line == null ? null : sm('l', f.line);
         out.depth = clamp((170 - e) / 80);
         if (phase === 'rest') { if (e >= R.top) phase = 'top'; return; }
-        if (phase === 'top') { if (e < R.start) { phase = 'move'; cur = { t0: t, minE: e, minL: l == null ? 180 : l, n: 0, kn: 0 }; } return; }
-        cur.minE = Math.min(cur.minE, e); if (l != null) cur.minL = Math.min(cur.minL, l); cur.n++; if (f.knees || f.frontKnees) cur.kn++;
-        if (e >= R.top) { done(t, cur.kn > cur.n / 2 ? KNEES : cur.minE > R.deep ? 'Not low enough: bend your elbows to 90°' : cur.minL < R.line ? 'Body not straight: hips sagging or piked' : ''); phase = 'top'; }
+        if (phase === 'top') { if (f.sideRise) { topS = sm('rs', f.sideRise.sy); topL = f.sideRise.lift; } if (e < R.start) { phase = 'move'; cur = { t0: t, minE: e, minL: l == null ? 180 : l, n: 0, kn: 0 }; trk(cur, 'sy', topS); if (topL != null) { cur.maxLift = topL; cur.liftN = 1; } } return; }
+        cur.minE = Math.min(cur.minE, e); if (l != null) cur.minL = Math.min(cur.minL, l); cur.n++; if (f.knees || f.frontKnees) cur.kn++; feed(cur, f.sideRise, sm, false);
+        if (e >= R.top) { done(t, cur.kn > cur.n / 2 ? KNEES : cur.minE > R.deep ? 'Not low enough: bend your elbows to 90°' : stayedDown(cur, false) ? FLOOR : cur.minL < R.line ? 'Body not straight: hips sagging or piked' : ''); phase = 'top'; }
       } else if (ev === 'pullups') {
         const e = sm('e', f.elbow);
         out.depth = clamp((165 - e) / 105); out.target = 0.8;

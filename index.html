@@ -393,7 +393,17 @@ nav button[aria-current=page]{color:#000!important}
 .avgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:10px}.avb{aspect-ratio:1;border-radius:14px;border:2px solid transparent;background:var(--fill2);font-size:24px;line-height:1;cursor:pointer}.avb.on{border-color:var(--label)}.avb:active{transform:scale(.92)}
 .lbn{display:inline-flex;align-items:center;gap:8px}
 .hyou{display:inline-flex;align-items:center;gap:10px;border:0;background:var(--cell);border-radius:999px;padding:6px 16px 6px 6px;margin:4px auto 10px;font:600 15px var(--font);color:var(--label);cursor:pointer}
-.netpill{font-size:13px;line-height:18px;margin:0 0 10px;padding:8px 12px;border-radius:12px;background:var(--fill2);color:var(--label2)}.netpill.on{background:#e8f7ec;color:#1f7a35}.netpill.off{background:#fdecea;color:#b3261e}
+.netpill{display:inline-flex;align-items:center;gap:6px;font-size:13px;line-height:18px;margin:-6px 4px 10px;color:var(--label2)}.netpill::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--label3)}.netpill.on{color:#1f7a35}.netpill.on::before{background:#30d158}.netpill.off{color:#b3261e}.netpill.off::before{background:#ff453a}
+/* focus: while a match runs, the Ranked screen shows only the match */
+body.inmatch #v-ranked>.lt,body.inmatch #netPill,body.inmatch #evs,body.inmatch #v-ranked .lbcard,body.inmatch #v-ranked>details{display:none}
+body.inmatch #v-ranked .ranked-grid{grid-template-columns:minmax(0,1fr)}
+body.inrec nav{display:none}
+details.prof>summary{font-weight:600}details.prof[open]>summary{margin-bottom:10px}
+.morebtn{margin-top:8px}
+/* exercises: the body chart leads */
+#detail .mus{font-size:13px;margin:4px 0 2px;color:var(--label2)}
+#detail .note.tapnote{font-size:12px;margin:2px 0 14px;text-align:center}
+#todayCard[hidden]{display:none}
 .srch{display:flex;align-items:center;justify-content:center;gap:12px;margin:14px 0;font-size:22px;font-variant-numeric:tabular-nums}.spin{width:26px;height:26px;border-radius:50%;border:3px solid var(--fill2);border-top-color:var(--label);animation:spin2 .8s linear infinite}@keyframes spin2{to{transform:rotate(360deg)}}
 [hidden],input[hidden]{display:none!important}
 @media(max-width:860px){.ex-grid,.rank-grid,.ranked-grid{grid-template-columns:minmax(0,1fr)}#exList{max-height:none}.ladder div{font-size:0}.big{font-size:72px}}
@@ -435,7 +445,7 @@ nav button[aria-current=page]{color:#000!important}
   <button class="hyou" id="hyou" data-go="ranked" aria-label="Your profile"></button>
   <div class="hstats" id="hstats"></div>
   <button class="btn wgo" data-go="exercises">Get Started</button>
-  <p class="note" style="margin-top:10px;font-size:12px">Version 41</p>
+  <p class="note" style="margin-top:10px;font-size:12px">Version 42</p>
  </div>
 </section>
 <section id="v-exercises" class="view">
@@ -444,9 +454,9 @@ nav button[aria-current=page]{color:#000!important}
   <div class="card detail" id="detail">
    <div class="cat" id="exCat"></div>
    <h1 id="exName">Bench press</h1>
-   <div class="mus" id="exMus"></div>
    <div id="bodyFig"></div>
-   <p class="note">Tap a muscle on the body to list every exercise that trains it.</p>
+   <div class="mus" id="exMus"></div>
+   <p class="note tapnote">Tap a muscle to see exercises for it</p>
    <form id="logForm" class="logbox" novalidate>
     <h2>Log a set</h2>
     <div class="row4">
@@ -457,6 +467,7 @@ nav button[aria-current=page]{color:#000!important}
     </div>
     <button class="btn" id="addBtn">Add</button>
     <p id="logMsg" class="note" role="status"></p>
+    <p id="storeNote" class="note" style="font-size:12px;margin:0"></p>
    </form>
    <div id="cmp"></div>
    <div class="chart-head"><h2>Progress</h2><span class="note" id="chartNote"></span></div>
@@ -466,7 +477,7 @@ nav button[aria-current=page]{color:#000!important}
    <div id="sess"></div>
   </div>
   <div class="side">
-   <div class="card"><h2>Today's workout</h2><div id="todayW"></div><p class="note" id="storeNote"></p></div>
+   <div class="card" id="todayCard"><h2>Today's workout</h2><div id="todayW"></div></div>
    <div class="card">
     <h2>Exercise library</h2>
     <input id="q" type="search" placeholder="Search 48 popular exercises" aria-label="Search exercises">
@@ -502,9 +513,9 @@ nav button[aria-current=page]{color:#000!important}
  <div class="ranked-grid">
   <div class="card arena" id="arena" aria-live="polite"></div>
   <input type="file" id="vidCam" accept="video/*" capture="user" hidden aria-label="Record a video of your set">
-  <div class="card"><h2>Leaderboard</h2><div id="board"></div></div>
+  <div class="card lbcard"><h2>Leaderboard</h2><div id="board"></div></div>
  </div>
- <div class="card"><label for="handle">Your player name</label><input id="handle" maxlength="20" placeholder="Pick a name other players will see"><div class="picrow"><div id="picNow"></div><div class="picacts"><label class="btn alt" for="picFile" tabindex="0" role="button">Choose photo</label><button class="btn alt" id="picDel" type="button">Remove</button></div></div><input type="file" id="picFile" accept="image/*" hidden><p class="note">Your picture and name are visible to everyone on the leaderboard.</p><p class="note" id="connNote">Connecting…</p></div>
+ <details class="card prof" id="prof"><summary>Your name and photo</summary><label for="handle">Your player name</label><input id="handle" maxlength="20" placeholder="Pick a name other players will see"><div class="picrow"><div id="picNow"></div><div class="picacts"><label class="btn alt" for="picFile" tabindex="0" role="button">Choose photo</label><button class="btn alt" id="picDel" type="button">Remove</button></div></div><input type="file" id="picFile" accept="image/*" hidden><p class="note">Your picture and name are visible to everyone on the leaderboard.</p><p class="note" id="connNote">Connecting…</p></details>
  <details class="card"><summary>What's real and what's simulated</summary>
   <ul>
    <li id="li-rec">When a match is found, you accept or decline it. Accepting starts a 3, 2, 1 countdown, then your phone camera opens and you record your set. Uploading an old video is not allowed: the app only takes a video recorded after the countdown. Quitting after you accept counts as a loss.</li>
@@ -520,8 +531,8 @@ nav button[aria-current=page]{color:#000!important}
 </section>
 </main>
 
-<script src="config.js?v=41"></script>
-<script src="form.js?v=41"></script>
+<script src="config.js?v=42"></script>
+<script src="form.js?v=42"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -640,7 +651,7 @@ function bodySvg(p,s,hl){
 
 /* ---------- tabs ---------- */
 const TABS=['home','exercises','ranks','ranked'];
-function show(t){if(t==='log')t='exercises';if(!TABS.includes(t))t='home';S.tab=t;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===t?'page':'false'));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t));if(t==='exercises')drawChart();if(t==='home')renderHome();if(t==='ranks')renderRanks();if(t==='ranked'){renderEvs();renderArena();renderBoard();if(isPhone())prepModel()}snap()}
+function show(t){if(t==='log')t='exercises';if(!TABS.includes(t))t='home';S.tab=t;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===t?'page':'false'));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t));if(t==='exercises')drawChart();if(t==='home')renderHome();if(t==='ranks')renderRanks();if(t==='ranked'){renderEvs();renderArena();renderBoard();if(isPhone())prepModel()}focusMode();snap()}
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b){location.hash=b.dataset.tab}});
 addEventListener('hashchange',()=>show(location.hash.slice(1)));
 
@@ -656,23 +667,23 @@ function renderEx(){
 function delta(a,b,f){const d=a-b;const cls=d>0?'up':d<0?'down':'same';const s=d>0?'+':d<0?'−':'±';return `<span class="${cls}">${s}${f(Math.abs(d))}</span>`}
 function renderDetailData(){
  const e=EXM[S.sel];const ss=sessions(e.id);const c=$('#cmp');
- if(!ss.length)c.innerHTML=`<div class="cmp"><p class="note" style="margin:0">No ${esc(e.name.toLowerCase())} logged yet. Add your first set above, and next time you'll see how much you improved.</p></div>`;
+ if(!ss.length)c.innerHTML='';
  else if(ss.length===1){const a=ss[0];c.innerHTML=`<div class="cmp"><div class="ch">${a.d===today()?'Today':esc(fmtDate(a.d))}: ${esc(summary(e,a.sets))}</div><p class="note" style="margin:6px 0 0">This is your first session. Log it again on another day to see your improvement.</p></div>`}
  else{const a=ss[0],b=ss[1],first=ss[ss.length-1];const nextW=isW(e)&&a.top?{w:Math.round(lb(a.top)+5),r:a.top.r}:null;
   c.innerHTML=`<div class="cmp"><div class="ch">${a.d===today()?'Today':esc(fmtDate(a.d))} vs last time (${esc(fmtDate(b.d))})</div><div class="kpis">${isW(e)?`<div><span class="note">Top set</span><b>${esc(fmtW(lb(a.top)))} × ${esc(a.top.r)}</b>${delta(lb(a.top),lb(b.top),fmtW)}</div><div><span class="note">Est. 1-rep max</span><b>${esc(fmtW(a.best))}</b>${delta(a.best,b.best,fmtW)}</div><div><span class="note">Volume</span><b>${n0(a.vol)} lb</b>${delta(a.vol,b.vol,v=>n0(v)+' lb')}</div>`:`<div><span class="note">Best set</span><b>${esc(a.top.r)} ${unit(e)}</b>${delta(+a.top.r,+b.top.r,v=>Math.round(v)+' '+unit(e))}</div><div><span class="note">Total</span><b>${esc(a.reps)} ${unit(e)}</b>${delta(a.reps,b.reps,v=>Math.round(v)+' '+unit(e))}</div>`}<div><span class="note">Sets</span><b>${a.sets.length}</b>${delta(a.sets.length,b.sets.length,v=>String(v))}</div></div><p class="note" style="margin:8px 0 0">Since your first session (${esc(fmtDate(first.d))}): ${delta(a.best,first.best,v=>isW(e)?fmtW(v):Math.round(v)+' '+unit(e))} on your best ${isW(e)?'estimated max':'set'}.${nextW?` Next time, try ${nextW.w} lb × ${esc(nextW.r)} or ${esc(fmtW(lb(a.top)))} × ${+a.top.r+1}.`:a.top?` Next time, try ${+a.top.r+1} ${unit(e)}.`:''}</p></div>`}
  const r=exRank(e.id);
  $('#exRank').innerHTML=r?`<div class="rk"><div><span class="note">Your rank on ${esc(e.name.toLowerCase())}</span><b style="color:${TIERS[r.i].tc}">${TIERS[r.i].name}</b></div><div class="note" style="text-align:end">Best ${esc(fmtV(e,r.v))}${r.nx!==null?`<br>${TIERS[r.i+1].name} at ${esc(fmtV(e,r.nx))}`:''}</div></div><div class="prog"><i style="width:${Math.round(r.frac*100)}%;background:${TIERS[r.i].c}"></i></div>`:'';
- const shown=S.allSess?ss:ss.slice(0,5);
- $('#sess').innerHTML=ss.length?shown.map(x=>`<div class="day"><div class="dh"><h3>${x.d===today()?'Today':esc(fmtDate(x.d))}</h3><span class="note">${x.sets.length} set${x.sets.length>1?'s':''} · ${x.reps} ${unit(e)}${isW(e)?' · '+n0(x.vol)+' lb volume':''}</span></div>${x.sets.map((s,k)=>`<div class="set"><span>Set ${k+1}: ${isW(e)?esc(fmtW(lb(s)))+' × ':''}${esc(s.r)}${e.t==='s'?' s':' reps'}${setVal(e,s)===bestVal(e.id).v?' <span class="pr">PB</span>':''}</span><button class="x" data-d="${esc(x.d)}" data-i="${s.i}" aria-label="Delete set ${k+1}">✕</button></div>`).join('')}</div>`).join('')+(ss.length>5?`<button class="btn alt" id="moreSess" style="margin-top:10px">${S.allSess?'Show fewer':'Show all '+ss.length+' sessions'}</button>`:''):'<p class="note">Your sets for this exercise will show here.</p>';
+ const shown=S.allSess?ss:ss.slice(0,3);
+ $('#sess').innerHTML=ss.length?shown.map(x=>`<div class="day"><div class="dh"><h3>${x.d===today()?'Today':esc(fmtDate(x.d))}</h3><span class="note">${x.sets.length} set${x.sets.length>1?'s':''} · ${x.reps} ${unit(e)}${isW(e)?' · '+n0(x.vol)+' lb volume':''}</span></div>${x.sets.map((s,k)=>`<div class="set"><span>Set ${k+1}: ${isW(e)?esc(fmtW(lb(s)))+' × ':''}${esc(s.r)}${e.t==='s'?' s':' reps'}${setVal(e,s)===bestVal(e.id).v?' <span class="pr">PB</span>':''}</span><button class="x" data-d="${esc(x.d)}" data-i="${s.i}" aria-label="Delete set ${k+1}">✕</button></div>`).join('')}</div>`).join('')+(ss.length>3?`<button class="btn alt" id="moreSess" style="margin-top:10px">${S.allSess?'Show fewer':'Show all '+ss.length+' sessions'}</button>`:''):'<p class="note">Your sets for this exercise will show here.</p>';
  drawChart();renderToday();syncForm()}
 function renderToday(){
  const d=today(),sets=S.days[d]||[];const ids=[...new Set(sets.map(s=>s.ex))].filter(id=>EXM[id]);
- $('#todayW').innerHTML=ids.length?ids.map(id=>{const e=EXM[id];return `<button class="exrow" data-ex="${id}"><span><span class="n">${esc(e.name)}</span><br><span class="m">${esc(summary(e,sets.filter(s=>s.ex===id)))}</span></span></button>`}).join(''):'<p class="note">Nothing logged today. Pick an exercise and add your sets.</p>'}
+ $('#todayW').innerHTML=ids.length?ids.map(id=>{const e=EXM[id];return `<button class="exrow" data-ex="${id}"><span><span class="n">${esc(e.name)}</span><br><span class="m">${esc(summary(e,sets.filter(s=>s.ex===id)))}</span></span></button>`}).join(''):'';const tc=$('#todayCard');if(tc)tc.hidden=!ids.length}
 function lastLine(id){const ss=sessions(id);if(!ss.length)return '';return 'Last: '+summary(EXM[id],ss[0].sets)}
 function renderList(){
  const q=S.q.trim().toLowerCase();
  const list=EX.filter(e=>(!S.cat||e.cat===S.cat)&&(!S.mf||e.p.includes(S.mf)||e.s.includes(S.mf))&&(!q||e.name.toLowerCase().includes(q)||e.p.concat(e.s).some(m=>M[m].toLowerCase().includes(q))));
- $('#exList').innerHTML=list.length?list.map(e=>{const r=exRank(e.id);const l=lastLine(e.id);return `<button class="exrow${e.id===S.sel?' on':''}" data-ex="${e.id}"><span><span class="n">${esc(e.name)}</span><br><span class="m">${e.p.map(m=>M[m]).join(', ')}${e.s.length?' · also '+e.s.map(m=>M[m]).join(', '):''}</span>${l?`<br><span class="m last">${esc(l)}</span>`:''}</span>${r?`<span class="tag" style="color:${TIERS[r.i].tc}">${TIERS[r.i].name}</span>`:''}</button>`}).join(''):'<p class="note">No exercise matches that search.</p>';
+ $('#exList').innerHTML=list.length?list.map(e=>{const r=exRank(e.id);const l=lastLine(e.id);return `<button class="exrow${e.id===S.sel?' on':''}" data-ex="${e.id}"><span><span class="n">${esc(e.name)}</span><br><span class="m">${e.p.map(m=>M[m]).join(', ')}</span>${l?`<br><span class="m last">${esc(l)}</span>`:''}</span>${r?`<span class="tag" style="color:${TIERS[r.i].tc}">${TIERS[r.i].name}</span>`:''}</button>`}).join(''):'<p class="note">No exercise matches that search.</p>';
  $('#cats').innerHTML=['All',...CATS].map(c=>`<button class="chip${(c==='All'?!S.cat:S.cat===c)?' on':''}" data-cat="${c}">${c}</button>`).join('');
  $('#mchips').innerHTML=S.mf?`<button class="chip on" data-mf="">Muscle: ${M[S.mf]} ✕</button>`:''}
 function pick(id){if(!EXM[id])return;const changed=id!==S.sel;S.sel=id;S.allSess=false;if(changed){$('#fW').value='';$('#fR').value='';$('#fN').value='1';msg('')}renderEx();snap();if(matchMedia('(max-width:860px)').matches)$('#detail').scrollIntoView({behavior:'smooth'})}
@@ -778,12 +789,14 @@ function mmLiveTick(){if(!M8||!M8.o.live)return;window.netPull(true).catch(()=>{
 async function mmFinish(){M8.myDone=true;M8.myReps=Math.max(0,Math.min(300,M8.scan.good|0));mmLiveTick();M8.st='wait';renderArena();const t0=Date.now();
  while(M8&&M8.st==='wait'&&!M8.oppDone&&Date.now()-t0<25000){await new Promise(r=>setTimeout(r,1500))}
  if(!M8)return;clearInterval(MM.iv);MM.iv=null;M8.o.reps=M8.oppReps|0;const p=me();if(p.seek){delete p.seek}submit()}
-function renderArena(){
+function renderArena(){focusMode();renderArena2()}
+function focusMode(){const st=M8&&M8.st;const on=!!st&&st!=='idle'&&st!=='result';document.body.classList.toggle('inmatch',on&&S.tab==='ranked');document.body.classList.toggle('inrec',S.tab==='ranked'&&['cd','live','scan','wait'].includes(st))}
+function renderArena2(){
  const p=me(),ev=S.ev,E=EVS[ev],a=$('#arena');
- if(!M8||M8.st==='idle'){const g=p.games[ev]||0;a.innerHTML=`${S.flash?`<p class="note" style="color:var(--t4)">${esc(S.flash)}</p>`:''}<div class="note">Your ${E.n.toLowerCase()} rating</div><div class="big">${Math.round(p.elo[ev])}</div><div class="note">${g} game${g===1?'':'s'} · ${p.wins[ev]||0} wins · ${p.losses[ev]||0} losses${p.best[ev]?' · best '+p.best[ev]+' reps':''}</div><div class="acts"><button class="btn" id="find">Find an opponent</button></div>${p.hist.filter(h=>h.ev===ev).length?`<div class="hist-m">${p.hist.filter(h=>h.ev===ev).slice(0,5).map(h=>`<div><span>${h.res==='W'?'<b class="win">Won</b>':h.res==='L'?'<b class="loss">Lost</b>':'<b class="draw">Draw</b>'} vs ${esc(h.opp)}${h.bot?'<span class="bot">BOT</span>':''}</span><span>${esc(h.my)}–${esc(h.their)} · ${h.d>0?'+':''}${esc(h.d)}</span></div>`).join('')}</div>`:''}`;return}
+ if(!M8||M8.st==='idle'){const g=p.games[ev]||0;a.innerHTML=`${S.flash?`<p class="note" style="color:var(--t4)">${esc(S.flash)}</p>`:''}<div class="note">Your ${E.n.toLowerCase()} rating</div><div class="big">${Math.round(p.elo[ev])}</div><div class="note">${g} game${g===1?'':'s'} · ${p.wins[ev]||0} wins · ${p.losses[ev]||0} losses${p.best[ev]?' · best '+p.best[ev]+' reps':''}</div><div class="acts"><button class="btn" id="find">Find an opponent</button></div>${p.hist.filter(h=>h.ev===ev).length?`<div class="hist-m">${p.hist.filter(h=>h.ev===ev).slice(0,3).map(h=>`<div><span>${h.res==='W'?'<b class="win">Won</b>':h.res==='L'?'<b class="loss">Lost</b>':'<b class="draw">Draw</b>'} vs ${esc(h.opp)}${h.bot?'<span class="bot">BOT</span>':''}</span><span>${esc(h.my)}–${esc(h.their)} · ${h.d>0?'+':''}${esc(h.d)}</span></div>`).join('')}</div>`:''}`;return}
  if(M8.st==='search'){a.innerHTML=`<div class="mid">Searching for an online player…</div><div class="srch"><span class="spin"></span><b id="srcht">0:00 / 1:00</b></div><p class="note" id="srchn">Looking for anyone who pressed Find in the last few seconds.</p><p class="note">If no one turns up within a minute, you get a match against a recorded set or a bot.</p><div class="acts"><button class="btn alt" id="botnow">Play a bot now</button><button class="btn alt" id="stopsrch">Cancel</button></div>`;return}
  if(M8.st==='wait'){a.innerHTML=`<div class="mid">Waiting for ${esc(M8.o.name)} to finish…</div><div class="srch"><span class="spin"></span><b>${M8.myReps|0} good reps</b></div><p class="note">Your set is in. The result shows as soon as their set ends.</p>`;return}
- if(M8.st==='found'){a.innerHTML=`<div class="mid">${M8.o.live?'Live match found':M8.timedOut?'No one online right now':'Match found'}</div>${M8.o.live?'<p class="note" style="color:#1f7a35">'+esc(M8.o.name)+' is online now. You both record at the same time and see each other\'s score live.</p>':M8.timedOut?'<p class="note">Nobody else searched in the last minute, so here is a recorded set or a bot instead.</p>':''}<div class="match lobby">${hud(null,null,'VS')}<p class="note">Do as many ${E.n.toLowerCase()} as you can in 60 seconds on video. Only reps with good form count${ev==='pushups'?', and knee push-ups do not count':''}. You see their score climb next to yours during the match, but never their video. Win: about +${Math.round(K()*(1-expScore()))} · Lose: about ${Math.round(K()*(0-expScore()))}</p>${isPhone()?'':'<p class="note" style="color:var(--t4)">Ranked recording needs a phone. On this computer you can look around, but you cannot record a set.</p>'}<p class="note">Accept to start the 1v1. A 3, 2, 1 countdown starts, then you record your set with your camera. Videos recorded before the match are not allowed. If you accept and then quit, it counts as a loss.</p><div class="acts"><button class="btn" id="go">Accept</button><button class="btn alt" id="deny">Decline</button></div>`;return}
+ if(M8.st==='found'){a.innerHTML=`<div class="mid">${M8.o.live?'Live match found':M8.timedOut?'No one online right now':'Match found'}</div>${M8.o.live?'<p class="note" style="color:#1f7a35">'+esc(M8.o.name)+' is online now. You both record at the same time and see each other\'s score live.</p>':M8.timedOut?'<p class="note">Nobody else searched in the last minute, so here is a recorded set or a bot instead.</p>':''}<div class="match lobby">${hud(null,null,'VS')}<p class="note">60 seconds. Only good-form reps count${ev==='pushups'?', no knee push-ups':''}. Win +${Math.round(K()*(1-expScore()))} · Lose ${Math.round(K()*(0-expScore()))}</p>${isPhone()?'':'<p class="note" style="color:var(--t4)">Ranked recording needs a phone. On this computer you can look around, but you cannot record a set.</p>'}<p class="note">Accept to start the 1v1. A 3, 2, 1 countdown starts, then you record your set with your camera. Videos recorded before the match are not allowed. If you accept and then quit, it counts as a loss.</p><div class="acts"><button class="btn" id="go">Accept</button><button class="btn alt" id="deny">Decline</button></div>`;return}
  if(M8.st==='cd'){a.innerHTML=`<div class="note">1v1 vs ${esc(M8.o.name)} starts in</div><div class="big cdn" id="cdn">${M8.cd}</div><p class="note">Get your phone propped up and get into position.</p>`;return}
 
  if(M8.st==='rec'){a.innerHTML=`<div class="mid">GO! Record your set</div><p class="note">${ev==='pushups'?'Put your phone on the floor in front of you, facing you, so it sees your head, shoulders, arms and hands. Filming from the side works too.':ev==='pullups'?'Prop your phone up facing you, with your arms, head and the bar in frame.':'Prop your phone up to film you from the side, with your shoulders, hips and knees in frame.'} Start recording, do as many ${E.n.toLowerCase()} as you can, and stop. Only the first 60 seconds count.</p>${isPhone()?`<div class="acts"><label class="btn rec" for="vidCam" tabindex="0" role="button">● Record now</label></div>`:`<p class="mid" style="color:var(--t4)">Recording works on a phone only</p><p class="note">On a computer, the page can only open a file picker, and old videos aren't allowed. Open moglifter on your phone, sign in to Claude there, and play ranked from your phone.</p>`}<p class="note">This opens your phone's camera. Only a video you record now, after the countdown, is accepted. Your video stays on your device, and your opponent never sees it.</p><p class="note" id="mstat" ${M8.err?'style="color:var(--accent-text)"':''}>${M8.err?esc(M8.err):esc(S.mstat||'Loading the form checker…')}</p><div class="acts"><button class="btn alt" id="forfeit">Quit match (counts as a loss)</button></div>`;return}
@@ -881,14 +894,15 @@ function resultFX(res){const m=$('#match'),w=m&&m.querySelector('.resword');if(!
 function countElo(d){const el=$('#resD');if(!el||!d)return;const t0=performance.now()+350,dur=900;const run=now=>{const p=Math.min(1,Math.max(0,(now-t0)/dur)),v=Math.round(d*(1-Math.pow(1-p,3)));if(!document.body.contains(el))return;if(String(v)!==el.dataset.v){el.dataset.v=v;el.textContent=(v>0?'+':'')+v;if(el.animate&&v%3===0)el.animate([{transform:'scale(1.35)'},{transform:'scale(1)'}],{duration:140,easing:'ease-out'})}if(p<1)requestAnimationFrame(run)};el.textContent=d>0?'+0':'0';requestAnimationFrame(run)}
 function defaultHandle(){return 'Lifter-'+String(uid||Math.random().toString(36)).replace(/[^a-z0-9]/gi,'').slice(-4).toUpperCase()}
 function savePlayer(){const P0=me();P0.updated=Date.now();const p=JSON.parse(JSON.stringify(P0));if(S.canShare&&pcol){enqueue('player',()=>pcol.doc(uid).set(p))}saveLocal()}
+$('#board').addEventListener('click',e=>{if(e.target.closest('#moreBoard')){S.allBoard=!S.allBoard;renderBoard()}});
 $('#arena').addEventListener('keydown',e=>{const l=e.target.closest('label[for]');if(l&&(e.key==='Enter'||e.key===' ')){e.preventDefault();document.getElementById(l.htmlFor).click()}});
 $('#arena').addEventListener('click',e=>{const id=e.target.closest('button')?.id;if(id==='find'||id==='done'||id==='deny')stopLive();if(id==='find'){scanId++;findOpp()}else if(id==='botnow'){mmClear();findOppNow()}else if(id==='stopsrch'){mmClear();M8=null;renderArena()}else if(id==='go'){if(isPhone()){if(M8&&M8.o&&M8.o.live)mmAccept();else accept()}else{const n=$('#arena .acts');if(n)n.insertAdjacentHTML('beforebegin','<p class="note" style="color:var(--accent-text)">Open moglifter on your phone to accept and record this match.</p>')}}else if(id==='deny'){mmClear();M8=null;S.flash='You declined that match. No points changed.';renderArena();S.flash=''}else if(id==='forfeit')forfeit();else if(id==='cancel'||id==='retry'){scanId++;if(LIVE){stopLive();liveAccept()}else startRec()}else if(id==='sub')submit();else if(id==='done'){M8=null;renderArena()}});
 function renderBoard(){
- const ev=S.ev;const rows=S.players.filter(p=>p.elo&&typeof p.elo[ev]==='number'&&p.games&&p.games[ev]>0).sort((a,b)=>b.elo[ev]-a.elo[ev]).slice(0,50);
+ const ev=S.ev;const rows=S.players.filter(p=>p.elo&&typeof p.elo[ev]==='number'&&p.games&&p.games[ev]>0).sort((a,b)=>b.elo[ev]-a.elo[ev]).slice(0,50);const allRows=rows.length;const meAt=rows.findIndex(p=>p.id===uid);const cut=S.allBoard?rows:rows.filter((p,i)=>i<10||i===meAt);
  if(!S.canShare){$('#board').innerHTML=LIVE?'<p class="note">The shared leaderboard works in the Claude version of moglifter for now. Here your ratings are kept on this device, and you play bots.</p>':'<p class="note">The shared leaderboard needs you signed in to Claude with access to save to this page. You can still play bots, and your rating is kept on this device.</p>';return}
- $('#board').innerHTML=rows.length?`<table><thead><tr><th>#</th><th>Player</th><th class="num">Elo</th><th class="num">Best</th><th class="num">Games</th></tr></thead><tbody>${rows.map((p,i)=>`<tr${p.id===uid?' class="me"':''}><td>${i+1}</td><td><span class="lbn">${miniAv(p,26)}<span>${esc(String(p.handle||'Player').slice(0,20))}${p.id===uid?' (you)':''}</span></span></td><td class="num">${Math.round(p.elo[ev])}</td><td class="num">${esc(p.best?.[ev]??'')}</td><td class="num">${esc(p.games[ev])}</td></tr>`).join('')}</tbody></table>`:`<p class="note">No one has played ranked ${EVS[ev].n.toLowerCase()} yet. Play a match to take the top spot.</p>`}
-const setConn=t=>{$('#connNote').textContent=t;const n=$('#netPill');if(n){const ok=/on the online board|connected to the shared board|on the board\./.test(t)&&!/could not|not answering|unavailable|view-only/.test(t);n.textContent=(ok?'Online: ':'Offline, bots only: ')+t;n.className='netpill '+(ok?'on':'off')}};
-function renderPic(){const p=me();const n=$('#picNow');if(n)n.innerHTML=miniAv(p,64);}
+ $('#board').innerHTML=rows.length?`<table><thead><tr><th>#</th><th>Player</th><th class="num">Elo</th><th class="num">Best</th><th class="num">Games</th></tr></thead><tbody>${cut.map(p=>{const i=rows.indexOf(p);return `<tr${p.id===uid?' class="me"':''}><td>${i+1}</td><td><span class="lbn">${miniAv(p,26)}<span>${esc(String(p.handle||'Player').slice(0,20))}${p.id===uid?' (you)':''}</span></span></td><td class="num">${Math.round(p.elo[ev])}</td><td class="num">${esc(p.best?.[ev]??'')}</td><td class="num">${esc(p.games[ev])}</td></tr>`}).join('')}</tbody></table>${allRows>10?`<button class="btn alt morebtn" id="moreBoard" type="button">${S.allBoard?'Show top 10':'Show all '+allRows}</button>`:''}`:`<p class="note">No one has played ranked ${EVS[ev].n.toLowerCase()} yet. Play a match to take the top spot.</p>`}
+const setConn=t=>{$('#connNote').textContent=t;const n=$('#netPill');if(n){const ok=/on the online board|connected to the shared board|on the board\./.test(t)&&!/could not|not answering|unavailable|view-only/.test(t);n.textContent=ok?'Online':'Offline: bots only';n.title=t;n.className='netpill '+(ok?'on':'off')}};
+function renderPic(){const p=me();const pr=$('#prof');if(pr&&!p.handle&&!S.profOpened){pr.open=true;S.profOpened=true}const n=$('#picNow');if(n)n.innerHTML=miniAv(p,64);}
 function shrinkPic(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{try{const S0=96,c=document.createElement('canvas');c.width=c.height=S0;const x=c.getContext('2d');const m=Math.min(im.naturalWidth,im.naturalHeight);x.drawImage(im,(im.naturalWidth-m)/2,(im.naturalHeight-m)/2,m,m,0,0,S0,S0);let d=c.toDataURL('image/jpeg',.72);if(d.length>16000)d=c.toDataURL('image/jpeg',.45);URL.revokeObjectURL(u);okPic(d)?res(d):rej(new Error('too big'))}catch(e){rej(e)}};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('bad image'))};im.src=u})}
 $('#picFile').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;try{const d=await shrinkPic(f);const p=me();p.pic=d;delete p.av;savePlayer();renderPic();renderHome();renderBoard();haptic(15)}catch(err){setConn('That picture could not be used. Try another photo.')}});
 $('#picDel').addEventListener('click',()=>{const p=me();delete p.pic;delete p.av;savePlayer();renderPic();renderHome();renderBoard()});
@@ -1037,7 +1051,7 @@ $('#ladder').addEventListener('click',e=>{const d=e.target.closest('[data-t]');i
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#rankup').hidden)closeRankUp()});
 $('#ruPlay').addEventListener('click',()=>{const o=overall();if(!o){msg('');playRankUp({from:0,to:0,title:'Bronze 1',sub:'Log a set of any exercise to start climbing.'});return}const top=o.top[0];playRankUp({from:0,to:o.i,title:TIERS[o.i].name,num:isW(top.e)?lb(top.r.s):top.r.v,unit:isW(top.e)?'lb':unit(top.e),reps:isW(top.e)?top.r.s.r:0,sub:'Your overall rank. Best lift: '+top.e.name+', '+(isW(top.e)?fmtW(lb(top.r.s))+' × '+top.r.s.r+' reps, about '+fmtV(top.e,top.r.v)+' for one rep.':fmtV(top.e,top.r.v)+'.')})});
 /* ---------- refresh + snapshot ---------- */
-function refreshData(){renderEx();if(S.tab==='home')renderHome();if(S.tab==='ranks')renderRanks();$('#storeNote').textContent=S.cloud?'Your log is saved to your Claude account and only you can see it.':'Your log is saved in this browser only.'}
+function refreshData(){renderEx();if(S.tab==='home')renderHome();if(S.tab==='ranks')renderRanks();$('#storeNote').textContent=S.cloud?'':'Your log is saved in this browser only.'}
 const H=window.claude?.hot;
 function snap(){}
 function boot(d){
