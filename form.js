@@ -38,7 +38,10 @@
         f.front = { d: wy - sy, sw, vote: sw > 0.08 && (!hip || sw > 0.55 * torso) };
         // body-rise data: the shoulders (and hips, when seen) must travel up and down, while the hands stay planted
         const hs = [pt(kp, 11, 0.4), pt(kp, 12, 0.4)].filter(Boolean);
-        f.rise = { sy, wy, hy: hs.length ? hs.reduce((t, p) => t + p[1], 0) / hs.length : null, sc: sw };
+        const wx = ws.reduce((t, p) => t + p[0], 0) / ws.length;
+        // hands must be roughly under the shoulders (wide push-ups are fine)
+        const off = (lw && Math.abs(lw[0] - ls[0]) > 1.0 * sw) || (rw && Math.abs(rw[0] - rs[0]) > 1.0 * sw);
+        f.rise = { sy, wy, wx, sx: (ls[0] + rs[0]) / 2, sw, off: !!off, above: wy < sy - 0.05 * sw, hy: hs.length ? hs.reduce((t, p) => t + p[1], 0) / hs.length : null, sc: sw };
         // knee push-ups seen from the front: the shins are bent up, so the ankles show clearly above the knees.
         // (In a real push-up the knees are also close to the floor, so knee height alone can't tell them apart.)
         const ks = [pt(kp, 13, 0.35), pt(kp, 14, 0.35)].filter(Boolean), as = [pt(kp, 15, 0.35), pt(kp, 16, 0.35)].filter(Boolean);
@@ -53,7 +56,10 @@
         const torso = Math.hypot(S[0] - H[0], S[1] - H[1]);
         let lift = null;
         if (A && Math.abs(A[0] - W[0]) > 0.05) { const fy = W[1] + (A[1] - W[1]) * (H[0] - W[0]) / (A[0] - W[0]); lift = (fy - H[1]) / (torso || 1); }
-        f.sideRise = { sy: S[1], wy: W[1], sc: torso, lift };
+        // side view: the body must lie roughly level (not upright) and the hand must sit under the shoulder
+        const far = A || K || H;
+        const vert = Math.abs(far[1] - S[1]) > 1.0 * Math.abs(far[0] - S[0]);
+        f.sideRise = { sy: S[1], wy: W[1], wx: W[0], sx: S[0], sc: torso, lift, vert, off: Math.abs(W[0] - S[0]) > 0.8 * torso, above: W[1] < S[1] - 0.1 * torso };
       }
       // standing upright (a squat, or just standing at a desk): the hips sit clearly below the shoulders, straight down.
       // In a push-up the body is level: from the front the hips are behind the shoulders, from the side they are beside them.
@@ -67,6 +73,8 @@
           f.hipSeen = true;
         }
       }
+      // how sure the tracker is about the arm it sees best (from the side, the far arm is often hidden)
+      f.conf = Math.max((kp[5][2] + kp[7][2] + kp[9][2]) / 3, (kp[6][2] + kp[8][2] + kp[10][2]) / 3);
       f.ok = !!f.front || f.elbow != null;
     } else if (ev === 'pullups') {
       if (!(S && E && W)) return f;
@@ -87,6 +95,24 @@
   const KNEES = 'Knees on the floor: only full push-ups count';
   const FLOOR = 'Body stayed on the floor: push your whole body up, not just your arms';
   const STAND = 'Standing up: get down in a push-up position with your hands on the floor';
+  const MOVED = 'You moved around: keep your hands planted and do a push-up in place';
+  const JUMP = 'Too sudden: that looked like a jump or a shake, not a push-up';
+  const FAST = 'Too fast: go all the way down and back up';
+  const UNSEEN = "I couldn't see your arms clearly for that rep";
+  const HANDS = 'Hands not under your shoulders: get into a plank first';
+  // jumps, walking, camera shakes and other moves that are not a push-up
+  function junk(cur, t, front) {
+    const sc = cur.sc ? cur.sc / Math.max(1, cur.scN) : 0;
+    if (t - cur.t0 < 0.35) return FAST;
+    if (cur.lowN > cur.n * 0.4) return UNSEEN;
+    if (!sc) return '';
+    if ((cur.vertN || 0) > cur.n / 2) return STAND;
+    if ((cur.offN || 0) > cur.n / 2 || (cur.aboveN || 0) > cur.n / 3) return HANDS;
+    if ((cur.vmax || 0) > 4.5 * sc) return JUMP;
+    if (rng(cur.wx) > 0.4 * sc || rng(cur.wy) > 0.45 * sc || rng(cur.sx) > 0.45 * sc) return MOVED;
+    if (front && cur.swMin && cur.swMax / cur.swMin > 1.45) return MOVED;
+    return '';
+  }
   // most frames of the rep where the hips were seen show the body standing upright
   const stood = cur => cur.hs >= 3 && cur.hs >= cur.n / 3 && cur.up > cur.hs / 2;
   const upd = (cur, f) => { if (f.hipSeen) { cur.hs = (cur.hs || 0) + 1; if (f.upright) cur.up = (cur.up || 0) + 1; } };
@@ -103,9 +129,19 @@
     if (!front && cur.liftN >= 3 && cur.maxLift < 0.35) return true;
     return false;
   }
-  function feed(cur, r, sm, front) {
+  function feed(cur, r, sm, front, t, f) {
+    if (f) { if ((f.conf || 0) < 0.35) cur.lowN = (cur.lowN || 0) + 1; }
     if (!r) return;
-    trk(cur, 'sy', sm('rs', r.sy)); trk(cur, 'wy', sm('rw', r.wy));
+    const ys = sm('rs', r.sy);
+    trk(cur, 'sy', ys); trk(cur, 'wy', sm('rw', r.wy));
+    if (r.wx != null) trk(cur, 'wx', sm('rx', r.wx));
+    if (r.sx != null) trk(cur, 'sx', sm('rsx', r.sx));
+    // speed over windows of at least 0.12 s, so tracker jitter doesn't look like a jump
+    if (cur.lt == null) { cur.lt = t; cur.ly = ys; } else if (t - cur.lt >= 0.12) { cur.vmax = Math.max(cur.vmax || 0, Math.abs(ys - cur.ly) / (t - cur.lt)); cur.lt = t; cur.ly = ys; }
+    if (r.off) cur.offN = (cur.offN || 0) + 1;
+    if (r.above) cur.aboveN = (cur.aboveN || 0) + 1;
+    if (r.vert) cur.vertN = (cur.vertN || 0) + 1;
+    if (front && r.sw) { cur.swMin = Math.min(cur.swMin || 9, r.sw); cur.swMax = Math.max(cur.swMax || 0, r.sw); }
     if (r.sc) { cur.sc = (cur.sc || 0) + r.sc; cur.scN = (cur.scN || 0) + 1; }
     if (front && r.hy != null) { trk(cur, 'hy', sm('rh', r.hy)); cur.hyN = (cur.hyN || 0) + 1; }
     if (!front && r.lift != null) { cur.maxLift = Math.max(cur.maxLift == null ? -9 : cur.maxLift, r.lift); cur.liftN = (cur.liftN || 0) + 1; }
@@ -114,7 +150,7 @@
     const R = RULES[ev];
     const reps = [];
     const hist = {};
-    let phase = 'rest', cur = null, mode = null, votes = 0, seen = 0, dTop = 0, topS = null, topL = null;
+    let topT = 0, phase = 'rest', cur = null, mode = null, votes = 0, seen = 0, dTop = 0, topS = null, topL = null;
     const queue = [];
     const out = { depth: 0, target: 0.85, mode: null };
     const clamp = v => Math.max(0, Math.min(1, v));
@@ -135,18 +171,18 @@
         dTop = Math.max(dTop * 0.997, d);
         if (dTop <= 0.02) return;
         const dep = clamp(1 - d / dTop); out.depth = dep;
-        if (phase === 'rest') { if (dep < 0.2) phase = 'top'; return; }
-        if (phase === 'top') { const r = f.rise ? sm('rs', f.rise.sy) : null; if (r != null) topS = r; if (dep > 0.3) { phase = 'move'; cur = { t0: t, maxD: dep, n: 0, kn: 0 }; trk(cur, 'sy', topS); } return; }
-        cur.maxD = Math.max(cur.maxD, dep); cur.n++; if (f.frontKnees || f.knees) cur.kn++; upd(cur, f); feed(cur, f.rise, sm, true);
-        if (dep < 0.2) { done(t, stood(cur) ? STAND : cur.kn > cur.n / 2 ? KNEES : cur.maxD < 0.6 ? 'Not low enough: bring your chest down to the floor' : stayedDown(cur, true) ? FLOOR : ''); phase = 'top'; }
+        if (phase === 'rest') { if (dep < 0.2) { phase = 'top'; topT = t; } return; }
+        if (phase === 'top') { const r = f.rise ? sm('rs', f.rise.sy) : null; if (r != null) topS = r; if (dep > 0.3) { if (t - topT < 0.12) { phase = 'rest'; return; } phase = 'move'; cur = { t0: t, maxD: dep, n: 0, kn: 0 }; trk(cur, 'sy', topS); } return; }
+        cur.maxD = Math.max(cur.maxD, dep); cur.n++; if (f.frontKnees || f.knees) cur.kn++; upd(cur, f); feed(cur, f.rise, sm, true, t, f);
+        if (dep < 0.2) { done(t, stood(cur) ? STAND : cur.kn > cur.n / 2 ? KNEES : junk(cur, t, true) || (cur.maxD < 0.6 ? 'Not low enough: bring your chest down to the floor' : stayedDown(cur, true) ? FLOOR : '')); phase = 'top'; topT = t; }
       } else if (ev === 'pushups') {
         if (f.elbow == null) return;
         const e = sm('e', f.elbow), l = f.line == null ? null : sm('l', f.line);
         out.depth = clamp((170 - e) / 80);
-        if (phase === 'rest') { if (e >= R.top) phase = 'top'; return; }
-        if (phase === 'top') { if (f.sideRise) { topS = sm('rs', f.sideRise.sy); topL = f.sideRise.lift; } if (e < R.start) { phase = 'move'; cur = { t0: t, minE: e, minL: l == null ? 180 : l, n: 0, kn: 0 }; trk(cur, 'sy', topS); if (topL != null) { cur.maxLift = topL; cur.liftN = 1; } } return; }
-        cur.minE = Math.min(cur.minE, e); if (l != null) cur.minL = Math.min(cur.minL, l); cur.n++; if (f.knees || f.frontKnees) cur.kn++; upd(cur, f); feed(cur, f.sideRise, sm, false);
-        if (e >= R.top) { done(t, stood(cur) ? STAND : cur.kn > cur.n / 2 ? KNEES : cur.minE > R.deep ? 'Not low enough: bend your elbows to 90°' : stayedDown(cur, false) ? FLOOR : cur.minL < R.line ? 'Body not straight: hips sagging or piked' : ''); phase = 'top'; }
+        if (phase === 'rest') { if (e >= R.top) { phase = 'top'; topT = t; } return; }
+        if (phase === 'top') { if (f.sideRise) { topS = sm('rs', f.sideRise.sy); topL = f.sideRise.lift; } if (e < R.start) { if (t - topT < 0.12) { phase = 'rest'; return; } phase = 'move'; cur = { t0: t, minE: e, minL: l == null ? 180 : l, n: 0, kn: 0 }; trk(cur, 'sy', topS); if (topL != null) { cur.maxLift = topL; cur.liftN = 1; } } return; }
+        cur.minE = Math.min(cur.minE, e); if (l != null) cur.minL = Math.min(cur.minL, l); cur.n++; if (f.knees || f.frontKnees) cur.kn++; upd(cur, f); feed(cur, f.sideRise, sm, false, t, f);
+        if (e >= R.top) { done(t, stood(cur) ? STAND : cur.kn > cur.n / 2 ? KNEES : junk(cur, t, false) || (cur.minE > R.deep ? 'Not low enough: bend your elbows to 90°' : stayedDown(cur, false) ? FLOOR : cur.minL < R.line ? 'Body not straight: hips sagging or piked' : '')); phase = 'top'; topT = t; }
       } else if (ev === 'pullups') {
         const e = sm('e', f.elbow);
         out.depth = clamp((165 - e) / 105); out.target = 0.8;
