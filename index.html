@@ -445,7 +445,7 @@ details.prof>summary{font-weight:600}details.prof[open]>summary{margin-bottom:10
   <button class="hyou" id="hyou" data-go="ranked" aria-label="Your profile"></button>
   <div class="hstats" id="hstats"></div>
   <button class="btn wgo" data-go="exercises">Get Started</button>
-  <p class="note" style="margin-top:10px;font-size:12px">Version 45</p>
+  <p class="note" style="margin-top:10px;font-size:12px">Version 46</p>
  </div>
 </section>
 <section id="v-exercises" class="view">
@@ -522,7 +522,7 @@ details.prof>summary{font-weight:600}details.prof[open]>summary{margin-bottom:10
    <li>Each match is one set of up to 60 seconds. The app watches the video with a pose-tracking model (MoveNet) and counts only reps with good form. A rep with bad form, like a half push-up, a sagging back, or a pull-up where your chin stays under the bar, is a "no rep" and doesn't count.</li>
    <li id="li-vid">Your video is checked inside your own browser. It is never uploaded or saved, and no other player can see it. You can't see your opponent's video either, only their verified rep count after you finish.</li>
    <li>The form check is automatic and can make mistakes, mostly when the camera angle is bad. For push-ups it works from the front (phone on the floor facing you), where it tracks how far your shoulders drop toward your hands, or from the side, where it measures your elbow angle and checks that your body stays straight.</li>
-   <li>Your opponent is a real player when someone else with access to this page has played the same event. You race their last verified set (a "ghost" match), not a live video call. During your match their score climbs rep by rep, because only their final total is saved. Only your rating changes from that match.</li>
+   <li>When no one else is online, you play a Bot. A Bot may replay another player's last verified set, so its score climbs rep by rep. Only a live match shows the other player's name. Only your rating changes from a Bot match.</li>
    <li>When no real player is available, you face a bot. Bots are marked BOT, their reps are simulated from their rating, and they never appear on the leaderboard.</li>
    <li>Ratings use the chess Elo formula: everyone starts at 1000, beating a higher-rated opponent earns more points, and losing to a lower-rated one costs more. New players move faster (K = 40 for the first 10 games, then 24).</li>
    <li>Ratings and names are shared with everyone who can open this page and is signed in to Claude. Your workout log stays private to you.</li>
@@ -531,8 +531,8 @@ details.prof>summary{font-weight:600}details.prof[open]>summary{margin-bottom:10
 </section>
 </main>
 
-<script src="config.js?v=45"></script>
-<script src="form.js?v=45"></script>
+<script src="config.js?v=46"></script>
+<script src="form.js?v=46"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -761,7 +761,7 @@ function paceTimes(n){n=Math.max(0,n|0);if(!n)return [];const w=[];for(let i=0;i
 function ghostAt(o,sec){if(!o.times)o.times=paceTimes(o.reps);let k=0;for(const x of o.times)if(x<=sec)k++;return Math.min(o.reps,k)}
 function findOppNow(timedOut){
  const my=me().elo[S.ev];const real=realOpps().sort((a,b)=>Math.abs(a.elo[S.ev]-my)-Math.abs(b.elo[S.ev]-my));
- let o;if(real.length){const pick=real[Math.floor(Math.random()*Math.min(3,real.length))];o={name:String(pick.handle||'Player').slice(0,20),elo:pick.elo[S.ev],reps:Math.max(0,Math.min(300,Math.round(pick.last[S.ev].reps))),bot:false,pic:okPic(pick.pic)?pick.pic:null,av:okAv(pick.av)?pick.av:null}}
+ let o;if(real.length){const pick=real[Math.floor(Math.random()*Math.min(3,real.length))];/* a replay of someone's recorded set is not a live player, so it shows as Bot too (only live matches show a real name) */o={name:'Bot',elo:pick.elo[S.ev],reps:Math.max(0,Math.min(300,Math.round(pick.last[S.ev].reps))),bot:true,replay:true}}
  else{const b=[...BOTS].sort((a,c)=>Math.abs(a.elo-my)-Math.abs(c.elo-my));const pick=b[Math.floor(Math.random()*3)];const mine=(me().hist||[]).filter(h=>h.ev===S.ev&&!h.forfeit&&typeof h.my==='number').slice(0,5).map(h=>h.my);const base=mine.length?Math.max(3,(mine.reduce((a,x)=>a+x,0)/mine.length+EVS[S.ev].base)/2):EVS[S.ev].base;const reps=Math.max(1,Math.round(base*Math.max(.5,1+(pick.elo-my)/800)*(0.8+Math.random()*0.35)));o={name:pick.name,elo:pick.elo,reps,bot:true}}
  o.times=paceTimes(o.reps);M8={st:'found',o,count:0,timedOut:!!timedOut};renderArena();if(isPhone())prepModel()}
 /* ---------- live matchmaking (website with the online board): search up to 60 s for a real player ---------- */
