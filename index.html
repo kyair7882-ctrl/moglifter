@@ -88,6 +88,8 @@ input::placeholder{color:var(--label3)}
 .rk b{display:block;font-size:22px;line-height:28px;font-weight:700}
 .prog{height:8px;background:var(--fill2);border-radius:99px;overflow:hidden;margin-top:8px}
 .prog i{display:block;height:100%;border-radius:99px}
+.pchart{display:block;width:100%;height:auto;touch-action:pan-y}
+.chlink{display:flex;gap:8px;margin:14px 0 4px}.chlink input{flex:1;min-width:0;font-size:14px;color:var(--label2)}
 .chart-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 6px}
 .chart-head h2{margin:0;font-size:20px}.chart-head select{width:auto;max-width:100%;margin:0}
 #chart svg{display:block;width:100%}
@@ -445,7 +447,7 @@ details.prof>summary{font-weight:600}details.prof[open]>summary{margin-bottom:10
   <button class="hyou" id="hyou" data-go="ranked" aria-label="Your profile"></button>
   <div class="hstats" id="hstats"></div>
   <button class="btn wgo" data-go="exercises">Get Started</button>
-  <p class="note" style="margin-top:10px;font-size:12px">Version 47</p>
+  <p class="note" style="margin-top:10px;font-size:12px">Version 48</p>
  </div>
 </section>
 <section id="v-exercises" class="view">
@@ -528,12 +530,12 @@ details.prof>summary{font-weight:600}details.prof[open]>summary{margin-bottom:10
    <li>Ratings and names are shared with everyone who can open this page and is signed in to Claude. Your workout log stays private to you.</li>
   </ul>
  </details>
- <p class="note" style="margin-top:14px;font-size:12px;text-align:center">Version 47</p>
+ <p class="note" style="margin-top:14px;font-size:12px;text-align:center">Version 48</p>
 </section>
 </main>
 
-<script src="config.js?v=47"></script>
-<script src="form.js?v=47"></script>
+<script src="config.js?v=48"></script>
+<script src="form.js?v=48"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -722,16 +724,34 @@ $('#sess').addEventListener('click',e=>{if(e.target.closest('#moreSess')){S.allS
 let ro=null;
 function drawChart(){
  const el=$('#chart');if(!el.offsetParent)return;
- const e=EXM[S.sel];const pts=sessions(e.id).slice().reverse().map(x=>({d:x.d,v:x.best}));
- $('#chartNote').textContent=pts.length?(isW(e)?'Best estimated 1-rep max per session':'Best set per session'):'';
- if(pts.length<2){el.innerHTML=`<p class="note">${pts.length?'Log another session to start your progress line.':'Your progress line starts after your first sessions.'}</p>`;el.style.minHeight='0';return}
+ const e=EXM[S.sel];const pts=sessions(e.id).slice().reverse().map(x=>({d:x.d,v:x.best,t:+new Date(x.d+'T12:00:00')}));
+ const r=exRank(e.id);const nx=r&&r.nx!==null?{v:r.nx,name:TIERS[r.i+1].name,c:TIERS[r.i+1].tc||TIERS[r.i+1].c}:null;
+ $('#chartNote').textContent=pts.length?(isW(e)?'Best estimated 1-rep max':'Best set')+(nx?' · next rank line':''):'';
+ if(!pts.length){el.innerHTML='<p class="note">Your progress line starts after your first session.</p>';el.style.minHeight='0';return}
  el.style.minHeight='';
- const W=el.clientWidth||600,H=200,pl=48,pr=14,pt=14,pb=30;
- const vs=pts.map(p=>p.v);let lo=Math.min(...vs),hi=Math.max(...vs);if(hi===lo){lo=lo*.9;hi=hi*1.1||1}
- const x=i=>pl+i*(W-pl-pr)/(pts.length-1);const y=v=>pt+(hi-v)*(H-pt-pb)/(hi-lo);
- const line=pts.map((p,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(p.v).toFixed(1)).join(' ');
- const ticks=[lo,(lo+hi)/2,hi];
- el.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${ticks.map(t=>`<line x1="${pl}" x2="${W-pr}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${pl-6}" y="${y(t)+4}" text-anchor="end" fill="var(--mute)" font-size="12">${Math.round(t)}</text>`).join('')}<path d="${line} L${x(pts.length-1)} ${H-pb} L${x(0)} ${H-pb}Z" fill="var(--red)" opacity=".12"/><path d="${line}" fill="none" stroke="var(--red)" stroke-width="3" stroke-linejoin="round"/>${pts.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p.v)}" r="4.5" fill="var(--ink)"><title>${esc(fmtDate(p.d))}: ${esc(fmtV(e,p.v))}</title></circle>`).join('')}<text x="${pl}" y="${H-8}" fill="var(--mute)" font-size="12">${esc(fmtDate(pts[0].d))}</text><text x="${W-pr}" y="${H-8}" text-anchor="end" fill="var(--mute)" font-size="12">${esc(fmtDate(pts[pts.length-1].d))}</text><text x="${pl}" y="11" fill="var(--mute)" font-size="12">${isW(e)?'lb':e.t==='s'?'seconds':'reps'}</text></svg>`;
+ const W=el.clientWidth||600,H=210,pl=44,pr=16,pt=26,pb=28;
+ const vs=pts.map(p=>p.v).concat(nx?[nx.v]:[]);let lo=Math.min(...vs),hi=Math.max(...vs);const pad=(hi-lo)*.12||Math.max(1,hi*.1);lo=Math.max(0,lo-pad);hi=hi+pad;
+ const t0=pts[0].t,t1=pts[pts.length-1].t,one=t1===t0;
+ const x=p=>one?(pl+W-pr)/2:pl+(p.t-t0)*(W-pl-pr)/(t1-t0);const y=v=>pt+(hi-v)*(H-pt-pb)/(hi-lo);
+ const line=pts.map((p,i)=>(i?'L':'M')+x(p).toFixed(1)+' '+y(p.v).toFixed(1)).join(' ');
+ const step=(()=>{const raw=(hi-lo)/3,m=10**Math.floor(Math.log10(raw||1));return [1,2,2.5,5,10].map(k=>k*m).find(k=>k>=raw)||raw})();
+ const ticks=[];for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step)ticks.push(v);
+ const last=pts[pts.length-1];const best=Math.max(...pts.map(p=>p.v));
+ const yl=nx?y(nx.v):0;
+ el.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" class="pchart" role="img" aria-label="Progress on ${esc(e.name)}"><defs><linearGradient id="pgf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--label)" stop-opacity=".10"/><stop offset="1" stop-color="var(--label)" stop-opacity="0"/></linearGradient></defs>
+${ticks.map(t=>`<line x1="${pl}" x2="${W-pr}" y1="${y(t).toFixed(1)}" y2="${y(t).toFixed(1)}" stroke="var(--line)" stroke-width=".6"/><text x="${pl-8}" y="${(y(t)+4).toFixed(1)}" text-anchor="end" fill="var(--mute)" font-size="11">${Math.round(t)}</text>`).join('')}
+${nx?`<line x1="${pl}" x2="${W-pr}" y1="${yl.toFixed(1)}" y2="${yl.toFixed(1)}" stroke="${nx.c}" stroke-width="1.5" stroke-dasharray="5 5"/><text x="${W-pr}" y="${(yl-7).toFixed(1)}" text-anchor="end" fill="${nx.c}" font-size="12" font-weight="600">${esc(nx.name)} · ${esc(fmtV(e,nx.v))}</text>`:''}
+${pts.length>1?`<path d="${line} L${x(last).toFixed(1)} ${H-pb} L${x(pts[0]).toFixed(1)} ${H-pb}Z" fill="url(#pgf)"/><path d="${line}" fill="none" stroke="var(--label)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`:''}
+${pts.map(p=>p.v===best?`<circle cx="${x(p).toFixed(1)}" cy="${y(p.v).toFixed(1)}" r="4" fill="var(--cell)" stroke="var(--label)" stroke-width="2"/>`:'').join('')}
+<circle cx="${x(last).toFixed(1)}" cy="${y(last.v).toFixed(1)}" r="5" fill="var(--label)"/>
+<text x="${pl}" y="${H-8}" fill="var(--mute)" font-size="11">${esc(fmtDate(pts[0].d))}</text>${one?'':`<text x="${W-pr}" y="${H-8}" text-anchor="end" fill="var(--mute)" font-size="11">${esc(fmtDate(last.d))}</text>`}
+<text x="${pl}" y="12" fill="var(--mute)" font-size="11">${isW(e)?'lb':e.t==='s'?'seconds':'reps'}</text>
+<g id="pTip" style="display:none"><line id="pTl" y1="${pt}" y2="${H-pb}" stroke="var(--label3)" stroke-width="1"/><circle id="pTc" r="5" fill="var(--label)"/><text id="pTt" font-size="12" font-weight="600" fill="var(--label)"></text></g>
+<rect x="${pl}" y="0" width="${W-pl-pr}" height="${H}" fill="transparent" id="pHit"/></svg>${pts.length===1?'<p class="note" style="margin:4px 0 0">Log this exercise on another day to start your line.</p>':''}`;
+ const hit=$('#pHit'),tip=$('#pTip'),tl=$('#pTl'),tc=$('#pTc'),tt=$('#pTt');
+ const near=ev=>{const b=el.querySelector('svg').getBoundingClientRect();const mx=(ev.clientX-b.left)*W/b.width;let k=pts[0];for(const p of pts)if(Math.abs(x(p)-mx)<Math.abs(x(k)-mx))k=p;return k};
+ const move=ev=>{const p=near(ev);const px=x(p),py=y(p.v);tip.style.display='';tl.setAttribute('x1',px);tl.setAttribute('x2',px);tc.setAttribute('cx',px);tc.setAttribute('cy',py);tt.textContent=fmtDate(p.d)+' · '+fmtV(e,p.v);const left=px>W/2;tt.setAttribute('x',left?px-10:px+10);tt.setAttribute('y',Math.max(14,py-10));tt.setAttribute('text-anchor',left?'end':'start')};
+ hit.addEventListener('pointermove',move);hit.addEventListener('pointerdown',move);hit.addEventListener('pointerleave',()=>{tip.style.display='none'});
  if(!ro){ro=new ResizeObserver(()=>{clearTimeout(ro.t);ro.t=setTimeout(drawChart,80)});ro.observe(el)}}
 
 /* ---------- ranks ---------- */
@@ -772,20 +792,37 @@ function mmAlive(p){const s=p.seek;if(!s)return false;const k=p.id,r=MM.seen[k];
 function mmSeek(fields){const p=me();p.seek=Object.assign(p.seek||{},{ev:S.ev,at:Date.now(),elo:p.elo[S.ev]},fields||{});savePlayer()}
 function mmClear(){clearInterval(MM.iv);clearInterval(MM.tv);MM.iv=MM.tv=null;const p=me();if(p.seek){delete p.seek;savePlayer()}}
 function mmOpp(id){return S.players.find(p=>p.id===id)}
+/* challenge links: the link carries a code; both players search only for each other, then the normal live match runs */
+const CH_MAX=15*60e3,CH_JOIN=2*60e3,CHK='moglifter-ch-used';
+function chLink(code){const u=new URL(location.href);u.search='';u.hash='ranked';u.searchParams.set('c',code);u.searchParams.set('e',S.ev);u.searchParams.set('t',String(Date.now()));if(uid)u.searchParams.set('f',String(uid).slice(0,6));return u.toString()}
+function chUsed(){try{return JSON.parse(localStorage.getItem(CHK)||'[]')}catch(e){return []}}
+function chMark(code){try{localStorage.setItem(CHK,JSON.stringify([code].concat(chUsed().filter(c=>c!==code)).slice(0,30)))}catch(e){}}
+function startChallenge(code,join){if(!liveOn())return;mmClear();MM.seen={};M8={st:'chal',code,join:!!join,t0:Date.now(),link:join?'':chLink(code)};mmSeek({ch:code,mid:null,with:null,acc:false});renderArena();
+ MM.tv=setInterval(()=>{if(!M8||M8.st!=='chal'){clearInterval(MM.tv);return}if(Date.now()-M8.t0>(M8.join?CH_JOIN:CH_MAX)){const j=M8.join;mmClear();M8=null;S.flash=j?"Your friend isn't waiting on this link anymore. Ask them for a new one.":"Your friend didn't join, so that link has stopped working. You can send a new one.";renderArena();S.flash=''}},1000);
+ MM.iv=setInterval(mmTick,2000);mmTick()}
+function chPending(){const p=S.pendCh;if(!p)return;S.pendCh=null;
+ const say=m=>{M8=null;S.flash=m;if(S.tab==='ranked')renderArena();S.flash=''};
+ if(!/^[a-z0-9]{6,12}$/.test(p.code)||!(p.t>0))return say('That challenge link is broken. Ask your friend for a new one.');
+ if(Date.now()-p.t>CH_MAX)return say('That challenge link has expired. Ask your friend for a new one.');
+ if(chUsed().includes(p.code))return say('You already played this challenge. Ask your friend for a new link to play again.');
+ if(p.f&&uid&&String(uid).slice(0,6)===p.f)return say('This is your own challenge link. Send it to a friend to play.');
+ if(!liveOn())return say("Challenge links need the online board, which isn't reachable right now. Open the link again in a minute.");
+ if(EVS[p.ev]&&S.ev!==p.ev){S.ev=p.ev;renderEvs();renderBoard()}startChallenge(p.code,true)}
 function startSearch(){if(!liveOn()){findOppNow();return}MM.seen={};const t0=Date.now();M8={st:'search',t0};mmSeek({mid:null,with:null,acc:false});renderArena();
  clearInterval(MM.tv);MM.tv=setInterval(()=>{if(!M8||M8.st!=='search'){clearInterval(MM.tv);return}const s=Math.floor((Date.now()-t0)/1000);if(s>=60){mmClear();findOppNow(true)}},500);
  clearInterval(MM.iv);MM.iv=setInterval(mmTick,2000);mmTick()}
 async function mmTick(){if(!M8)return mmClear();try{await window.netPull(true)}catch(e){}if(!M8)return;
  const p=me(),ev=S.ev,mine=p.seek||{};if(Date.now()-(MM.hb||0)>2500){MM.hb=Date.now();mmSeek({})}
  const others=S.players.filter(o=>o.id!==uid&&o.seek&&o.seek.ev===ev&&mmAlive(o));
- if(M8.st==='search'){const n=$('#srchn');if(n)n.textContent=others.length?others.length+' other player'+(others.length>1?'s are':' is')+' searching right now.':'No one else is searching yet. Send your friends the link so they can press Find too.';
-  const inv=others.find(o=>o.seek.with===uid&&o.seek.mid);
+ if(M8.st==='search'||M8.st==='chal'){const pool=others.filter(o=>(o.seek.ch||null)===(mine.ch||null));const n=$('#srchn');if(n)n.textContent=pool.length?pool.length+' other player'+(pool.length>1?'s are':' is')+' searching right now.':'No one else is searching yet. You can send a friend a challenge link instead.';
+  if(M8.st==='chal'&&M8.join&&!pool.length&&Date.now()-M8.t0>8000){const c=$('#chNote');if(c)c.textContent='Waiting for your friend. They need to keep moglifter open on the Ranked tab.'}
+  const inv=pool.find(o=>o.seek.with===uid&&o.seek.mid);
   if(inv&&(mine.with===inv.id||!mine.with||uid>inv.id)){mmSeek({with:inv.id,mid:inv.seek.mid,acc:false});return mmFound(inv)}
-  if(mine.with){const o=others.find(x=>x.id===mine.with);if(!o){mmSeek({with:null,mid:null})}else if(o.seek.with===uid&&o.seek.mid===mine.mid)return mmFound(o);return}
-  const free=others.filter(o=>!o.seek.with||o.seek.with===uid).sort((a,b)=>Math.abs((a.seek.elo||1000)-p.elo[ev])-Math.abs((b.seek.elo||1000)-p.elo[ev]));
+  if(mine.with){const o=pool.find(x=>x.id===mine.with);if(!o){mmSeek({with:null,mid:null})}else if(o.seek.with===uid&&o.seek.mid===mine.mid)return mmFound(o);return}
+  const free=pool.filter(o=>!o.seek.with||o.seek.with===uid).sort((a,b)=>Math.abs((a.seek.elo||1000)-p.elo[ev])-Math.abs((b.seek.elo||1000)-p.elo[ev]));
   if(free.length&&uid<free[0].id)mmSeek({with:free[0].id,mid:Math.random().toString(36).slice(2,10)});return}
  if(M8.st==='found'&&M8.o.live){const o=mmOpp(M8.o.id);const os=o&&o.seek;if(!os||os.mid!==M8.mid||!mmAlive(o)){if(Date.now()-M8.at>6000)return mmAbort((M8.o.name||'Your opponent')+' left the match. No points changed.')}else if(os.acc&&mine.acc&&M8.waiting){M8.waiting=false;clearInterval(MM.iv);MM.iv=setInterval(mmLiveTick,1500);liveAccept()}if(M8.st==='found'&&Date.now()-M8.at>25000)return mmAbort((M8.o.name||'Your opponent')+' did not accept in time. No points changed.')}}
-function mmFound(o){M8={st:'found',at:Date.now(),mid:me().seek.mid,o:{name:String(o.handle||'Player').slice(0,20),elo:(o.elo&&o.elo[S.ev])||1000,reps:0,bot:false,live:true,id:o.id,pic:okPic(o.pic)?o.pic:null},count:0};clearInterval(MM.tv);haptic([30,40,60]);renderArena();if(isPhone())prepModel()}
+function mmFound(o){if(M8&&M8.st==='chal')chMark(M8.code);M8={st:'found',at:Date.now(),mid:me().seek.mid,o:{name:String(o.handle||'Player').slice(0,20),elo:(o.elo&&o.elo[S.ev])||1000,reps:0,bot:false,live:true,id:o.id,pic:okPic(o.pic)?o.pic:null},count:0};clearInterval(MM.tv);haptic([30,40,60]);renderArena();if(isPhone())prepModel()}
 function mmAccept(){if(!M8||!M8.o.live)return;M8.waiting=true;mmSeek({acc:true});const n=$('#arena .acts');if(n)n.innerHTML='<p class="note">Waiting for '+esc(M8.o.name)+' to accept…</p>'}
 function mmAbort(msg){mmClear();scanId++;stopLive();M8=null;S.flash=msg;renderArena();S.flash=''}
 /* during the set: share my reps, read theirs */
@@ -797,7 +834,8 @@ function renderArena(){focusMode();renderArena2()}
 function focusMode(){const st=M8&&M8.st;const on=!!st&&st!=='idle'&&st!=='result';document.body.classList.toggle('inmatch',on&&S.tab==='ranked');document.body.classList.toggle('inrec',S.tab==='ranked'&&['cd','live','scan','wait'].includes(st))}
 function renderArena2(){
  const p=me(),ev=S.ev,E=EVS[ev],a=$('#arena');
- if(!M8||M8.st==='idle'){const g=p.games[ev]||0;a.innerHTML=`${S.flash?`<p class="note" style="color:var(--t4)">${esc(S.flash)}</p>`:''}<div class="note">Your ${E.n.toLowerCase()} rating</div><div class="big">${Math.round(p.elo[ev])}</div><div class="note">${g} game${g===1?'':'s'} · ${p.wins[ev]||0} wins · ${p.losses[ev]||0} losses${p.best[ev]?' · best '+p.best[ev]+' reps':''}</div><div class="acts"><button class="btn" id="find">Find an opponent</button></div>${p.hist.filter(h=>h.ev===ev).length?`<div class="hist-m">${p.hist.filter(h=>h.ev===ev).slice(0,3).map(h=>`<div><span>${h.res==='W'?'<b class="win">Won</b>':h.res==='L'?'<b class="loss">Lost</b>':'<b class="draw">Draw</b>'} vs ${h.bot?'BOT':esc(h.opp)}</span><span>${esc(h.my)}–${esc(h.their)} · ${h.d>0?'+':''}${esc(h.d)}</span></div>`).join('')}</div>`:''}`;return}
+ if(!M8||M8.st==='idle'){const g=p.games[ev]||0;a.innerHTML=`${S.flash?`<p class="note" style="color:var(--t4)">${esc(S.flash)}</p>`:''}<div class="note">Your ${E.n.toLowerCase()} rating</div><div class="big">${Math.round(p.elo[ev])}</div><div class="note">${g} game${g===1?'':'s'} · ${p.wins[ev]||0} wins · ${p.losses[ev]||0} losses${p.best[ev]?' · best '+p.best[ev]+' reps':''}</div><div class="acts"><button class="btn" id="find">Find an opponent</button>${liveOn()?'<button class="btn alt" id="chal">Challenge a friend</button>':''}</div>${p.hist.filter(h=>h.ev===ev).length?`<div class="hist-m">${p.hist.filter(h=>h.ev===ev).slice(0,3).map(h=>`<div><span>${h.res==='W'?'<b class="win">Won</b>':h.res==='L'?'<b class="loss">Lost</b>':'<b class="draw">Draw</b>'} vs ${h.bot?'BOT':esc(h.opp)}</span><span>${esc(h.my)}–${esc(h.their)} · ${h.d>0?'+':''}${esc(h.d)}</span></div>`).join('')}</div>`:''}`;return}
+ if(M8.st==='chal'){a.innerHTML=M8.join?`<div class="mid">Joining your friend's challenge</div><div class="srch"><span class="spin"></span></div><p class="note" id="chNote">Connecting you to the match…</p><div class="acts"><button class="btn alt" id="stopsrch">Cancel</button></div>`:`<div class="mid">Challenge a friend</div><p class="note">Send this link. When your friend opens it, you both go straight into a live ${E.n.toLowerCase()} match.</p><div class="chlink"><input id="chUrl" readonly value="${esc(M8.link)}" aria-label="Challenge link"><button class="btn" id="chShare">${navigator.share?'Share':'Copy'}</button></div><div class="srch"><span class="spin"></span></div><p class="note" id="chNote">Waiting for your friend to open the link…</p><div class="acts"><button class="btn alt" id="stopsrch">Cancel</button></div>`;return}
  if(M8.st==='search'){a.innerHTML=`<div class="mid">Searching for an online player…</div><div class="srch"><span class="spin"></span></div><p class="note" id="srchn">Looking for anyone who pressed Find in the last few seconds.</p><div class="acts"><button class="btn alt" id="botnow">Play a bot now</button><button class="btn alt" id="stopsrch">Cancel</button></div>`;return}
  if(M8.st==='wait'){a.innerHTML=`<div class="mid">Waiting for ${esc(M8.o.name)} to finish…</div><div class="srch"><span class="spin"></span><b>${M8.myReps|0} good reps</b></div><p class="note">Your set is in. The result shows as soon as their set ends.</p>`;return}
  if(M8.st==='found'){a.innerHTML=`<div class="mid">${M8.o.live?'Live match found':M8.timedOut?'No one online right now':'Match found'}</div>${M8.o.live?'<p class="note" style="color:#1f7a35">'+esc(M8.o.name)+' is online now. You both record at the same time and see each other\'s score live.</p>':M8.timedOut?'<p class="note">No one else is online right now, so here is another opponent instead.</p>':''}<div class="match lobby">${hud(null,null,'VS')}<p class="note">60 seconds. Only good-form reps count${ev==='pushups'?', no knee push-ups':''}. Win +${Math.round(K()*(1-expScore()))} · Lose ${Math.round(K()*(0-expScore()))}</p>${isPhone()?'':'<p class="note" style="color:var(--t4)">Ranked recording needs a phone. On this computer you can look around, but you cannot record a set.</p>'}<p class="note">Accept to start the 1v1. A 3, 2, 1 countdown starts, then you record your set with your camera. Videos recorded before the match are not allowed. If you accept and then quit, it counts as a loss.</p><div class="acts"><button class="btn" id="go">Accept</button><button class="btn alt" id="deny">Decline</button></div>`;return}
@@ -900,7 +938,8 @@ function defaultHandle(){return 'Lifter-'+String(uid||Math.random().toString(36)
 function savePlayer(){const P0=me();P0.updated=Date.now();const p=JSON.parse(JSON.stringify(P0));if(S.canShare&&pcol){enqueue('player',()=>pcol.doc(uid).set(p))}saveLocal()}
 $('#board').addEventListener('click',e=>{if(e.target.closest('#moreBoard')){S.allBoard=!S.allBoard;renderBoard()}});
 $('#arena').addEventListener('keydown',e=>{const l=e.target.closest('label[for]');if(l&&(e.key==='Enter'||e.key===' ')){e.preventDefault();document.getElementById(l.htmlFor).click()}});
-$('#arena').addEventListener('click',e=>{const id=e.target.closest('button')?.id;if(id==='find'||id==='done'||id==='deny')stopLive();if(id==='find'){scanId++;findOpp()}else if(id==='botnow'){mmClear();findOppNow()}else if(id==='stopsrch'){mmClear();M8=null;renderArena()}else if(id==='go'){if(isPhone()){if(M8&&M8.o&&M8.o.live)mmAccept();else accept()}else{const n=$('#arena .acts');if(n)n.insertAdjacentHTML('beforebegin','<p class="note" style="color:var(--accent-text)">Open moglifter on your phone to accept and record this match.</p>')}}else if(id==='deny'){mmClear();M8=null;S.flash='You declined that match. No points changed.';renderArena();S.flash=''}else if(id==='forfeit')forfeit();else if(id==='cancel'||id==='retry'){scanId++;if(LIVE){stopLive();liveAccept()}else startRec()}else if(id==='sub')submit();else if(id==='done'){M8=null;renderArena()}});
+$('#arena').addEventListener('focusin',e=>{if(e.target.id==='chUrl')e.target.select()});
+$('#arena').addEventListener('click',e=>{const id=e.target.closest('button')?.id;if(id==='find'||id==='done'||id==='deny')stopLive();if(id==='find'){scanId++;findOpp()}else if(id==='botnow'){mmClear();findOppNow()}else if(id==='stopsrch'){mmClear();M8=null;renderArena()}else if(id==='chal'){scanId++;startChallenge(Math.random().toString(36).slice(2,10),false)}else if(id==='chShare'&&M8&&M8.link){const u=M8.link,b=e.target.closest('button');if(navigator.share){navigator.share({title:'moglifter',text:'1v1 me on moglifter',url:u}).catch(()=>{})}else{const done=()=>{b.textContent='Copied';setTimeout(()=>{b.textContent='Copy'},1600)};if(navigator.clipboard)navigator.clipboard.writeText(u).then(done,()=>{const i=$('#chUrl');i.select();document.execCommand('copy');done()});else{const i=$('#chUrl');i.select();document.execCommand('copy');done()}}}else if(id==='go'){if(isPhone()){if(M8&&M8.o&&M8.o.live)mmAccept();else accept()}else{const n=$('#arena .acts');if(n)n.insertAdjacentHTML('beforebegin','<p class="note" style="color:var(--accent-text)">Open moglifter on your phone to accept and record this match.</p>')}}else if(id==='deny'){mmClear();M8=null;S.flash='You declined that match. No points changed.';renderArena();S.flash=''}else if(id==='forfeit')forfeit();else if(id==='cancel'||id==='retry'){scanId++;if(LIVE){stopLive();liveAccept()}else startRec()}else if(id==='sub')submit();else if(id==='done'){M8=null;renderArena()}});
 function renderBoard(){
  const ev=S.ev;const rows=S.players.filter(p=>p.elo&&typeof p.elo[ev]==='number'&&p.games&&p.games[ev]>0).sort((a,b)=>b.elo[ev]-a.elo[ev]).slice(0,50);const allRows=rows.length;const meAt=rows.findIndex(p=>p.id===uid);const cut=S.allBoard?rows:rows.filter((p,i)=>i<10||i===meAt);
  if(!S.canShare){$('#board').innerHTML=LIVE?'<p class="note">The shared leaderboard works in the Claude version of moglifter for now. Here your ratings are kept on this device, and you play bots.</p>':'<p class="note">The shared leaderboard needs you signed in to Claude with access to save to this page. You can still play bots, and your rating is kept on this device.</p>';return}
@@ -1057,7 +1096,7 @@ $('#ruPlay').addEventListener('click',()=>{const o=overall();if(!o){msg('');play
 /* ---------- refresh + snapshot ---------- */
 function refreshData(){renderEx();if(S.tab==='home')renderHome();if(S.tab==='ranks')renderRanks();$('#storeNote').textContent=S.cloud?'':'Your log is saved in this browser only.'}
 const H=window.claude?.hot;
-const APPV=47;
+const APPV=48;
 if(LIVE){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v>APPV&&sessionStorage.getItem('mogv')!==String(j.v)){sessionStorage.setItem('mogv',String(j.v));location.replace(location.pathname+'?v='+j.v)}}).catch(()=>{})}
 function snap(){}
 function boot(d){
@@ -1067,6 +1106,7 @@ function boot(d){
  $('#tEx').value=S.rankEx;
  refreshData();
  if(d&&d.f){for(const [id,val] of Object.entries(d.f)){const el=document.getElementById(id);if(el&&typeof val==='string')el.value=val}if(typeof d.f.q==='string'){S.q=d.f.q;renderList()}}
+ {const q=new URLSearchParams(location.search);if(q.get('c')){S.pendCh={code:String(q.get('c')).toLowerCase(),ev:q.get('e')||'pushups',t:+q.get('t')||0,f:q.get('f')||''};try{history.replaceState(null,'',location.pathname+'#ranked')}catch(e){location.hash='ranked'}}}
  show(location.hash.slice(1)||'home')}
 H?.snapshot?.(()=>({sel:S.sel,rankEx:S.rankEx,ev:S.ev,f:Object.fromEntries(['fW','fR','fN','fD','q'].map(i=>[i,document.getElementById(i).value]))}));
 if(H?.ready)H.ready(boot);else boot(H?.data??{});
@@ -1080,7 +1120,7 @@ async function supaStart(){supaT=Date.now();
  const auth=async(path,body)=>{const r=await fetch(U+'/auth/v1/'+path,{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body:JSON.stringify(body||{})});if(!r.ok){let m='';try{const j=await r.json();m=j.msg||j.message||j.error_description||j.error||''}catch(e){}throw new Error('sign-in '+r.status+(m?': '+m:''))}const j=await r.json();ses={access:j.access_token,refresh:j.refresh_token,exp:Date.now()+((j.expires_in||3600)-60)*1000,uid:j.user&&j.user.id};keep();return ses};
  const token=async()=>{if(ses&&ses.access&&ses.uid&&Date.now()<ses.exp)return ses.access;if(ses&&ses.refresh){try{await auth('token?grant_type=refresh_token',{refresh_token:ses.refresh});return ses.access}catch(e){}}await auth('signup',{});return ses.access};
  const rest=async(path,opt)=>{opt=opt||{};const t=await token();const r=await fetch(U+'/rest/v1/'+path,{method:opt.method||'GET',body:opt.body,headers:Object.assign({apikey:K,Authorization:'Bearer '+t,'Content-Type':'application/json'},opt.headers||{})});if(!r.ok){let m='';try{const j=JSON.parse(await r.text());m=j.message||j.hint||j.code||''}catch(e){}throw new Error('board '+r.status+(m?': '+m:''))}const tx=await r.text();return tx?JSON.parse(tx):null};
- try{await token()}catch(e){setConn('The online board could not be reached ('+String(e&&e.message||e).slice(0,140)+'). Bots are ready, and your rating is kept on this device.');supaRetry();return}
+ try{await token()}catch(e){setConn('The online board could not be reached ('+String(e&&e.message||e).slice(0,140)+'). Bots are ready, and your rating is kept on this device.');chPending();supaRetry();return}
  uid=ses.uid;S.canShare=true;S.supa=true;
  pcol={doc:id=>({set:p=>rest('players?on_conflict=id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({id,data:p,updated_at:new Date().toISOString()})})})};
  const pull=async()=>{try{
@@ -1096,12 +1136,13 @@ async function supaStart(){supaT=Date.now();
  }catch(e){setConn('The online board is not answering ('+String(e&&e.message||e).slice(0,140)+'). Bots are ready, and your rating is kept on this device.')}};
  window.netPull=pull;
  await pull();
+ chPending();
  setInterval(()=>{if(!document.hidden&&S.tab==='ranked'&&(!M8||M8.st==='idle'||M8.st==='result'))pull()},15000);
  addEventListener('hashchange',()=>{if(location.hash==='#ranked')pull()});
 }
 /* ---------- cloud ---------- */
 (async()=>{
- const C=window.claude;if(!C?.use){if(window.MOG_SUPA&&MOG_SUPA.url&&MOG_SUPA.key&&window.fetch){supaStart();return}setConn('Playing offline: you can face bots, and your rating is kept on this device.');return}
+ const C=window.claude;if(!C?.use){if(window.MOG_SUPA&&MOG_SUPA.url&&MOG_SUPA.key&&window.fetch){supaStart();return}setConn('Playing offline: you can face bots, and your rating is kept on this device.');chPending();return}
  let user=null;try{[user,db]=await Promise.all([C.use('user'),C.use('db')]);uid=user?await user.id():null}catch(e){db=null}
  if(!db||!uid){setConn('Sign in to Claude to save to the shared leaderboard. For now you can face bots, and your rating is kept on this device.');return}
  col=db.collection('data/users/'+uid);pcol=db.collection('players');
