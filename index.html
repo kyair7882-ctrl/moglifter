@@ -445,7 +445,7 @@ details.prof>summary{font-weight:600}details.prof[open]>summary{margin-bottom:10
   <button class="hyou" id="hyou" data-go="ranked" aria-label="Your profile"></button>
   <div class="hstats" id="hstats"></div>
   <button class="btn wgo" data-go="exercises">Get Started</button>
-  <p class="note" style="margin-top:10px;font-size:12px">Version 46</p>
+  <p class="note" style="margin-top:10px;font-size:12px">Version 47</p>
  </div>
 </section>
 <section id="v-exercises" class="view">
@@ -528,11 +528,12 @@ details.prof>summary{font-weight:600}details.prof[open]>summary{margin-bottom:10
    <li>Ratings and names are shared with everyone who can open this page and is signed in to Claude. Your workout log stays private to you.</li>
   </ul>
  </details>
+ <p class="note" style="margin-top:14px;font-size:12px;text-align:center">Version 47</p>
 </section>
 </main>
 
-<script src="config.js?v=46"></script>
-<script src="form.js?v=46"></script>
+<script src="config.js?v=47"></script>
+<script src="form.js?v=47"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -748,7 +749,7 @@ $('#tEx').addEventListener('change',e=>{S.rankEx=e.target.value;renderRanks();sn
 /* ---------- ranked ---------- */
 const EVS={pushups:{n:'Push-ups',base:14},pullups:{n:'Pull-ups',base:5}};
 const BOTN=['Iron Ivy','Atlas','Chalk Hands','Rep Machine','Spotter Sam','Plate Pete','Kettle Kim','Barbell Bo','Grip Gus','Squat Sue','Lunge Lou','Deadlift Dee'];
-const BOTS=BOTN.map((n,i)=>({name:'Bot',elo:700+i*90})); /* every bot is just called Bot */
+const BOTS=BOTN.map((n,i)=>({name:'BOT',elo:700+i*90})); /* every bot is just called Bot */
 const blank=()=>({handle:'',elo:{pushups:1000,pullups:1000,situps:1000},games:{},wins:{},losses:{},draws:{},best:{},last:{},hist:[]});
 function me(){if(!S.player)S.player=blank();const p=S.player;for(const k of ['elo','games','wins','losses','draws','best','last'])p[k]=p[k]||{};p.hist=p.hist||[];for(const ev in EVS)if(typeof p.elo[ev]!=='number')p.elo[ev]=1000;return p}
 let M8=null,tick=null;
@@ -761,7 +762,7 @@ function paceTimes(n){n=Math.max(0,n|0);if(!n)return [];const w=[];for(let i=0;i
 function ghostAt(o,sec){if(!o.times)o.times=paceTimes(o.reps);let k=0;for(const x of o.times)if(x<=sec)k++;return Math.min(o.reps,k)}
 function findOppNow(timedOut){
  const my=me().elo[S.ev];const real=realOpps().sort((a,b)=>Math.abs(a.elo[S.ev]-my)-Math.abs(b.elo[S.ev]-my));
- let o;if(real.length){const pick=real[Math.floor(Math.random()*Math.min(3,real.length))];/* a replay of someone's recorded set is not a live player, so it shows as Bot too (only live matches show a real name) */o={name:'Bot',elo:pick.elo[S.ev],reps:Math.max(0,Math.min(300,Math.round(pick.last[S.ev].reps))),bot:true,replay:true}}
+ let o;if(real.length){const pick=real[Math.floor(Math.random()*Math.min(3,real.length))];/* a replay of someone's recorded set is not a live player, so it shows as Bot too (only live matches show a real name) */o={name:'BOT',elo:pick.elo[S.ev],reps:Math.max(0,Math.min(300,Math.round(pick.last[S.ev].reps))),bot:true,replay:true}}
  else{const b=[...BOTS].sort((a,c)=>Math.abs(a.elo-my)-Math.abs(c.elo-my));const pick=b[Math.floor(Math.random()*3)];const mine=(me().hist||[]).filter(h=>h.ev===S.ev&&!h.forfeit&&typeof h.my==='number').slice(0,5).map(h=>h.my);const base=mine.length?Math.max(3,(mine.reduce((a,x)=>a+x,0)/mine.length+EVS[S.ev].base)/2):EVS[S.ev].base;const reps=Math.max(1,Math.round(base*Math.max(.5,1+(pick.elo-my)/800)*(0.8+Math.random()*0.35)));o={name:pick.name,elo:pick.elo,reps,bot:true}}
  o.times=paceTimes(o.reps);M8={st:'found',o,count:0,timedOut:!!timedOut};renderArena();if(isPhone())prepModel()}
 /* ---------- live matchmaking (website with the online board): search up to 60 s for a real player ---------- */
@@ -796,7 +797,7 @@ function renderArena(){focusMode();renderArena2()}
 function focusMode(){const st=M8&&M8.st;const on=!!st&&st!=='idle'&&st!=='result';document.body.classList.toggle('inmatch',on&&S.tab==='ranked');document.body.classList.toggle('inrec',S.tab==='ranked'&&['cd','live','scan','wait'].includes(st))}
 function renderArena2(){
  const p=me(),ev=S.ev,E=EVS[ev],a=$('#arena');
- if(!M8||M8.st==='idle'){const g=p.games[ev]||0;a.innerHTML=`${S.flash?`<p class="note" style="color:var(--t4)">${esc(S.flash)}</p>`:''}<div class="note">Your ${E.n.toLowerCase()} rating</div><div class="big">${Math.round(p.elo[ev])}</div><div class="note">${g} game${g===1?'':'s'} · ${p.wins[ev]||0} wins · ${p.losses[ev]||0} losses${p.best[ev]?' · best '+p.best[ev]+' reps':''}</div><div class="acts"><button class="btn" id="find">Find an opponent</button></div>${p.hist.filter(h=>h.ev===ev).length?`<div class="hist-m">${p.hist.filter(h=>h.ev===ev).slice(0,3).map(h=>`<div><span>${h.res==='W'?'<b class="win">Won</b>':h.res==='L'?'<b class="loss">Lost</b>':'<b class="draw">Draw</b>'} vs ${h.bot?'Bot':esc(h.opp)}</span><span>${esc(h.my)}–${esc(h.their)} · ${h.d>0?'+':''}${esc(h.d)}</span></div>`).join('')}</div>`:''}`;return}
+ if(!M8||M8.st==='idle'){const g=p.games[ev]||0;a.innerHTML=`${S.flash?`<p class="note" style="color:var(--t4)">${esc(S.flash)}</p>`:''}<div class="note">Your ${E.n.toLowerCase()} rating</div><div class="big">${Math.round(p.elo[ev])}</div><div class="note">${g} game${g===1?'':'s'} · ${p.wins[ev]||0} wins · ${p.losses[ev]||0} losses${p.best[ev]?' · best '+p.best[ev]+' reps':''}</div><div class="acts"><button class="btn" id="find">Find an opponent</button></div>${p.hist.filter(h=>h.ev===ev).length?`<div class="hist-m">${p.hist.filter(h=>h.ev===ev).slice(0,3).map(h=>`<div><span>${h.res==='W'?'<b class="win">Won</b>':h.res==='L'?'<b class="loss">Lost</b>':'<b class="draw">Draw</b>'} vs ${h.bot?'BOT':esc(h.opp)}</span><span>${esc(h.my)}–${esc(h.their)} · ${h.d>0?'+':''}${esc(h.d)}</span></div>`).join('')}</div>`:''}`;return}
  if(M8.st==='search'){a.innerHTML=`<div class="mid">Searching for an online player…</div><div class="srch"><span class="spin"></span></div><p class="note" id="srchn">Looking for anyone who pressed Find in the last few seconds.</p><div class="acts"><button class="btn alt" id="botnow">Play a bot now</button><button class="btn alt" id="stopsrch">Cancel</button></div>`;return}
  if(M8.st==='wait'){a.innerHTML=`<div class="mid">Waiting for ${esc(M8.o.name)} to finish…</div><div class="srch"><span class="spin"></span><b>${M8.myReps|0} good reps</b></div><p class="note">Your set is in. The result shows as soon as their set ends.</p>`;return}
  if(M8.st==='found'){a.innerHTML=`<div class="mid">${M8.o.live?'Live match found':M8.timedOut?'No one online right now':'Match found'}</div>${M8.o.live?'<p class="note" style="color:#1f7a35">'+esc(M8.o.name)+' is online now. You both record at the same time and see each other\'s score live.</p>':M8.timedOut?'<p class="note">No one else is online right now, so here is another opponent instead.</p>':''}<div class="match lobby">${hud(null,null,'VS')}<p class="note">60 seconds. Only good-form reps count${ev==='pushups'?', no knee push-ups':''}. Win +${Math.round(K()*(1-expScore()))} · Lose ${Math.round(K()*(0-expScore()))}</p>${isPhone()?'':'<p class="note" style="color:var(--t4)">Ranked recording needs a phone. On this computer you can look around, but you cannot record a set.</p>'}<p class="note">Accept to start the 1v1. A 3, 2, 1 countdown starts, then you record your set with your camera. Videos recorded before the match are not allowed. If you accept and then quit, it counts as a loss.</p><div class="acts"><button class="btn" id="go">Accept</button><button class="btn alt" id="deny">Decline</button></div>`;return}
@@ -823,7 +824,7 @@ const hexAv=(n,c,pic,av)=>{const id='hx'+(++hexN),pts='32,3 61,19 61,53 32,69 3,
  return `<svg viewBox="0 0 64 72" class="hex" aria-hidden="true"><polygon class="hb" points="${pts}" fill="#16181d"/>${inner}<polygon class="ho" points="${pts}" fill="none" stroke="${c}" stroke-width="5"/></svg>`};
 const miniAv=(p,sz)=>{sz=sz||28;const st=`width:${sz}px;height:${sz}px`;return okPic(p.pic)?`<img class="mav" style="${st}" src="${p.pic}" alt="">`:okAv(p.av)?`<span class="mav" style="${st};font-size:${Math.round(sz*.6)}px">${AVS[p.av]}</span>`:`<span class="mav ini" style="${st};font-size:${Math.round(sz*.4)}px">${esc(initials(p.handle||'Player'))}</span>`};
 const shield=e=>`<div class="sh"><svg viewBox="0 0 40 46" aria-hidden="true"><path d="M20 2 37 8v14c0 11-7 19-17 22C10 41 3 33 3 22V8z" fill="#22262e" stroke="${eloColor(e)}" stroke-width="3"/><path d="M20 12l3 7h7l-6 4 2 7-6-4-6 4 2-7-6-4h7z" fill="${eloColor(e)}"/></svg><b style="color:${eloColor(e)}">${Math.round(e)}</b></div>`;
-function hud(my,opp,clock){const p=me(),o=M8.o;const pct=my==null?50:(my+opp)?Math.round(100*my/(my+opp)):50;return `<div class="hud"><div class="htitle">Ranked match · ${EVS[S.ev].n}</div><div class="hrow"><div class="pl">${hexAv(p.handle||'You','var(--good)',p.pic,p.av)}<b>${esc(p.handle||'You')}</b></div>${shield(p.elo[S.ev])}<div class="clock" id="clock">${esc(clock)}</div>${shield(o.elo)}<div class="pl">${hexAv(o.name,'var(--red)',o.pic,o.av)}<b>${esc(o.name)}</b></div></div>${my==null?'':`<div class="srow"><span class="sc" style="color:var(--good)" id="scY">${my}</span><div class="tug"><i id="tug" style="width:${pct}%"></i></div><span class="sc" style="color:var(--accent-text)" id="scO">${opp}</span></div>`}</div>`}
+function hud(my,opp,clock){const p=me(),o=M8.o;if(!o.live){o.name='BOT';o.pic=null;o.av=null}const pct=my==null?50:(my+opp)?Math.round(100*my/(my+opp)):50;return `<div class="hud"><div class="htitle">Ranked match · ${EVS[S.ev].n}</div><div class="hrow"><div class="pl">${hexAv(p.handle||'You','var(--good)',p.pic,p.av)}<b>${esc(p.handle||'You')}</b></div>${shield(p.elo[S.ev])}<div class="clock" id="clock">${esc(clock)}</div>${shield(o.elo)}<div class="pl">${hexAv(o.name,'var(--red)',o.pic,o.av)}<b>${esc(o.name)}</b></div></div>${my==null?'':`<div class="srow"><span class="sc" style="color:var(--good)" id="scY">${my}</span><div class="tug"><i id="tug" style="width:${pct}%"></i></div><span class="sc" style="color:var(--accent-text)" id="scO">${opp}</span></div>`}</div>`}
 
 /* ---------- live camera match (own website only) ---------- */
 let liveStream=null,liveCtrl=null,liveT=null;
@@ -1056,6 +1057,8 @@ $('#ruPlay').addEventListener('click',()=>{const o=overall();if(!o){msg('');play
 /* ---------- refresh + snapshot ---------- */
 function refreshData(){renderEx();if(S.tab==='home')renderHome();if(S.tab==='ranks')renderRanks();$('#storeNote').textContent=S.cloud?'':'Your log is saved in this browser only.'}
 const H=window.claude?.hot;
+const APPV=47;
+if(LIVE){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v>APPV&&sessionStorage.getItem('mogv')!==String(j.v)){sessionStorage.setItem('mogv',String(j.v));location.replace(location.pathname+'?v='+j.v)}}).catch(()=>{})}
 function snap(){}
 function boot(d){
  if(LIVE){const a=$('#li-rec');if(a)a.textContent='When a match is found, you accept or decline it. Accepting turns on your camera, then a 3, 2, 1 countdown starts and the match runs live for 60 seconds with your score next to your opponent\'s.';const b=$('#li-vid');if(b)b.textContent='The camera is checked inside your own browser. Nothing is recorded, uploaded or saved, and no other player can see you. You can\'t see your opponent either, only their score.'}
