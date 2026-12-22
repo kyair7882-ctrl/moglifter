@@ -450,7 +450,7 @@ details.prof>summary{font-weight:600}details.prof[open]>summary{margin-bottom:10
   <button class="hyou" id="hyou" data-go="ranked" aria-label="Your profile"></button>
   <div class="hstats" id="hstats"></div>
   <button class="btn wgo" data-go="exercises">Get Started</button>
-  <p class="note" style="margin-top:10px;font-size:12px">Version 49</p>
+  <p class="note" style="margin-top:10px;font-size:12px">Version 50</p>
  </div>
 </section>
 <section id="v-exercises" class="view">
@@ -545,12 +545,12 @@ details.prof>summary{font-weight:600}details.prof[open]>summary{margin-bottom:10
    <li>Ratings and names are shared with everyone who can open this page and is signed in to Claude. Your workout log stays private to you.</li>
   </ul>
  </details>
- <p class="note" style="margin-top:14px;font-size:12px;text-align:center">Version 49</p>
+ <p class="note" style="margin-top:14px;font-size:12px;text-align:center">Version 50</p>
 </section>
 </main>
 
-<script src="config.js?v=49"></script>
-<script src="form.js?v=49"></script>
+<script src="config.js?v=50"></script>
+<script src="form.js?v=50"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -747,16 +747,17 @@ function renderBw(){
  $('#bwList').innerHTML=rows.map(p=>`<div class="set"><span>${p.d===today()?'Today':esc(fmtDate(p.d))}: ${esc(fmtLb(p.v))}</span><button class="x" data-bw="${esc(p.d)}" aria-label="Delete body weight for ${esc(fmtDate(p.d))}">✕</button></div>`).join('')+(pts.length>3?`<button class="btn alt" id="bwMore" style="margin-top:8px;min-height:40px">${S.allBw?'Show fewer':'Show all '+pts.length}</button>`:'');
  drawBw()}
 function drawBw(){
- const el=$('#bwChart');if(!el||!el.offsetParent)return;const pts=bwPts();
- if(pts.length<2){el.innerHTML=pts.length?'<p class="note" style="margin:0">Log your weight on another day to see your line.</p>':'<p class="note" style="margin:0">Log your weight to start your line.</p>';return}
- const W=el.clientWidth||320,H=150,pl=40,pr=10,pt=14,pb=24;
+ const el=$('#bwChart');if(!el)return;const pts=bwPts();
+ if(!pts.length){el.innerHTML='<p class="note" style="margin:0">Log your weight to start your graph.</p>';return}
+ const one=pts.length===1;
+ const pw=el.parentNode?el.parentNode.clientWidth-32:0,W=el.clientWidth||(pw>100?pw:320),H=150,pl=40,pr=10,pt=14,pb=24;
  const vs=pts.map(p=>p.v);let lo=Math.min(...vs),hi=Math.max(...vs);const pad=(hi-lo)*.15||2;lo-=pad;hi+=pad;
  const t0=pts[0].t,t1=pts[pts.length-1].t;
- const x=p=>pl+(p.t-t0)*(W-pl-pr)/((t1-t0)||1),y=v=>pt+(hi-v)*(H-pt-pb)/(hi-lo);
+ const x=p=>one?(pl+W-pr)/2:pl+(p.t-t0)*(W-pl-pr)/((t1-t0)||1),y=v=>pt+(hi-v)*(H-pt-pb)/(hi-lo);
  const line=pts.map((p,i)=>(i?'L':'M')+x(p).toFixed(1)+' '+y(p.v).toFixed(1)).join(' ');
  const raw=(hi-lo)/3,m=10**Math.floor(Math.log10(raw||1)),step=[1,2,2.5,5,10].map(k=>k*m).find(k=>k>=raw)||raw;const ticks=[];for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step)ticks.push(v);
  const last=pts[pts.length-1];
- el.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" class="pchart" role="img" aria-label="Body weight over time"><defs><linearGradient id="bwg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--label)" stop-opacity=".09"/><stop offset="1" stop-color="var(--label)" stop-opacity="0"/></linearGradient></defs>${ticks.map(t=>`<line x1="${pl}" x2="${W-pr}" y1="${y(t).toFixed(1)}" y2="${y(t).toFixed(1)}" stroke="var(--line)" stroke-width=".6"/><text x="${pl-7}" y="${(y(t)+4).toFixed(1)}" text-anchor="end" fill="var(--mute)" font-size="11">${Math.round(t*10)/10}</text>`).join('')}<path d="${line} L${x(last).toFixed(1)} ${H-pb} L${x(pts[0]).toFixed(1)} ${H-pb}Z" fill="url(#bwg)"/><path d="${line}" fill="none" stroke="var(--label)" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${x(last).toFixed(1)}" cy="${y(last.v).toFixed(1)}" r="4.5" fill="var(--label)"/><text x="${pl}" y="${H-6}" fill="var(--mute)" font-size="11">${esc(fmtDate(pts[0].d))}</text><text x="${W-pr}" y="${H-6}" text-anchor="end" fill="var(--mute)" font-size="11">${esc(fmtDate(last.d))}</text><g id="bwTip" style="display:none"><line id="bwTl" y1="${pt}" y2="${H-pb}" stroke="var(--label3)"/><circle id="bwTc" r="4.5" fill="var(--label)"/><text id="bwTt" font-size="12" font-weight="600" fill="var(--label)"></text></g><rect x="${pl}" y="0" width="${W-pl-pr}" height="${H}" fill="transparent" id="bwHit"/></svg>`;
+ el.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" class="pchart" role="img" aria-label="Body weight over time"><defs><linearGradient id="bwg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--label)" stop-opacity=".09"/><stop offset="1" stop-color="var(--label)" stop-opacity="0"/></linearGradient></defs>${ticks.map(t=>`<line x1="${pl}" x2="${W-pr}" y1="${y(t).toFixed(1)}" y2="${y(t).toFixed(1)}" stroke="var(--line)" stroke-width=".6"/><text x="${pl-7}" y="${(y(t)+4).toFixed(1)}" text-anchor="end" fill="var(--mute)" font-size="11">${Math.round(t*10)/10}</text>`).join('')}${one?'':`<path d="${line} L${x(last).toFixed(1)} ${H-pb} L${x(pts[0]).toFixed(1)} ${H-pb}Z" fill="url(#bwg)"/><path d="${line}" fill="none" stroke="var(--label)" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round"/>`}<circle cx="${x(last).toFixed(1)}" cy="${y(last.v).toFixed(1)}" r="4.5" fill="var(--label)"/><text x="${one?x(pts[0]).toFixed(1):pl}" y="${H-6}" fill="var(--mute)" font-size="11" text-anchor="${one?'middle':'start'}">${esc(fmtDate(pts[0].d))}</text>${one?'':`<text x="${W-pr}" y="${H-6}" text-anchor="end" fill="var(--mute)" font-size="11">${esc(fmtDate(last.d))}</text>`}<g id="bwTip" style="display:none"><line id="bwTl" y1="${pt}" y2="${H-pb}" stroke="var(--label3)"/><circle id="bwTc" r="4.5" fill="var(--label)"/><text id="bwTt" font-size="12" font-weight="600" fill="var(--label)"></text></g><rect x="${pl}" y="0" width="${W-pl-pr}" height="${H}" fill="transparent" id="bwHit"/></svg>${one?'<p class="note" style="margin:4px 0 0">Weigh in on another day and your line starts here.</p>':''}`;
  const tip=$('#bwTip'),tl=$('#bwTl'),tc=$('#bwTc'),tt=$('#bwTt');
  const move=ev=>{const r=el.querySelector('svg').getBoundingClientRect();const mx=(ev.clientX-r.left)*W/(r.width||W);let k=pts[0];for(const p of pts)if(Math.abs(x(p)-mx)<Math.abs(x(k)-mx))k=p;const px=x(k),py=y(k.v);tip.style.display='';tl.setAttribute('x1',px);tl.setAttribute('x2',px);tc.setAttribute('cx',px);tc.setAttribute('cy',py);tt.textContent=fmtDate(k.d)+' · '+fmtLb(k.v);const left=px>W/2;tt.setAttribute('x',left?px-9:px+9);tt.setAttribute('y',Math.max(13,py-9));tt.setAttribute('text-anchor',left?'end':'start')};
  const hit=$('#bwHit');hit.addEventListener('pointermove',move);hit.addEventListener('pointerdown',move);hit.addEventListener('pointerleave',()=>{tip.style.display='none'})}
@@ -1144,7 +1145,7 @@ $('#ruPlay').addEventListener('click',()=>{const o=overall();if(!o){msg('');play
 /* ---------- refresh + snapshot ---------- */
 function refreshData(){renderEx();if(S.tab==='home')renderHome();if(S.tab==='ranks')renderRanks();$('#storeNote').textContent=S.cloud?'':'Your log is saved in this browser only.'}
 const H=window.claude?.hot;
-const APPV=49;
+const APPV=50;
 if(LIVE){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v>APPV&&sessionStorage.getItem('mogv')!==String(j.v)){sessionStorage.setItem('mogv',String(j.v));location.replace(location.pathname+'?v='+j.v)}}).catch(()=>{})}
 function snap(){}
 function boot(d){
