@@ -90,9 +90,6 @@ input::placeholder{color:var(--label3)}
 .prog i{display:block;height:100%;border-radius:99px}
 .pchart{display:block;width:100%;height:auto;touch-action:pan-y}
 .sync{width:100%;text-align:start;margin:6px 0 0}.sync h2{margin:0 0 2px;font-size:20px}.sync .acts{justify-content:flex-start;margin-top:12px;flex-wrap:wrap}.sync .code{font:600 17px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.04em;margin:10px 0 0}.sync .row{display:flex;gap:8px;margin-top:10px}.sync .row input{flex:1;min-width:0}.sync .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--goodfill);margin-inline-end:7px;vertical-align:1px}.sync details{margin-top:12px}.sync summary{cursor:pointer;color:var(--label2);font-size:15px}
-.bwhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.bwnow{font-size:15px;color:var(--label2);font-variant-numeric:tabular-nums}.bwnow b{color:var(--label);font-size:20px;font-weight:700;margin-inline-end:6px}
-.bwhome{width:100%;text-align:start;margin:0}.bwform{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;margin-top:4px}.bwform .btn{min-height:44px;padding:0 16px}
-#bwChart{margin-top:10px}#bwList .set{border-top:.5px solid var(--sep);padding:6px 0}
 .chlink{display:flex;gap:8px;margin:14px 0 4px}.chlink input{flex:1;min-width:0;font-size:14px;color:var(--label2)}
 .chart-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 6px}
 .chart-head h2{margin:0;font-size:20px}.chart-head select{width:auto;max-width:100%;margin:0}
@@ -452,21 +449,9 @@ details.prof>summary{font-weight:600}details.prof[open]>summary{margin-bottom:10
   <div class="tiles" id="tiles" role="list"><button class="tile" data-go="exercises" data-i="0" role="listitem"><span class="ri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span><b>Track</b><span>Log your progress</span></button><button class="tile" data-go="ranks" data-i="1" role="listitem"><span class="ri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 8.5l1.3 2.7 3 .4-2.2 2 .6 3-2.7-1.5-2.7 1.5.6-3-2.2-2 3-.4z" fill="currentColor"/></svg></span><b>Rank up</b><span>Bronze to Powerlifter</span></button><button class="tile" data-go="ranked" data-i="2" role="listitem"><span class="ri"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 20c.6-3.4 2.8-5.5 5.5-5.5s4.9 2.1 5.5 5.5M10.5 20c.6-3.4 2.8-5.5 5.5-5.5s4.9 2.1 5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><b>1v1</b><span>Live matches</span></button></div>
   <button class="hyou" id="hyou" data-go="ranked" aria-label="Your profile"></button>
   <div class="hstats" id="hstats"></div>
-   <div class="card bwhome" id="bwCard">
-    <div class="bwhead"><h2>Body weight</h2><span class="bwnow" id="bwNow"></span></div>
-    <form id="bwForm" class="bwform" autocomplete="off">
-     <label>Weight (lb)<input id="bwIn" type="number" inputmode="decimal" min="50" max="800" step="0.1" placeholder="180"></label>
-     <label>Date<input id="bwD" type="date"></label>
-     <button class="btn" id="bwAdd">Save</button>
-    </form>
-    <p id="bwMsg" class="note" role="status" style="margin:6px 0 0"></p>
-    <div id="bwChart"></div>
-    <p class="note" id="bwRatio"></p>
-    <div id="bwList"></div>
-   </div>
   <button class="btn wgo" data-go="exercises">Get Started</button>
   <div class="card sync" id="syncCard" hidden></div>
-  <p class="note" style="margin-top:10px;font-size:12px">Version 53</p>
+  <p class="note" style="margin-top:10px;font-size:12px">Version 54</p>
  </div>
 </section>
 <section id="v-exercises" class="view">
@@ -549,12 +534,12 @@ details.prof>summary{font-weight:600}details.prof[open]>summary{margin-bottom:10
    <li>Ratings and names are shared with everyone who can open this page and is signed in to Claude. Your workout log stays private to you.</li>
   </ul>
  </details>
- <p class="note" style="margin-top:14px;font-size:12px;text-align:center">Version 53</p>
+ <p class="note" style="margin-top:14px;font-size:12px;text-align:center">Version 54</p>
 </section>
 </main>
 
-<script src="config.js?v=53"></script>
-<script src="form.js?v=53"></script>
+<script src="config.js?v=54"></script>
+<script src="form.js?v=54"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -673,7 +658,7 @@ function bodySvg(p,s,hl){
 
 /* ---------- tabs ---------- */
 const TABS=['home','exercises','ranks','ranked'];
-function show(t){if(t==='log')t='exercises';if(!TABS.includes(t))t='home';S.tab=t;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===t?'page':'false'));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t));if(t==='exercises'){drawChart();drawBw()}if(t==='home')renderHome();if(t==='ranks')renderRanks();if(t==='ranked'){renderEvs();renderArena();renderBoard();if(isPhone())prepModel()}focusMode();snap()}
+function show(t){if(t==='log')t='exercises';if(!TABS.includes(t))t='home';S.tab=t;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===t?'page':'false'));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t));if(t==='exercises')drawChart();if(t==='home')renderHome();if(t==='ranks')renderRanks();if(t==='ranked'){renderEvs();renderArena();renderBoard();if(isPhone())prepModel()}focusMode();snap()}
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b){location.hash=b.dataset.tab}});
 addEventListener('hashchange',()=>show(location.hash.slice(1)));
 
@@ -697,7 +682,7 @@ function renderDetailData(){
  $('#exRank').innerHTML=r?`<div class="rk"><div><span class="note">Your rank on ${esc(e.name.toLowerCase())}</span><b style="color:${TIERS[r.i].tc}">${TIERS[r.i].name}</b></div><div class="note" style="text-align:end">Best ${esc(fmtV(e,r.v))}${r.nx!==null?`<br>${TIERS[r.i+1].name} at ${esc(fmtV(e,r.nx))}`:''}</div></div><div class="prog"><i style="width:${Math.round(r.frac*100)}%;background:${TIERS[r.i].c}"></i></div>`:'';
  const shown=S.allSess?ss:ss.slice(0,3);
  $('#sess').innerHTML=ss.length?shown.map(x=>`<div class="day"><div class="dh"><h3>${x.d===today()?'Today':esc(fmtDate(x.d))}</h3><span class="note">${x.sets.length} set${x.sets.length>1?'s':''} · ${x.reps} ${unit(e)}${isW(e)?' · '+n0(x.vol)+' lb volume':''}</span></div>${x.sets.map((s,k)=>`<div class="set"><span>Set ${k+1}: ${isW(e)?esc(fmtW(lb(s)))+' × ':''}${esc(s.r)}${e.t==='s'?' s':' reps'}${setVal(e,s)===bestVal(e.id).v?' <span class="pr">PB</span>':''}</span><button class="x" data-d="${esc(x.d)}" data-i="${s.i}" aria-label="Delete set ${k+1}">✕</button></div>`).join('')}</div>`).join('')+(ss.length>3?`<button class="btn alt" id="moreSess" style="margin-top:10px">${S.allSess?'Show fewer':'Show all '+ss.length+' sessions'}</button>`:''):'<p class="note">Your sets for this exercise will show here.</p>';
- drawChart();renderToday();renderBw();syncForm()}
+ drawChart();renderToday();syncForm()}
 function renderToday(){
  const d=today(),sets=S.days[d]||[];const ids=[...new Set(sets.map(s=>s.ex))].filter(id=>EXM[id]);
  $('#todayW').innerHTML=ids.length?ids.map(id=>{const e=EXM[id];return `<button class="exrow" data-ex="${id}"><span><span class="n">${esc(e.name)}</span><br><span class="m">${esc(summary(e,sets.filter(s=>s.ex===id)))}</span></span></button>`}).join(''):'';const tc=$('#todayCard');if(tc)tc.hidden=!ids.length}
@@ -783,8 +768,8 @@ const syAgo=t=>{if(!t)return '';const s=Math.round((Date.now()-t)/1000);return s
 const syLink=()=>location.origin+location.pathname+'#sync-'+SY.key;
 function renderSync(){const c=$('#syncCard');if(!c)return;if(!syOk()){c.hidden=true;return}c.hidden=false;
  const note=SY.msg?`<p class="note" role="status">${esc(SY.msg)}</p>`:'';
- if(SY.pend&&SY.pend!==SY.key){c.innerHTML=`<h2>Sync this device?</h2><p class="note">This links this device to your other one. Your log, body weight and ranks from both get combined, and nothing is deleted.</p>${note}<div class="acts"><button class="btn" id="syJoinP">Sync this device</button><button class="btn alt" id="syNo">Not now</button></div>`;return}
- if(!SY.key){c.innerHTML=`<h2>Sync across devices</h2><p class="note">Keep your log, body weight and ranks the same on your phone and computer.</p>${note}<div class="acts"><button class="btn" id="syOn">Turn on sync</button></div><details><summary>Have a code from your other device?</summary><div class="row"><input id="syCode" placeholder="abcde-fghjk-mnpqr-stuvw" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Sync code"><button class="btn" id="syJoin">Sync</button></div></details>`;return}
+ if(SY.pend&&SY.pend!==SY.key){c.innerHTML=`<h2>Sync this device?</h2><p class="note">This links this device to your other one. Your log and ranks from both get combined, and nothing is deleted.</p>${note}<div class="acts"><button class="btn" id="syJoinP">Sync this device</button><button class="btn alt" id="syNo">Not now</button></div>`;return}
+ if(!SY.key){c.innerHTML=`<h2>Sync across devices</h2><p class="note">Keep your log and ranks the same on your phone and computer.</p>${note}<div class="acts"><button class="btn" id="syOn">Turn on sync</button></div><details><summary>Have a code from your other device?</summary><div class="row"><input id="syCode" placeholder="abcde-fghjk-mnpqr-stuvw" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Sync code"><button class="btn" id="syJoin">Sync</button></div></details>`;return}
  const st=SY.err?`<p class="note" style="color:var(--accent-text)">${esc(SY.err)}</p>`:`<p class="note"><span class="dot"></span>Sync is on${SY.at?' · synced '+syAgo(SY.at):SY.busy?' · syncing…':''}</p>`;
  c.innerHTML=`<h2>Sync across devices</h2>${st}${note}${SY.show?`<p class="note">On your other device, open this link, or go to Home there and enter the code.</p><div class="row"><input id="syUrl" readonly value="${esc(syLink())}" aria-label="Sync link"><button class="btn" id="syShare">${navigator.share?'Share':'Copy'}</button></div><p class="code">${esc(SY.key.match(/.{1,5}/g).join('-'))}</p><p class="note" style="font-size:13px">Anyone with this link or code can see and change your log, so only use it on your own devices.</p>`:''}<div class="acts"><button class="btn alt" id="syShow">${SY.show?'Hide link':'Add another device'}</button><button class="btn alt" id="syOff">Stop syncing here</button></div>`}
 $('#syncCard').addEventListener('click',e=>{const id=e.target.closest('button')?.id;if(!id)return;
@@ -796,40 +781,6 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&SY.key)sy
 setInterval(()=>{if(!document.hidden&&SY.key&&!M8)syRun()},30000);
 setInterval(()=>{if(SY.key&&S.tab==='home')renderSync()},20000);
 
-/* ---------- body weight ---------- */
-const bwPts=()=>Object.entries(S.bw||{}).filter(([d,v])=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&+v>0).sort((a,b)=>a[0]<b[0]?-1:1).map(([d,v])=>({d,v:+v,t:+new Date(d+'T12:00:00')}));
-function saveBw(){if(S.cloud&&col)enqueue('bw',()=>col.doc('bodyweight').set({bw:S.bw}));else saveLocal()}
-const fmtLb=v=>(Math.round(v*10)/10)+' lb';
-function renderBw(){
- const pts=bwPts(),last=pts[pts.length-1],first=pts[0];
- $('#bwNow').innerHTML=last?`<b>${esc(fmtLb(last.v))}</b>${pts.length>1?esc((last.v-first.v>0?'+':'')+fmtLb(last.v-first.v).replace(' lb','')+' lb since '+fmtDate(first.d)):''}`:'';
- if(!$('#bwD').value)$('#bwD').value=today();
- let e=null,b=null;if(last)for(const x of EX){if(!isW(x))continue;const v=bestVal(x.id);if(v&&(!b||v.v>b.v)){e=x;b=v}}
- $('#bwRatio').textContent=last&&b?`Your best ${e.name.toLowerCase()} is ${(b.v/last.v).toFixed(2)}× your body weight (estimated 1-rep max).`:'';
- $('#bwRatio').hidden=!$('#bwRatio').textContent;
- const rows=pts.slice().reverse().slice(0,S.allBw?60:3);
- $('#bwList').innerHTML=rows.map(p=>`<div class="set"><span>${p.d===today()?'Today':esc(fmtDate(p.d))}: ${esc(fmtLb(p.v))}</span><button class="x" data-bw="${esc(p.d)}" aria-label="Delete body weight for ${esc(fmtDate(p.d))}">✕</button></div>`).join('')+(pts.length>3?`<button class="btn alt" id="bwMore" style="margin-top:8px;min-height:40px">${S.allBw?'Show fewer':'Show all '+pts.length}</button>`:'');
- drawBw()}
-function drawBw(){
- const el=$('#bwChart');if(!el)return;const pts=bwPts();
- if(!pts.length){el.innerHTML='<p class="note" style="margin:0">Log your weight to start your graph.</p>';return}
- const one=pts.length===1;
- const pw=el.parentNode?el.parentNode.clientWidth-32:0,W=el.clientWidth||(pw>100?pw:320),H=150,pl=40,pr=10,pt=14,pb=24;
- const vs=pts.map(p=>p.v);let lo=Math.min(...vs),hi=Math.max(...vs);const pad=(hi-lo)*.15||2;lo-=pad;hi+=pad;
- const t0=pts[0].t,t1=pts[pts.length-1].t;
- const x=p=>one?(pl+W-pr)/2:pl+(p.t-t0)*(W-pl-pr)/((t1-t0)||1),y=v=>pt+(hi-v)*(H-pt-pb)/(hi-lo);
- const line=pts.map((p,i)=>(i?'L':'M')+x(p).toFixed(1)+' '+y(p.v).toFixed(1)).join(' ');
- const raw=(hi-lo)/3,m=10**Math.floor(Math.log10(raw||1)),step=[1,2,2.5,5,10].map(k=>k*m).find(k=>k>=raw)||raw;const ticks=[];for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step)ticks.push(v);
- const last=pts[pts.length-1];
- el.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" class="pchart" role="img" aria-label="Body weight over time"><defs><linearGradient id="bwg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--label)" stop-opacity=".09"/><stop offset="1" stop-color="var(--label)" stop-opacity="0"/></linearGradient></defs>${ticks.map(t=>`<line x1="${pl}" x2="${W-pr}" y1="${y(t).toFixed(1)}" y2="${y(t).toFixed(1)}" stroke="var(--line)" stroke-width=".6"/><text x="${pl-7}" y="${(y(t)+4).toFixed(1)}" text-anchor="end" fill="var(--mute)" font-size="11">${Math.round(t*10)/10}</text>`).join('')}${one?'':`<path d="${line} L${x(last).toFixed(1)} ${H-pb} L${x(pts[0]).toFixed(1)} ${H-pb}Z" fill="url(#bwg)"/><path d="${line}" fill="none" stroke="var(--label)" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round"/>`}<circle cx="${x(last).toFixed(1)}" cy="${y(last.v).toFixed(1)}" r="4.5" fill="var(--label)"/><text x="${one?x(pts[0]).toFixed(1):pl}" y="${H-6}" fill="var(--mute)" font-size="11" text-anchor="${one?'middle':'start'}">${esc(fmtDate(pts[0].d))}</text>${one?'':`<text x="${W-pr}" y="${H-6}" text-anchor="end" fill="var(--mute)" font-size="11">${esc(fmtDate(last.d))}</text>`}<g id="bwTip" style="display:none"><line id="bwTl" y1="${pt}" y2="${H-pb}" stroke="var(--label3)"/><circle id="bwTc" r="4.5" fill="var(--label)"/><text id="bwTt" font-size="12" font-weight="600" fill="var(--label)"></text></g><rect x="${pl}" y="0" width="${W-pl-pr}" height="${H}" fill="transparent" id="bwHit"/></svg>${one?'<p class="note" style="margin:4px 0 0">Weigh in on another day and your line starts here.</p>':''}`;
- const tip=$('#bwTip'),tl=$('#bwTl'),tc=$('#bwTc'),tt=$('#bwTt');
- const move=ev=>{const r=el.querySelector('svg').getBoundingClientRect();const mx=(ev.clientX-r.left)*W/(r.width||W);let k=pts[0];for(const p of pts)if(Math.abs(x(p)-mx)<Math.abs(x(k)-mx))k=p;const px=x(k),py=y(k.v);tip.style.display='';tl.setAttribute('x1',px);tl.setAttribute('x2',px);tc.setAttribute('cx',px);tc.setAttribute('cy',py);tt.textContent=fmtDate(k.d)+' · '+fmtLb(k.v);const left=px>W/2;tt.setAttribute('x',left?px-9:px+9);tt.setAttribute('y',Math.max(13,py-9));tt.setAttribute('text-anchor',left?'end':'start')};
- const hit=$('#bwHit');hit.addEventListener('pointermove',move);hit.addEventListener('pointerdown',move);hit.addEventListener('pointerleave',()=>{tip.style.display='none'})}
-$('#bwForm').addEventListener('submit',e=>{e.preventDefault();const v=parseFloat($('#bwIn').value),d=$('#bwD').value||today(),m=$('#bwMsg');
- if(!(v>=50&&v<=800)){m.textContent='Enter your weight in pounds, between 50 and 800.';return}
- if(d>today()){m.textContent="That date hasn't happened yet.";return}
- const had=d in S.bw;S.bw={...S.bw,[d]:Math.round(v*10)/10};S.bwT={...S.bwT,[d]:Date.now()};if(S.bwDel[d]){const x={...S.bwDel};delete x[d];S.bwDel=x}saveBw();$('#bwIn').value='';m.textContent=(had?'Updated ':'Saved ')+fmtLb(v)+' for '+(d===today()?'today':fmtDate(d))+'.';renderBw()});
-$('#bwList').addEventListener('click',e=>{if(e.target.closest('#bwMore')){S.allBw=!S.allBw;renderBw();return}const b=e.target.closest('[data-bw]');if(!b)return;const n={...S.bw};delete n[b.dataset.bw];S.bw=n;S.bwDel={...S.bwDel,[b.dataset.bw]:Date.now()};saveBw();$('#bwMsg').textContent='Deleted that weigh-in.';renderBw()});
 function saveDay(d){
  const sets=(S.days[d]||[]).slice();if(!sets.length)delete S.days[d];
  if(S.cloud&&col){enqueue('d'+d,()=>sets.length?col.doc(d).set({sets}):col.doc(d).delete())}else saveLocal()}
@@ -865,7 +816,7 @@ ${pts.map(p=>p.v===best?`<circle cx="${x(p).toFixed(1)}" cy="${y(p.v).toFixed(1)
  const near=ev=>{const b=el.querySelector('svg').getBoundingClientRect();const mx=(ev.clientX-b.left)*W/b.width;let k=pts[0];for(const p of pts)if(Math.abs(x(p)-mx)<Math.abs(x(k)-mx))k=p;return k};
  const move=ev=>{const p=near(ev);const px=x(p),py=y(p.v);tip.style.display='';tl.setAttribute('x1',px);tl.setAttribute('x2',px);tc.setAttribute('cx',px);tc.setAttribute('cy',py);tt.textContent=fmtDate(p.d)+' · '+fmtV(e,p.v);const left=px>W/2;tt.setAttribute('x',left?px-10:px+10);tt.setAttribute('y',Math.max(14,py-10));tt.setAttribute('text-anchor',left?'end':'start')};
  hit.addEventListener('pointermove',move);hit.addEventListener('pointerdown',move);hit.addEventListener('pointerleave',()=>{tip.style.display='none'});
- if(!ro){ro=new ResizeObserver(()=>{clearTimeout(ro.t);ro.t=setTimeout(()=>{drawChart();drawBw()},80)});ro.observe(el)}}
+ if(!ro){ro=new ResizeObserver(()=>{clearTimeout(ro.t);ro.t=setTimeout(drawChart,80)});ro.observe(el)}}
 
 /* ---------- ranks ---------- */
 function badgeSvg(t,frac){const c=t?TIERS[t.i].c:'var(--m-off)';const R=78,C=2*Math.PI*R;return `<svg viewBox="0 0 180 180" aria-hidden="true"><circle cx="90" cy="90" r="88" fill="var(--cell2)"/><circle cx="90" cy="90" r="${R}" fill="none" stroke="var(--fill)" stroke-width="10"/><circle cx="90" cy="90" r="${R}" fill="none" stroke="${c}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(C*(t?frac:0)).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 90 90)"/>${t?crest(t.i).replace('<svg ','<svg x="22" y="20" width="136" height="136" '):'<circle cx="90" cy="90" r="50" fill="var(--m-off)"/><text x="90" y="98" text-anchor="middle" font-family="-apple-system,system-ui,sans-serif" font-weight="800" font-size="22" fill="#111">–</text>'}</svg>`}
@@ -1068,7 +1019,7 @@ let hT;$('#handle').addEventListener('input',e=>{const v=e.target.value.replace(
 
 
 /* ---------- home ---------- */
-function renderHome(){if($('#bwCard'))renderBw();renderSync();const o=overall();const n=allSets().length;const p=me();const best=Math.max(...Object.keys(EVS).map(k=>p.elo[k]));const el=$('#hstats');if(!el)return;const hy=$('#hyou');if(hy)hy.innerHTML=`${miniAv(p,40)}<span>${esc(p.handle||'Set your name and picture in Ranked')}</span>`;el.innerHTML=`<div><b>${n}</b><span>sets logged</span></div><div><b style="color:${o?TIERS[o.i].tc:'inherit'}">${o?TIERS[o.i].name:'Unranked'}</b><span>your rank</span></div><div><b>${Math.round(best)}</b><span>best Elo</span></div>`}
+function renderHome(){renderSync();const o=overall();const n=allSets().length;const p=me();const best=Math.max(...Object.keys(EVS).map(k=>p.elo[k]));const el=$('#hstats');if(!el)return;const hy=$('#hyou');if(hy)hy.innerHTML=`${miniAv(p,40)}<span>${esc(p.handle||'Set your name and picture in Ranked')}</span>`;el.innerHTML=`<div><b>${n}</b><span>sets logged</span></div><div><b style="color:${o?TIERS[o.i].tc:'inherit'}">${o?TIERS[o.i].name:'Unranked'}</b><span>your rank</span></div><div><b>${Math.round(best)}</b><span>best Elo</span></div>`}
 $('#v-home').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)location.hash=b.dataset.go});
 
 /* ---------- home tiles: 1 2 3 -> 2 3 1 ---------- */
@@ -1210,7 +1161,7 @@ $('#ruPlay').addEventListener('click',()=>{const o=overall();if(!o){msg('');play
 /* ---------- refresh + snapshot ---------- */
 function refreshData(){renderEx();if(S.tab==='home')renderHome();if(S.tab==='ranks')renderRanks();$('#storeNote').textContent=S.cloud?'':'Your log is saved in this browser only.'}
 const H=window.claude?.hot;
-const APPV=53;
+const APPV=54;
 if(LIVE){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v>APPV&&sessionStorage.getItem('mogv')!==String(j.v)){sessionStorage.setItem('mogv',String(j.v));location.replace(location.pathname+'?v='+j.v)}}).catch(()=>{})}
 function snap(){}
 function boot(d){
