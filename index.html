@@ -89,6 +89,7 @@ input::placeholder{color:var(--label3)}
 .prog{height:8px;background:var(--fill2);border-radius:99px;overflow:hidden;margin-top:8px}
 .prog i{display:block;height:100%;border-radius:99px}
 .pchart{display:block;width:100%;height:auto;touch-action:pan-y}
+.sync{width:100%;text-align:start;margin:6px 0 0}.sync h2{margin:0 0 2px;font-size:20px}.sync .acts{justify-content:flex-start;margin-top:12px;flex-wrap:wrap}.sync .code{font:600 17px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.04em;margin:10px 0 0}.sync .row{display:flex;gap:8px;margin-top:10px}.sync .row input{flex:1;min-width:0}.sync .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--goodfill);margin-inline-end:7px;vertical-align:1px}.sync details{margin-top:12px}.sync summary{cursor:pointer;color:var(--label2);font-size:15px}
 .bwhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.bwnow{font-size:15px;color:var(--label2);font-variant-numeric:tabular-nums}.bwnow b{color:var(--label);font-size:20px;font-weight:700;margin-inline-end:6px}
 .bwform{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;margin-top:4px}.bwform .btn{min-height:44px;padding:0 16px}
 #bwChart{margin-top:10px}#bwList .set{border-top:.5px solid var(--sep);padding:6px 0}
@@ -450,7 +451,8 @@ details.prof>summary{font-weight:600}details.prof[open]>summary{margin-bottom:10
   <button class="hyou" id="hyou" data-go="ranked" aria-label="Your profile"></button>
   <div class="hstats" id="hstats"></div>
   <button class="btn wgo" data-go="exercises">Get Started</button>
-  <p class="note" style="margin-top:10px;font-size:12px">Version 50</p>
+  <div class="card sync" id="syncCard" hidden></div>
+  <p class="note" style="margin-top:10px;font-size:12px">Version 51</p>
  </div>
 </section>
 <section id="v-exercises" class="view">
@@ -545,12 +547,12 @@ details.prof>summary{font-weight:600}details.prof[open]>summary{margin-bottom:10
    <li>Ratings and names are shared with everyone who can open this page and is signed in to Claude. Your workout log stays private to you.</li>
   </ul>
  </details>
- <p class="note" style="margin-top:14px;font-size:12px;text-align:center">Version 50</p>
+ <p class="note" style="margin-top:14px;font-size:12px;text-align:center">Version 51</p>
 </section>
 </main>
 
-<script src="config.js?v=50"></script>
-<script src="form.js?v=50"></script>
+<script src="config.js?v=51"></script>
+<script src="form.js?v=51"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -633,12 +635,12 @@ const F=[0,.2,.25,.3,.35,.4,.45,.5,.55,.6,.65,.7,.8,.9,1];
 const FU=[0,.17,.21,.26,.3,.35,.4,.45,.5,.56,.62,.68,.78,.89,1];
 
 /* ---------- state ---------- */
-const S={tab:'exercises',sel:'bench',q:'',mf:'',cat:'',rankEx:'bench',ev:'pushups',days:{},bw:{},player:null,players:[],cloud:false,logReady:true,canShare:false,allSess:false};
+const S={tab:'exercises',sel:'bench',q:'',mf:'',cat:'',rankEx:'bench',ev:'pushups',days:{},bw:{},bwT:{},bwDel:{},tomb:{},player:null,players:[],cloud:false,logReady:true,canShare:false,allSess:false};
 let db=null,uid=null,col=null,pcol=null;
 const LK='moglifter-v1';
 const loadLocal=()=>{try{return JSON.parse(localStorage.getItem(LK)||'{}')}catch(e){return {}}};
-const saveLocal=()=>{try{const o=loadLocal();if(!S.cloud){o.days=S.days;o.bw=S.bw}if(!S.canShare||S.supa)o.player=S.player;localStorage.setItem(LK,JSON.stringify(o))}catch(e){}};
-{const o=loadLocal();S.days=o.days||{};S.bw=o.bw&&typeof o.bw==='object'?o.bw:{};S.player=o.player||null}
+const saveLocal=()=>{try{const o=loadLocal();if(!S.cloud){o.days=S.days;o.bw=S.bw;o.bwT=S.bwT;o.bwDel=S.bwDel;o.tomb=S.tomb}if(!S.canShare||S.supa)o.player=S.player;localStorage.setItem(LK,JSON.stringify(o))}catch(e){}if(SY&&SY.key)sySoon()};
+{const o=loadLocal();const ob=k=>o[k]&&typeof o[k]==='object'?o[k]:{};S.days=o.days||{};S.bw=ob('bw');S.bwT=ob('bwT');S.bwDel=ob('bwDel');S.tomb=ob('tomb');S.player=o.player||null}
 
 const queues={};
 const enqueue=(k,fn)=>{queues[k]=(queues[k]||Promise.resolve()).then(fn).catch(err=>{console.warn(err);if(k==='player')setConn('Your rating could not be saved to the shared board just now. It is kept on this device.');else msg('That change could not be saved. Check your connection and try again.')})};
@@ -721,7 +723,7 @@ $('#logForm').addEventListener('submit',ev=>{
  if(isW(e)&&!(w>=0)){msg('Enter the weight in pounds.');return}
  if(!(r>0)){msg(e.t==='s'?'Enter how many seconds.':'Enter how many reps.');return}
  const before=exRank(e.id);const prevBest=bestVal(e.id);
- const add=Array.from({length:n},(_,k)=>({ex:e.id,w:isW(e)?w:0,u:'lb',r,t:Date.now()+k}));
+ const add=Array.from({length:n},(_,k)=>({ex:e.id,w:isW(e)?w:0,u:'lb',r,t:Date.now()+k,id:'s'+Date.now().toString(36)+k+Math.random().toString(36).slice(2,6)}));
  S.days[d]=(S.days[d]||[]).concat(add);
  saveDay(d);
  const after=exRank(e.id);const v=isW(e)?e1rm(w,r):r;
@@ -732,6 +734,66 @@ $('#logForm').addEventListener('submit',ev=>{
 function showPR(e,oldS,newS){const el=$('#prt');if(!el)return;const f=x=>isW(e)?fmtW(lb(x.u?x:{w:x.w,u:'lb'}))+' × '+x.r:x.r+(e.t==='s'?' s':' reps');
  el.innerHTML=`<div class="prcard"><b>NEW PR</b><div class="prwin"><div class="prroll"><span>${esc(f(oldS))}</span><span>${esc(f(newS))}</span></div></div><small>${esc(e.name)}</small></div>`;
  el.hidden=false;el.classList.remove('on');void el.offsetWidth;el.classList.add('on');haptic([20,40,20]);setTimeout(()=>{const c=el.querySelector('.prcard');if(!c)return;const [x,y]=ctr(c);FX.burst(x,y,{n:16,kind:'star',colors:['#ffd23d','#ffb020'],speed:[200,520],gravity:300,drag:2,life:[.6,1],size:[5,9]});FX.ring(x,y,{color:'#ffd23d',r1:260,width:8,life:.55})},180);setTimeout(()=>{const n=el.querySelector('.prwin');if(!n)return;const [x,y]=ctr(n);kickEl(el.querySelector('.prcard'),1.12,420);haptic(25);FX.burst(x,y,{n:22,kind:'dot',colors:['#ffd23d','#ffffff'],speed:[180,460],gravity:500,drag:2,life:[.4,.8],size:[2,5]})},640);clearTimeout(showPR.t);showPR.t=setTimeout(()=>{el.classList.remove('on');setTimeout(()=>{if(!el.classList.contains('on'))el.hidden=true},300)},2100)}
+/* ---------- sync across devices (website): one private key per person, data kept by two locked-down functions in Supabase ---------- */
+var SY=null;
+SY={key:null,sid:null,busy:false,at:0,err:'',t:null,show:false,pend:null,again:false};
+try{const o=JSON.parse(localStorage.getItem('moglifter-sync')||'null');if(o&&typeof o.key==='string'){SY.key=o.key;SY.sid=o.sid||null}}catch(e){}
+const syKeep=()=>{try{SY.key?localStorage.setItem('moglifter-sync',JSON.stringify({key:SY.key,sid:SY.sid})):localStorage.removeItem('moglifter-sync')}catch(e){}};
+const syOk=()=>!!(LIVE&&window.MOG_SUPA&&MOG_SUPA.url);
+function rid(n){const a=new Uint8Array(n);crypto.getRandomValues(a);return Array.from(a,b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join('')}
+const stab=v=>v&&typeof v==='object'?(Array.isArray(v)?'['+v.map(stab).join(',')+']':'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+stab(v[k])).join(',')+'}'):JSON.stringify(v===undefined?null:v);
+function syIds(){for(const [d,a] of Object.entries(S.days)){const seen={};for(const x of a){if(x&&!x.id){const b=d+'|'+x.ex+'|'+x.w+'|'+x.r;seen[b]=(seen[b]||0)+1;x.id=x.t?'t'+x.t+'-'+x.ex:'L'+b+'|'+seen[b]}}}}
+function syDoc(){syIds();let pl=null;if(S.player){pl=JSON.parse(JSON.stringify(S.player));delete pl.seek;delete pl.live}return {v:1,sid:SY.sid,days:S.days,tomb:S.tomb,bw:S.bw,bwT:S.bwT,bwDel:S.bwDel,player:pl}}
+function syMerge(L,R){R=R&&typeof R==='object'?R:{};const o={v:1,sid:L.sid||R.sid||null,tomb:{},days:{},bw:{},bwT:{},bwDel:{},player:null};
+ for(const T of [L.tomb,R.tomb])for(const [k,v] of Object.entries(T||{}))o.tomb[k]=Math.max(o.tomb[k]||0,+v||0);
+ const tk=Object.entries(o.tomb).sort((a,b)=>b[1]-a[1]);if(tk.length>3000)o.tomb=Object.fromEntries(tk.slice(0,3000));
+ for(const d of new Set([...Object.keys(L.days||{}),...Object.keys(R.days||{})])){if(!/^\d{4}-\d{2}-\d{2}$/.test(d))continue;const m=new Map();for(const a of [(L.days||{})[d],(R.days||{})[d]])for(const x of (Array.isArray(a)?a:[]))if(x&&x.id&&EXM[x.ex]&&!o.tomb[x.id]&&!m.has(x.id))m.set(x.id,x);if(m.size)o.days[d]=[...m.values()].sort((a,b)=>(a.t||0)-(b.t||0))}
+ const dd=new Set();for(const X of [L,R])for(const k of ['bw','bwDel'])for(const d of Object.keys(X[k]||{}))dd.add(d);
+ for(const d of dd){let b=null;for(const X of [L,R]){if(X.bw&&d in X.bw){const t=+(X.bwT||{})[d]||0;if(!b||t>b.t)b={t,v:+X.bw[d]}}if(X.bwDel&&d in X.bwDel){const t=+X.bwDel[d]||0;if(!b||t>b.t)b={t,del:1}}}if(!b)continue;if(b.del)o.bwDel[d]=b.t;else if(b.v>0){o.bw[d]=b.v;if(b.t)o.bwT[d]=b.t}}
+ const g=p=>p&&typeof p==='object'?Object.values(p.games||{}).reduce((a,x)=>a+(+x||0),0):-1;const a=L.player,c=R.player;
+ o.player=(g(c)>g(a)||(g(c)===g(a)&&((c&&c.updated)||0)>((a&&a.updated)||0)))?c:a;
+ return o}
+function syApply(m){const before=stab(syDoc());S.days=m.days;S.tomb=m.tomb;S.bw=m.bw;S.bwT=m.bwT;S.bwDel=m.bwDel;
+ let pc=false;if(m.player){const cur=S.player?JSON.parse(JSON.stringify(S.player)):null;if(cur){delete cur.seek;delete cur.live}if(stab(cur)!==stab(m.player)){const keep=S.player||{};S.player=JSON.parse(JSON.stringify(m.player));if(keep.seek)S.player.seek=keep.seek;if(keep.live)S.player.live=keep.live;pc=true}}
+ if(S.player&&S.player.sid!==SY.sid){S.player.sid=SY.sid;pc=true}
+ const changed=stab(syDoc())!==before;
+ if(pc&&!M8){savePlayer()}else saveLocalOnly();
+ if(changed){refreshData();if(S.tab==='ranked'){renderEvs();renderBoard()}}}
+function saveLocalOnly(){const k=SY.key;SY.key=null;saveLocal();SY.key=k}
+const syRpc=(fn,body)=>window.supaRest('rpc/'+fn,{method:'POST',body:JSON.stringify(body)});
+const syWhy=e=>{const m=String(e&&e.message||e);return /404|PGRST202|sync_get|sync_put|function/i.test(m)?'Sync isn\'t set up on the online board yet. It needs a one-time setup in Supabase.':/Failed to fetch|NetworkError|network/i.test(m)?'You seem to be offline. Your changes are kept here and sync when you\'re back online.':'Sync hit a problem ('+m.slice(0,90)+'). It will try again.'};
+async function syRun(){if(!SY.key||!S.supa||!window.supaRest)return;if(SY.busy){SY.again=true;return}SY.busy=true;try{
+  const r=await syRpc('sync_get',{k:SY.key});
+  if(!SY.sid)SY.sid=(r&&r.sid)||rid(10);
+  const m=syMerge(syDoc(),r);m.sid=SY.sid;syKeep();syApply(m);
+  const out=syDoc();if(!r||stab(r)!==stab(out))await syRpc('sync_put',{k:SY.key,d:out});
+  SY.at=Date.now();SY.err=''}catch(e){SY.err=syWhy(e)}finally{SY.busy=false;renderSync();if(SY.again){SY.again=false;sySoon()}}}
+function sySoon(){clearTimeout(SY.t);SY.t=setTimeout(syRun,1500)}
+async function syJoin(key){key=String(key||'').toLowerCase().replace(/[^a-z0-9]/g,'');const card=$('#syncCard');
+ if(key.length<20){SY.msg='That code is too short. It has 20 letters and numbers.';renderSync();return}
+ if(!S.supa||!window.supaRest){SY.msg='Sync needs the online board, which isn\'t reachable right now.';renderSync();return}
+ SY.msg='Connecting…';renderSync();
+ try{const r=await syRpc('sync_get',{k:key});if(!r||typeof r!=='object'){SY.msg='That code didn\'t match a synced account. Check it on your other device.';renderSync();return}
+  SY.key=key;SY.sid=r.sid||rid(10);SY.pend=null;SY.msg='';syKeep();await syRun()}catch(e){SY.msg=syWhy(e);renderSync()}}
+function syStart(){SY.key=rid(20);SY.sid=rid(10);SY.msg='';syKeep();syRun()}
+function syStop(){SY.key=null;SY.sid=null;SY.show=false;syKeep();if(S.player&&S.player.sid){delete S.player.sid;savePlayer()}renderSync()}
+const syAgo=t=>{if(!t)return '';const s=Math.round((Date.now()-t)/1000);return s<45?'just now':s<3600?Math.round(s/60)+' min ago':Math.round(s/3600)+' h ago'};
+const syLink=()=>location.origin+location.pathname+'#sync-'+SY.key;
+function renderSync(){const c=$('#syncCard');if(!c)return;if(!syOk()){c.hidden=true;return}c.hidden=false;
+ const note=SY.msg?`<p class="note" role="status">${esc(SY.msg)}</p>`:'';
+ if(SY.pend&&SY.pend!==SY.key){c.innerHTML=`<h2>Sync this device?</h2><p class="note">This links this device to your other one. Your log, body weight and ranks from both get combined, and nothing is deleted.</p>${note}<div class="acts"><button class="btn" id="syJoinP">Sync this device</button><button class="btn alt" id="syNo">Not now</button></div>`;return}
+ if(!SY.key){c.innerHTML=`<h2>Sync across devices</h2><p class="note">Keep your log, body weight and ranks the same on your phone and computer.</p>${note}<div class="acts"><button class="btn" id="syOn">Turn on sync</button></div><details><summary>Have a code from your other device?</summary><div class="row"><input id="syCode" placeholder="abcde-fghjk-mnpqr-stuvw" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Sync code"><button class="btn" id="syJoin">Sync</button></div></details>`;return}
+ const st=SY.err?`<p class="note" style="color:var(--accent-text)">${esc(SY.err)}</p>`:`<p class="note"><span class="dot"></span>Sync is on${SY.at?' · synced '+syAgo(SY.at):SY.busy?' · syncing…':''}</p>`;
+ c.innerHTML=`<h2>Sync across devices</h2>${st}${note}${SY.show?`<p class="note">On your other device, open this link, or go to Home there and enter the code.</p><div class="row"><input id="syUrl" readonly value="${esc(syLink())}" aria-label="Sync link"><button class="btn" id="syShare">${navigator.share?'Share':'Copy'}</button></div><p class="code">${esc(SY.key.match(/.{1,5}/g).join('-'))}</p><p class="note" style="font-size:13px">Anyone with this link or code can see and change your log, so only use it on your own devices.</p>`:''}<div class="acts"><button class="btn alt" id="syShow">${SY.show?'Hide link':'Add another device'}</button><button class="btn alt" id="syOff">Stop syncing here</button></div>`}
+$('#syncCard').addEventListener('click',e=>{const id=e.target.closest('button')?.id;if(!id)return;
+ if(id==='syOn')syStart();else if(id==='syJoin')syJoin($('#syCode').value);else if(id==='syJoinP')syJoin(SY.pend);else if(id==='syNo'){SY.pend=null;renderSync()}
+ else if(id==='syShow'){SY.show=!SY.show;renderSync()}else if(id==='syOff')syStop();
+ else if(id==='syShare'){const u=syLink(),b=e.target.closest('button');if(navigator.share)navigator.share({title:'moglifter sync',url:u}).catch(()=>{});else{const done=()=>{b.textContent='Copied';setTimeout(()=>{b.textContent='Copy'},1600)};(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(done,()=>{const i=$('#syUrl');i.select();document.execCommand('copy');done()})}}});
+$('#syncCard').addEventListener('focusin',e=>{if(e.target.id==='syUrl')e.target.select()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&SY.key)syRun()});
+setInterval(()=>{if(!document.hidden&&SY.key&&!M8)syRun()},30000);
+setInterval(()=>{if(SY.key&&S.tab==='home')renderSync()},20000);
+
 /* ---------- body weight ---------- */
 const bwPts=()=>Object.entries(S.bw||{}).filter(([d,v])=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&+v>0).sort((a,b)=>a[0]<b[0]?-1:1).map(([d,v])=>({d,v:+v,t:+new Date(d+'T12:00:00')}));
 function saveBw(){if(S.cloud&&col)enqueue('bw',()=>col.doc('bodyweight').set({bw:S.bw}));else saveLocal()}
@@ -764,12 +826,12 @@ function drawBw(){
 $('#bwForm').addEventListener('submit',e=>{e.preventDefault();const v=parseFloat($('#bwIn').value),d=$('#bwD').value||today(),m=$('#bwMsg');
  if(!(v>=50&&v<=800)){m.textContent='Enter your weight in pounds, between 50 and 800.';return}
  if(d>today()){m.textContent="That date hasn't happened yet.";return}
- const had=d in S.bw;S.bw={...S.bw,[d]:Math.round(v*10)/10};saveBw();$('#bwIn').value='';m.textContent=(had?'Updated ':'Saved ')+fmtLb(v)+' for '+(d===today()?'today':fmtDate(d))+'.';renderBw()});
-$('#bwList').addEventListener('click',e=>{if(e.target.closest('#bwMore')){S.allBw=!S.allBw;renderBw();return}const b=e.target.closest('[data-bw]');if(!b)return;const n={...S.bw};delete n[b.dataset.bw];S.bw=n;saveBw();$('#bwMsg').textContent='Deleted that weigh-in.';renderBw()});
+ const had=d in S.bw;S.bw={...S.bw,[d]:Math.round(v*10)/10};S.bwT={...S.bwT,[d]:Date.now()};if(S.bwDel[d]){const x={...S.bwDel};delete x[d];S.bwDel=x}saveBw();$('#bwIn').value='';m.textContent=(had?'Updated ':'Saved ')+fmtLb(v)+' for '+(d===today()?'today':fmtDate(d))+'.';renderBw()});
+$('#bwList').addEventListener('click',e=>{if(e.target.closest('#bwMore')){S.allBw=!S.allBw;renderBw();return}const b=e.target.closest('[data-bw]');if(!b)return;const n={...S.bw};delete n[b.dataset.bw];S.bw=n;S.bwDel={...S.bwDel,[b.dataset.bw]:Date.now()};saveBw();$('#bwMsg').textContent='Deleted that weigh-in.';renderBw()});
 function saveDay(d){
  const sets=(S.days[d]||[]).slice();if(!sets.length)delete S.days[d];
  if(S.cloud&&col){enqueue('d'+d,()=>sets.length?col.doc(d).set({sets}):col.doc(d).delete())}else saveLocal()}
-$('#sess').addEventListener('click',e=>{if(e.target.closest('#moreSess')){S.allSess=!S.allSess;renderDetailData();return}const b=e.target.closest('.x');if(!b)return;const d=b.dataset.d,i=+b.dataset.i;if(!S.days[d]||!S.days[d][i])return;S.days[d].splice(i,1);saveDay(d);refreshData();msg('Deleted that set.')});
+$('#sess').addEventListener('click',e=>{if(e.target.closest('#moreSess')){S.allSess=!S.allSess;renderDetailData();return}const b=e.target.closest('.x');if(!b)return;const d=b.dataset.d,i=+b.dataset.i;if(!S.days[d]||!S.days[d][i])return;const gone=S.days[d].splice(i,1)[0];if(gone&&gone.id)S.tomb={...S.tomb,[gone.id]:Date.now()};saveDay(d);refreshData();msg('Deleted that set.')});
 let ro=null;
 function drawChart(){
  const el=$('#chart');if(!el.offsetParent)return;
@@ -824,7 +886,8 @@ function me(){if(!S.player)S.player=blank();const p=S.player;for(const k of ['el
 let M8=null,tick=null;
 function renderEvs(){renderPic();const p=me();$('#evs').innerHTML=Object.entries(EVS).map(([k,v])=>`<button class="evb${S.ev===k?' on':''}" data-ev="${k}"><div class="k">${v.n}</div><div class="e">Elo ${Math.round(p.elo[k])} · ${p.games[k]||0} game${(p.games[k]||0)===1?'':'s'}</div></button>`).join('')}
 $('#evs').addEventListener('click',e=>{const b=e.target.closest('[data-ev]');if(b&&(!M8||!M8.accepted||M8.st==='result')){S.ev=b.dataset.ev;M8=null;scanId++;renderEvs();renderArena();renderBoard();snap()}});
-function realOpps(){const ev=S.ev;return S.players.filter(p=>p.id!==uid&&p.last&&p.last[ev]&&p.last[ev].v===true&&typeof p.last[ev].reps==='number'&&p.last[ev].reps>=3&&!p.last[ev].f&&p.elo&&typeof p.elo[ev]==='number')}
+const sameMe=p=>!!(me().sid&&p.sid===me().sid);
+function realOpps(){const ev=S.ev;return S.players.filter(p=>p.id!==uid&&!sameMe(p)&&p.last&&p.last[ev]&&p.last[ev].v===true&&typeof p.last[ev].reps==='number'&&p.last[ev].reps>=3&&!p.last[ev].f&&p.elo&&typeof p.elo[ev]==='number')}
 function findOpp(){startSearch()}
 /* when each of the opponent's reps lands during the 60 s: first rep after about 2 s, a little faster early, slower near the end, with some jitter */
 function paceTimes(n){n=Math.max(0,n|0);if(!n)return [];const w=[];for(let i=0;i<n;i++){const f=i/n;w.push((0.75+0.6*f)*(0.7+Math.random()*0.6))}const tot=w.reduce((a,x)=>a+x,0),span=55-1.5;const t=[];let acc=1.5;for(const x of w){acc+=span*x/tot;t.push(acc)}return t}
@@ -862,7 +925,7 @@ function startSearch(){if(!liveOn()){findOppNow();return}MM.seen={};const t0=Dat
  clearInterval(MM.iv);MM.iv=setInterval(mmTick,2000);mmTick()}
 async function mmTick(){if(!M8)return mmClear();try{await window.netPull(true)}catch(e){}if(!M8)return;
  const p=me(),ev=S.ev,mine=p.seek||{};if(Date.now()-(MM.hb||0)>2500){MM.hb=Date.now();mmSeek({})}
- const others=S.players.filter(o=>o.id!==uid&&o.seek&&o.seek.ev===ev&&mmAlive(o));
+ const others=S.players.filter(o=>o.id!==uid&&!sameMe(o)&&o.seek&&o.seek.ev===ev&&mmAlive(o));
  if(M8.st==='search'||M8.st==='chal'){const pool=others.filter(o=>(o.seek.ch||null)===(mine.ch||null));const n=$('#srchn');if(n)n.textContent=pool.length?pool.length+' other player'+(pool.length>1?'s are':' is')+' searching right now.':'No one else is searching yet. You can send a friend a challenge link instead.';
   if(M8.st==='chal'&&M8.join&&!pool.length&&Date.now()-M8.t0>8000){const c=$('#chNote');if(c)c.textContent='Waiting for your friend. They need to keep moglifter open on the Ranked tab.'}
   const inv=pool.find(o=>o.seek.with===uid&&o.seek.mid);
@@ -990,7 +1053,7 @@ $('#arena').addEventListener('keydown',e=>{const l=e.target.closest('label[for]'
 $('#arena').addEventListener('focusin',e=>{if(e.target.id==='chUrl')e.target.select()});
 $('#arena').addEventListener('click',e=>{const id=e.target.closest('button')?.id;if(id==='find'||id==='done'||id==='deny')stopLive();if(id==='find'){scanId++;findOpp()}else if(id==='botnow'){mmClear();findOppNow()}else if(id==='stopsrch'){mmClear();M8=null;renderArena()}else if(id==='chal'){scanId++;startChallenge(Math.random().toString(36).slice(2,10),false)}else if(id==='chShare'&&M8&&M8.link){const u=M8.link,b=e.target.closest('button');if(navigator.share){navigator.share({title:'moglifter',text:'1v1 me on moglifter',url:u}).catch(()=>{})}else{const done=()=>{b.textContent='Copied';setTimeout(()=>{b.textContent='Copy'},1600)};if(navigator.clipboard)navigator.clipboard.writeText(u).then(done,()=>{const i=$('#chUrl');i.select();document.execCommand('copy');done()});else{const i=$('#chUrl');i.select();document.execCommand('copy');done()}}}else if(id==='go'){if(isPhone()){if(M8&&M8.o&&M8.o.live)mmAccept();else accept()}else{const n=$('#arena .acts');if(n)n.insertAdjacentHTML('beforebegin','<p class="note" style="color:var(--accent-text)">Open moglifter on your phone to accept and record this match.</p>')}}else if(id==='deny'){mmClear();M8=null;S.flash='You declined that match. No points changed.';renderArena();S.flash=''}else if(id==='forfeit')forfeit();else if(id==='cancel'||id==='retry'){scanId++;if(LIVE){stopLive();liveAccept()}else startRec()}else if(id==='sub')submit();else if(id==='done'){M8=null;renderArena()}});
 function renderBoard(){
- const ev=S.ev;const rows=S.players.filter(p=>p.elo&&typeof p.elo[ev]==='number'&&p.games&&p.games[ev]>0).sort((a,b)=>b.elo[ev]-a.elo[ev]).slice(0,50);const allRows=rows.length;const meAt=rows.findIndex(p=>p.id===uid);const cut=S.allBoard?rows:rows.filter((p,i)=>i<10||i===meAt);
+ const ev=S.ev;const one=new Map();for(const p of S.players){const k=p.sid?'s:'+p.sid:'i:'+p.id;const o=one.get(k);if(!o||p.id===uid||(o.id!==uid&&(p.updated||0)>(o.updated||0)))one.set(k,p)}const rows=[...one.values()].filter(p=>p.elo&&typeof p.elo[ev]==='number'&&p.games&&p.games[ev]>0).sort((a,b)=>b.elo[ev]-a.elo[ev]).slice(0,50);const allRows=rows.length;const meAt=rows.findIndex(p=>p.id===uid);const cut=S.allBoard?rows:rows.filter((p,i)=>i<10||i===meAt);
  if(!S.canShare){$('#board').innerHTML=LIVE?'<p class="note">The shared leaderboard works in the Claude version of moglifter for now. Here your ratings are kept on this device, and you play bots.</p>':'<p class="note">The shared leaderboard needs you signed in to Claude with access to save to this page. You can still play bots, and your rating is kept on this device.</p>';return}
  $('#board').innerHTML=rows.length?`<table><thead><tr><th>#</th><th>Player</th><th class="num">Elo</th><th class="num">Best</th><th class="num">Games</th></tr></thead><tbody>${cut.map(p=>{const i=rows.indexOf(p);return `<tr${p.id===uid?' class="me"':''}><td>${i+1}</td><td><span class="lbn">${miniAv(p,26)}<span>${esc(String(p.handle||'Player').slice(0,20))}${p.id===uid?' (you)':''}</span></span></td><td class="num">${Math.round(p.elo[ev])}</td><td class="num">${esc(p.best?.[ev]??'')}</td><td class="num">${esc(p.games[ev])}</td></tr>`}).join('')}</tbody></table>${allRows>10?`<button class="btn alt morebtn" id="moreBoard" type="button">${S.allBoard?'Show top 10':'Show all '+allRows}</button>`:''}`:`<p class="note">No one has played ranked ${EVS[ev].n.toLowerCase()} yet. Play a match to take the top spot.</p>`}
 const setConn=t=>{$('#connNote').textContent=t;const n=$('#netPill');if(n){const ok=/on the online board|connected to the shared board|on the board\./.test(t)&&!/could not|not answering|unavailable|view-only/.test(t);n.textContent=ok?'Online':'Offline: bots only';n.title=t;n.className='netpill '+(ok?'on':'off')}};
@@ -1003,7 +1066,7 @@ let hT;$('#handle').addEventListener('input',e=>{const v=e.target.value.replace(
 
 
 /* ---------- home ---------- */
-function renderHome(){const o=overall();const n=allSets().length;const p=me();const best=Math.max(...Object.keys(EVS).map(k=>p.elo[k]));const el=$('#hstats');if(!el)return;const hy=$('#hyou');if(hy)hy.innerHTML=`${miniAv(p,40)}<span>${esc(p.handle||'Set your name and picture in Ranked')}</span>`;el.innerHTML=`<div><b>${n}</b><span>sets logged</span></div><div><b style="color:${o?TIERS[o.i].tc:'inherit'}">${o?TIERS[o.i].name:'Unranked'}</b><span>your rank</span></div><div><b>${Math.round(best)}</b><span>best Elo</span></div>`}
+function renderHome(){renderSync();const o=overall();const n=allSets().length;const p=me();const best=Math.max(...Object.keys(EVS).map(k=>p.elo[k]));const el=$('#hstats');if(!el)return;const hy=$('#hyou');if(hy)hy.innerHTML=`${miniAv(p,40)}<span>${esc(p.handle||'Set your name and picture in Ranked')}</span>`;el.innerHTML=`<div><b>${n}</b><span>sets logged</span></div><div><b style="color:${o?TIERS[o.i].tc:'inherit'}">${o?TIERS[o.i].name:'Unranked'}</b><span>your rank</span></div><div><b>${Math.round(best)}</b><span>best Elo</span></div>`}
 $('#v-home').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)location.hash=b.dataset.go});
 
 /* ---------- home tiles: 1 2 3 -> 2 3 1 ---------- */
@@ -1145,7 +1208,7 @@ $('#ruPlay').addEventListener('click',()=>{const o=overall();if(!o){msg('');play
 /* ---------- refresh + snapshot ---------- */
 function refreshData(){renderEx();if(S.tab==='home')renderHome();if(S.tab==='ranks')renderRanks();$('#storeNote').textContent=S.cloud?'':'Your log is saved in this browser only.'}
 const H=window.claude?.hot;
-const APPV=50;
+const APPV=51;
 if(LIVE){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v>APPV&&sessionStorage.getItem('mogv')!==String(j.v)){sessionStorage.setItem('mogv',String(j.v));location.replace(location.pathname+'?v='+j.v)}}).catch(()=>{})}
 function snap(){}
 function boot(d){
@@ -1155,6 +1218,8 @@ function boot(d){
  $('#tEx').value=S.rankEx;
  refreshData();
  if(d&&d.f){for(const [id,val] of Object.entries(d.f)){const el=document.getElementById(id);if(el&&typeof val==='string')el.value=val}if(typeof d.f.q==='string'){S.q=d.f.q;renderList()}}
+ if(/^#sync-[a-z0-9]{20,}$/i.test(location.hash)){SY.pend=location.hash.slice(6).toLowerCase();try{history.replaceState(null,'',location.pathname+'#home')}catch(e){location.hash='home'}}
+ renderSync();
  {const q=new URLSearchParams(location.search);if(q.get('c')){S.pendCh={code:String(q.get('c')).toLowerCase(),ev:q.get('e')||'pushups',t:+q.get('t')||0,f:q.get('f')||''};try{history.replaceState(null,'',location.pathname+'#ranked')}catch(e){location.hash='ranked'}}}
  show(location.hash.slice(1)||'home')}
 H?.snapshot?.(()=>({sel:S.sel,rankEx:S.rankEx,ev:S.ev,f:Object.fromEntries(['fW','fR','fN','fD','q'].map(i=>[i,document.getElementById(i).value]))}));
@@ -1169,8 +1234,8 @@ async function supaStart(){supaT=Date.now();
  const auth=async(path,body)=>{const r=await fetch(U+'/auth/v1/'+path,{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body:JSON.stringify(body||{})});if(!r.ok){let m='';try{const j=await r.json();m=j.msg||j.message||j.error_description||j.error||''}catch(e){}throw new Error('sign-in '+r.status+(m?': '+m:''))}const j=await r.json();ses={access:j.access_token,refresh:j.refresh_token,exp:Date.now()+((j.expires_in||3600)-60)*1000,uid:j.user&&j.user.id};keep();return ses};
  const token=async()=>{if(ses&&ses.access&&ses.uid&&Date.now()<ses.exp)return ses.access;if(ses&&ses.refresh){try{await auth('token?grant_type=refresh_token',{refresh_token:ses.refresh});return ses.access}catch(e){}}await auth('signup',{});return ses.access};
  const rest=async(path,opt)=>{opt=opt||{};const t=await token();const r=await fetch(U+'/rest/v1/'+path,{method:opt.method||'GET',body:opt.body,headers:Object.assign({apikey:K,Authorization:'Bearer '+t,'Content-Type':'application/json'},opt.headers||{})});if(!r.ok){let m='';try{const j=JSON.parse(await r.text());m=j.message||j.hint||j.code||''}catch(e){}throw new Error('board '+r.status+(m?': '+m:''))}const tx=await r.text();return tx?JSON.parse(tx):null};
- try{await token()}catch(e){setConn('The online board could not be reached ('+String(e&&e.message||e).slice(0,140)+'). Bots are ready, and your rating is kept on this device.');chPending();supaRetry();return}
- uid=ses.uid;S.canShare=true;S.supa=true;
+ try{await token()}catch(e){setConn('The online board could not be reached ('+String(e&&e.message||e).slice(0,140)+'). Bots are ready, and your rating is kept on this device.');chPending();if(SY.key){SY.err='Sync needs the online board, which isn\'t reachable right now. Your changes are kept on this device.';renderSync()}supaRetry();return}
+ uid=ses.uid;S.canShare=true;S.supa=true;window.supaRest=rest;
  pcol={doc:id=>({set:p=>rest('players?on_conflict=id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({id,data:p,updated_at:new Date().toISOString()})})})};
  const pull=async()=>{try{
   const rows=await rest('players?select=id,data&order=updated_at.desc&limit=300');
@@ -1186,6 +1251,7 @@ async function supaStart(){supaT=Date.now();
  window.netPull=pull;
  await pull();
  chPending();
+ if(SY.pend&&SY.key===SY.pend)SY.pend=null;renderSync();if(SY.key)syRun();
  setInterval(()=>{if(!document.hidden&&S.tab==='ranked'&&(!M8||M8.st==='idle'||M8.st==='result'))pull()},15000);
  addEventListener('hashchange',()=>{if(location.hash==='#ranked')pull()});
 }
