@@ -91,7 +91,7 @@ input::placeholder{color:var(--label3)}
 .pchart{display:block;width:100%;height:auto;touch-action:pan-y}
 .sync{width:100%;text-align:start;margin:6px 0 0}.sync h2{margin:0 0 2px;font-size:20px}.sync .acts{justify-content:flex-start;margin-top:12px;flex-wrap:wrap}.sync .code{font:600 17px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.04em;margin:10px 0 0}.sync .row{display:flex;gap:8px;margin-top:10px}.sync .row input{flex:1;min-width:0}.sync .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--goodfill);margin-inline-end:7px;vertical-align:1px}.sync details{margin-top:12px}.sync summary{cursor:pointer;color:var(--label2);font-size:15px}
 .bwhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.bwnow{font-size:15px;color:var(--label2);font-variant-numeric:tabular-nums}.bwnow b{color:var(--label);font-size:20px;font-weight:700;margin-inline-end:6px}
-.bwform{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;margin-top:4px}.bwform .btn{min-height:44px;padding:0 16px}
+.bwhome{width:100%;text-align:start;margin:0}.bwform{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;margin-top:4px}.bwform .btn{min-height:44px;padding:0 16px}
 #bwChart{margin-top:10px}#bwList .set{border-top:.5px solid var(--sep);padding:6px 0}
 .chlink{display:flex;gap:8px;margin:14px 0 4px}.chlink input{flex:1;min-width:0;font-size:14px;color:var(--label2)}
 .chart-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 6px}
@@ -452,9 +452,21 @@ details.prof>summary{font-weight:600}details.prof[open]>summary{margin-bottom:10
   <div class="tiles" id="tiles" role="list"><button class="tile" data-go="exercises" data-i="0" role="listitem"><span class="ri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span><b>Track</b><span>Log your progress</span></button><button class="tile" data-go="ranks" data-i="1" role="listitem"><span class="ri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 8.5l1.3 2.7 3 .4-2.2 2 .6 3-2.7-1.5-2.7 1.5.6-3-2.2-2 3-.4z" fill="currentColor"/></svg></span><b>Rank up</b><span>Bronze to Powerlifter</span></button><button class="tile" data-go="ranked" data-i="2" role="listitem"><span class="ri"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 20c.6-3.4 2.8-5.5 5.5-5.5s4.9 2.1 5.5 5.5M10.5 20c.6-3.4 2.8-5.5 5.5-5.5s4.9 2.1 5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><b>1v1</b><span>Live matches</span></button></div>
   <button class="hyou" id="hyou" data-go="ranked" aria-label="Your profile"></button>
   <div class="hstats" id="hstats"></div>
+   <div class="card bwhome" id="bwCard">
+    <div class="bwhead"><h2>Body weight</h2><span class="bwnow" id="bwNow"></span></div>
+    <form id="bwForm" class="bwform" autocomplete="off">
+     <label>Weight (lb)<input id="bwIn" type="number" inputmode="decimal" min="50" max="800" step="0.1" placeholder="180"></label>
+     <label>Date<input id="bwD" type="date"></label>
+     <button class="btn" id="bwAdd">Save</button>
+    </form>
+    <p id="bwMsg" class="note" role="status" style="margin:6px 0 0"></p>
+    <div id="bwChart"></div>
+    <p class="note" id="bwRatio"></p>
+    <div id="bwList"></div>
+   </div>
   <button class="btn wgo" data-go="exercises">Get Started</button>
   <div class="card sync" id="syncCard" hidden></div>
-  <p class="note" style="margin-top:10px;font-size:12px">Version 52</p>
+  <p class="note" style="margin-top:10px;font-size:12px">Version 53</p>
  </div>
 </section>
 <section id="v-exercises" class="view">
@@ -486,18 +498,6 @@ details.prof>summary{font-weight:600}details.prof[open]>summary{margin-bottom:10
    <div id="sess"></div>
   </div>
   <div class="side">
-   <div class="card" id="bwCard">
-    <div class="bwhead"><h2>Body weight</h2><span class="bwnow" id="bwNow"></span></div>
-    <form id="bwForm" class="bwform" autocomplete="off">
-     <label>Weight (lb)<input id="bwIn" type="number" inputmode="decimal" min="50" max="800" step="0.1" placeholder="180"></label>
-     <label>Date<input id="bwD" type="date"></label>
-     <button class="btn" id="bwAdd">Save</button>
-    </form>
-    <p id="bwMsg" class="note" role="status" style="margin:6px 0 0"></p>
-    <div id="bwChart"></div>
-    <p class="note" id="bwRatio"></p>
-    <div id="bwList"></div>
-   </div>
    <div class="card" id="todayCard"><h2>Today's workout</h2><div id="todayW"></div></div>
    <div class="card">
     <h2>Exercise library</h2>
@@ -549,12 +549,12 @@ details.prof>summary{font-weight:600}details.prof[open]>summary{margin-bottom:10
    <li>Ratings and names are shared with everyone who can open this page and is signed in to Claude. Your workout log stays private to you.</li>
   </ul>
  </details>
- <p class="note" style="margin-top:14px;font-size:12px;text-align:center">Version 52</p>
+ <p class="note" style="margin-top:14px;font-size:12px;text-align:center">Version 53</p>
 </section>
 </main>
 
-<script src="config.js?v=52"></script>
-<script src="form.js?v=52"></script>
+<script src="config.js?v=53"></script>
+<script src="form.js?v=53"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -804,7 +804,7 @@ function renderBw(){
  const pts=bwPts(),last=pts[pts.length-1],first=pts[0];
  $('#bwNow').innerHTML=last?`<b>${esc(fmtLb(last.v))}</b>${pts.length>1?esc((last.v-first.v>0?'+':'')+fmtLb(last.v-first.v).replace(' lb','')+' lb since '+fmtDate(first.d)):''}`:'';
  if(!$('#bwD').value)$('#bwD').value=today();
- const e=EXM[S.sel],b=e&&isW(e)?bestVal(e.id):null;
+ let e=null,b=null;if(last)for(const x of EX){if(!isW(x))continue;const v=bestVal(x.id);if(v&&(!b||v.v>b.v)){e=x;b=v}}
  $('#bwRatio').textContent=last&&b?`Your best ${e.name.toLowerCase()} is ${(b.v/last.v).toFixed(2)}× your body weight (estimated 1-rep max).`:'';
  $('#bwRatio').hidden=!$('#bwRatio').textContent;
  const rows=pts.slice().reverse().slice(0,S.allBw?60:3);
@@ -1068,7 +1068,7 @@ let hT;$('#handle').addEventListener('input',e=>{const v=e.target.value.replace(
 
 
 /* ---------- home ---------- */
-function renderHome(){renderSync();const o=overall();const n=allSets().length;const p=me();const best=Math.max(...Object.keys(EVS).map(k=>p.elo[k]));const el=$('#hstats');if(!el)return;const hy=$('#hyou');if(hy)hy.innerHTML=`${miniAv(p,40)}<span>${esc(p.handle||'Set your name and picture in Ranked')}</span>`;el.innerHTML=`<div><b>${n}</b><span>sets logged</span></div><div><b style="color:${o?TIERS[o.i].tc:'inherit'}">${o?TIERS[o.i].name:'Unranked'}</b><span>your rank</span></div><div><b>${Math.round(best)}</b><span>best Elo</span></div>`}
+function renderHome(){if($('#bwCard'))renderBw();renderSync();const o=overall();const n=allSets().length;const p=me();const best=Math.max(...Object.keys(EVS).map(k=>p.elo[k]));const el=$('#hstats');if(!el)return;const hy=$('#hyou');if(hy)hy.innerHTML=`${miniAv(p,40)}<span>${esc(p.handle||'Set your name and picture in Ranked')}</span>`;el.innerHTML=`<div><b>${n}</b><span>sets logged</span></div><div><b style="color:${o?TIERS[o.i].tc:'inherit'}">${o?TIERS[o.i].name:'Unranked'}</b><span>your rank</span></div><div><b>${Math.round(best)}</b><span>best Elo</span></div>`}
 $('#v-home').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)location.hash=b.dataset.go});
 
 /* ---------- home tiles: 1 2 3 -> 2 3 1 ---------- */
@@ -1210,7 +1210,7 @@ $('#ruPlay').addEventListener('click',()=>{const o=overall();if(!o){msg('');play
 /* ---------- refresh + snapshot ---------- */
 function refreshData(){renderEx();if(S.tab==='home')renderHome();if(S.tab==='ranks')renderRanks();$('#storeNote').textContent=S.cloud?'':'Your log is saved in this browser only.'}
 const H=window.claude?.hot;
-const APPV=52;
+const APPV=53;
 if(LIVE){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v>APPV&&sessionStorage.getItem('mogv')!==String(j.v)){sessionStorage.setItem('mogv',String(j.v));location.replace(location.pathname+'?v='+j.v)}}).catch(()=>{})}
 function snap(){}
 function boot(d){
