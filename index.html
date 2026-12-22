@@ -413,6 +413,8 @@ details.prof>summary{font-weight:600}details.prof[open]>summary{margin-bottom:10
 .srch{display:flex;align-items:center;justify-content:center;gap:12px;margin:14px 0;font-size:22px;font-variant-numeric:tabular-nums}.spin{width:26px;height:26px;border-radius:50%;border:3px solid var(--fill2);border-top-color:var(--label);animation:spin2 .8s linear infinite}@keyframes spin2{to{transform:rotate(360deg)}}
 [hidden],input[hidden]{display:none!important}
 @media(max-width:860px){.ex-grid,.rank-grid,.ranked-grid{grid-template-columns:minmax(0,1fr)}#exList{max-height:none}.ladder div{font-size:0}.big{font-size:72px}}
+/* phone: after picking an exercise, the whole log form shows right under its name; the body chart comes after it */
+@media(max-width:860px){#detail{display:flex;flex-direction:column;scroll-margin-top:calc(env(safe-area-inset-top) + 64px)}#detail>*{order:10}#detail>#exCat{order:1}#detail>#exName{order:2}#detail>#exMus{order:3}#detail>#logForm{order:4;margin:10px 0 12px}#detail>#bodyFig{order:5}#detail>.tapnote{order:6}#bodyFig svg{max-height:34vh}}
 @media(max-width:600px){.row4{grid-template-columns:repeat(2,minmax(0,1fr))}.lt{font-size:30px;line-height:36px}.cdn{font-size:130px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}.flash.on{animation:none;opacity:1}}
 @media(prefers-reduced-transparency:reduce){.top,nav,.hud,.ana{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--cell)}.hud,.ana{background:#1c1c1e}}
@@ -452,7 +454,7 @@ details.prof>summary{font-weight:600}details.prof[open]>summary{margin-bottom:10
   <div class="hstats" id="hstats"></div>
   <button class="btn wgo" data-go="exercises">Get Started</button>
   <div class="card sync" id="syncCard" hidden></div>
-  <p class="note" style="margin-top:10px;font-size:12px">Version 51</p>
+  <p class="note" style="margin-top:10px;font-size:12px">Version 52</p>
  </div>
 </section>
 <section id="v-exercises" class="view">
@@ -547,12 +549,12 @@ details.prof>summary{font-weight:600}details.prof[open]>summary{margin-bottom:10
    <li>Ratings and names are shared with everyone who can open this page and is signed in to Claude. Your workout log stays private to you.</li>
   </ul>
  </details>
- <p class="note" style="margin-top:14px;font-size:12px;text-align:center">Version 51</p>
+ <p class="note" style="margin-top:14px;font-size:12px;text-align:center">Version 52</p>
 </section>
 </main>
 
-<script src="config.js?v=51"></script>
-<script src="form.js?v=51"></script>
+<script src="config.js?v=52"></script>
+<script src="form.js?v=52"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -1208,7 +1210,7 @@ $('#ruPlay').addEventListener('click',()=>{const o=overall();if(!o){msg('');play
 /* ---------- refresh + snapshot ---------- */
 function refreshData(){renderEx();if(S.tab==='home')renderHome();if(S.tab==='ranks')renderRanks();$('#storeNote').textContent=S.cloud?'':'Your log is saved in this browser only.'}
 const H=window.claude?.hot;
-const APPV=51;
+const APPV=52;
 if(LIVE){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v>APPV&&sessionStorage.getItem('mogv')!==String(j.v)){sessionStorage.setItem('mogv',String(j.v));location.replace(location.pathname+'?v='+j.v)}}).catch(()=>{})}
 function snap(){}
 function boot(d){
