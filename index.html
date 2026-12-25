@@ -451,7 +451,7 @@ details.prof>summary{font-weight:600}details.prof[open]>summary{margin-bottom:10
   <div class="hstats" id="hstats"></div>
   <button class="btn wgo" data-go="exercises">Get Started</button>
   <div class="card sync" id="syncCard" hidden></div>
-  <p class="note" style="margin-top:10px;font-size:12px">Version 55</p>
+  <p class="note" style="margin-top:10px;font-size:12px">Version 56</p>
  </div>
 </section>
 <section id="v-exercises" class="view">
@@ -534,12 +534,12 @@ details.prof>summary{font-weight:600}details.prof[open]>summary{margin-bottom:10
    <li>Ratings and names are shared with everyone who can open this page and is signed in to Claude. Your workout log stays private to you.</li>
   </ul>
  </details>
- <p class="note" style="margin-top:14px;font-size:12px;text-align:center">Version 55</p>
+ <p class="note" style="margin-top:14px;font-size:12px;text-align:center">Version 56</p>
 </section>
 </main>
 
-<script src="config.js?v=55"></script>
-<script src="form.js?v=55"></script>
+<script src="config.js?v=56"></script>
+<script src="form.js?v=56"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -581,11 +581,11 @@ const EX=[
 ['legext','Leg extension','Legs','quads','','w',300],
 ['legcurl','Leg curl','Legs','hamstrings','calves','w',220],
 ['hipthrust','Hip thrust','Legs','glutes','hamstrings','w',635],
-['calf','Standing calf raise','Legs','calves','','w',500],
-['seatedcalf','Seated calf raise','Legs','calves','','w',360],
-['lpcalf','Leg press calf raise','Legs','calves','','w',700],
-['slcalf','Single-leg dumbbell calf raise','Legs','calves','','d',110],
-['bwcalf','Bodyweight calf raise','Legs','calves','','r',100],
+['calf','Standing calf raise','Legs','calves','','w',400],
+['seatedcalf','Seated calf raise','Legs','calves','','w',300],
+['lpcalf','Leg press calf raise','Legs','calves','','w',600],
+['slcalf','Single-leg dumbbell calf raise','Legs','calves','','d',75],
+['bwcalf','Bodyweight calf raise','Legs','calves','','r',60],
 ['ohp','Overhead press','Shoulders','shoulders','triceps traps','w',255],
 ['dbpress','Dumbbell shoulder press','Shoulders','shoulders','triceps','d',125],
 ['arnold','Arnold press','Shoulders','shoulders','triceps','d',110],
@@ -1166,7 +1166,7 @@ $('#ruPlay').addEventListener('click',()=>{const o=overall();if(!o){msg('');play
 /* ---------- refresh + snapshot ---------- */
 function refreshData(){renderEx();if(S.tab==='home')renderHome();if(S.tab==='ranks')renderRanks();$('#storeNote').textContent=S.cloud?'':'Your log is saved in this browser only.'}
 const H=window.claude?.hot;
-const APPV=55;
+const APPV=56;
 if(LIVE){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v>APPV&&sessionStorage.getItem('mogv')!==String(j.v)){sessionStorage.setItem('mogv',String(j.v));location.replace(location.pathname+'?v='+j.v)}}).catch(()=>{})}
 function snap(){}
 function boot(d){
