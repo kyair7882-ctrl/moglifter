@@ -451,7 +451,7 @@ details.prof>summary{font-weight:600}details.prof[open]>summary{margin-bottom:10
   <div class="hstats" id="hstats"></div>
   <button class="btn wgo" data-go="exercises">Get Started</button>
   <div class="card sync" id="syncCard" hidden></div>
-  <p class="note" style="margin-top:10px;font-size:12px">Version 58</p>
+  <p class="note" style="margin-top:10px;font-size:12px">Version 59</p>
  </div>
 </section>
 <section id="v-exercises" class="view">
@@ -534,12 +534,12 @@ details.prof>summary{font-weight:600}details.prof[open]>summary{margin-bottom:10
    <li>Ratings and names are shared with everyone who can open this page and is signed in to Claude. Your workout log stays private to you.</li>
   </ul>
  </details>
- <p class="note" style="margin-top:14px;font-size:12px;text-align:center">Version 58</p>
+ <p class="note" style="margin-top:14px;font-size:12px;text-align:center">Version 59</p>
 </section>
 </main>
 
-<script src="config.js?v=58"></script>
-<script src="form.js?v=58"></script>
+<script src="config.js?v=59"></script>
+<script src="form.js?v=59"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -572,7 +572,7 @@ const EX=[
 ['facepull','Face pull','Back','shoulders upperback','traps','w',130],
 ['shrug','Barbell shrug','Back','traps','forearms','w',600],
 ['squat','Back squat','Legs','quads glutes','hamstrings lowerback abs','w',545],
-['bwsquat','Bodyweight squat (no weight)','Legs','quads glutes','hamstrings calves','r',75],
+['bwsquat','Bodyweight squat (no weight)','Legs','quads glutes','hamstrings calves','r',154],
 ['frontsquat','Front squat','Legs','quads','glutes abs upperback','w',445],
 ['legpress','Leg press','Legs','quads glutes','hamstrings','w',1000],
 ['hack','Hack squat','Legs','quads','glutes','w',600],
@@ -1167,7 +1167,7 @@ $('#ruPlay').addEventListener('click',()=>{const o=overall();if(!o){msg('');play
 /* ---------- refresh + snapshot ---------- */
 function refreshData(){renderEx();if(S.tab==='home')renderHome();if(S.tab==='ranks')renderRanks();$('#storeNote').textContent=S.cloud?'':'Your log is saved in this browser only.'}
 const H=window.claude?.hot;
-const APPV=58;
+const APPV=59;
 if(LIVE){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v>APPV&&sessionStorage.getItem('mogv')!==String(j.v)){sessionStorage.setItem('mogv',String(j.v));location.replace(location.pathname+'?v='+j.v)}}).catch(()=>{})}
 function snap(){}
 function boot(d){
