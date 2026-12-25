@@ -451,7 +451,7 @@ details.prof>summary{font-weight:600}details.prof[open]>summary{margin-bottom:10
   <div class="hstats" id="hstats"></div>
   <button class="btn wgo" data-go="exercises">Get Started</button>
   <div class="card sync" id="syncCard" hidden></div>
-  <p class="note" style="margin-top:10px;font-size:12px">Version 54</p>
+  <p class="note" style="margin-top:10px;font-size:12px">Version 55</p>
  </div>
 </section>
 <section id="v-exercises" class="view">
@@ -486,7 +486,7 @@ details.prof>summary{font-weight:600}details.prof[open]>summary{margin-bottom:10
    <div class="card" id="todayCard"><h2>Today's workout</h2><div id="todayW"></div></div>
    <div class="card">
     <h2>Exercise library</h2>
-    <input id="q" type="search" placeholder="Search 48 popular exercises" aria-label="Search exercises">
+    <input id="q" type="search" placeholder="Search exercises" aria-label="Search exercises">
     <div class="chips" id="cats"></div>
     <div class="chips" id="mchips"></div>
     <div id="exList"></div>
@@ -534,12 +534,12 @@ details.prof>summary{font-weight:600}details.prof[open]>summary{margin-bottom:10
    <li>Ratings and names are shared with everyone who can open this page and is signed in to Claude. Your workout log stays private to you.</li>
   </ul>
  </details>
- <p class="note" style="margin-top:14px;font-size:12px;text-align:center">Version 54</p>
+ <p class="note" style="margin-top:14px;font-size:12px;text-align:center">Version 55</p>
 </section>
 </main>
 
-<script src="config.js?v=54"></script>
-<script src="form.js?v=54"></script>
+<script src="config.js?v=55"></script>
+<script src="form.js?v=55"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -582,6 +582,10 @@ const EX=[
 ['legcurl','Leg curl','Legs','hamstrings','calves','w',220],
 ['hipthrust','Hip thrust','Legs','glutes','hamstrings','w',635],
 ['calf','Standing calf raise','Legs','calves','','w',500],
+['seatedcalf','Seated calf raise','Legs','calves','','w',360],
+['lpcalf','Leg press calf raise','Legs','calves','','w',700],
+['slcalf','Single-leg dumbbell calf raise','Legs','calves','','d',110],
+['bwcalf','Bodyweight calf raise','Legs','calves','','r',100],
 ['ohp','Overhead press','Shoulders','shoulders','triceps traps','w',255],
 ['dbpress','Dumbbell shoulder press','Shoulders','shoulders','triceps','d',125],
 ['arnold','Arnold press','Shoulders','shoulders','triceps','d',110],
@@ -688,8 +692,9 @@ function renderToday(){
  $('#todayW').innerHTML=ids.length?ids.map(id=>{const e=EXM[id];return `<button class="exrow" data-ex="${id}"><span><span class="n">${esc(e.name)}</span><br><span class="m">${esc(summary(e,sets.filter(s=>s.ex===id)))}</span></span></button>`}).join(''):'';const tc=$('#todayCard');if(tc)tc.hidden=!ids.length}
 function lastLine(id){const ss=sessions(id);if(!ss.length)return '';return 'Last: '+summary(EXM[id],ss[0].sets)}
 function renderList(){
- const q=S.q.trim().toLowerCase();
- const list=EX.filter(e=>(!S.cat||e.cat===S.cat)&&(!S.mf||e.p.includes(S.mf)||e.s.includes(S.mf))&&(!q||e.name.toLowerCase().includes(q)||e.p.concat(e.s).some(m=>M[m].toLowerCase().includes(q))));
+ const q=S.q.trim().toLowerCase();const qw=q.split(/\s+/).filter(Boolean).map(w=>w.length>3?w.replace(/(es|s)$/,''):w);
+ const hay=e=>(e.name+' '+e.p.concat(e.s).map(m=>M[m]).join(' ')).toLowerCase();
+ const list=EX.filter(e=>(!S.cat||e.cat===S.cat)&&(!S.mf||e.p.includes(S.mf)||e.s.includes(S.mf))&&(!q||qw.every(w=>hay(e).includes(w))));
  $('#exList').innerHTML=list.length?list.map(e=>{const r=exRank(e.id);const l=lastLine(e.id);return `<button class="exrow${e.id===S.sel?' on':''}" data-ex="${e.id}"><span><span class="n">${esc(e.name)}</span><br><span class="m">${e.p.map(m=>M[m]).join(', ')}</span>${l?`<br><span class="m last">${esc(l)}</span>`:''}</span>${r?`<span class="tag" style="color:${TIERS[r.i].tc}">${TIERS[r.i].name}</span>`:''}</button>`}).join(''):'<p class="note">No exercise matches that search.</p>';
  $('#cats').innerHTML=['All',...CATS].map(c=>`<button class="chip${(c==='All'?!S.cat:S.cat===c)?' on':''}" data-cat="${c}">${c}</button>`).join('');
  $('#mchips').innerHTML=S.mf?`<button class="chip on" data-mf="">Muscle: ${M[S.mf]} ✕</button>`:''}
@@ -1161,7 +1166,7 @@ $('#ruPlay').addEventListener('click',()=>{const o=overall();if(!o){msg('');play
 /* ---------- refresh + snapshot ---------- */
 function refreshData(){renderEx();if(S.tab==='home')renderHome();if(S.tab==='ranks')renderRanks();$('#storeNote').textContent=S.cloud?'':'Your log is saved in this browser only.'}
 const H=window.claude?.hot;
-const APPV=54;
+const APPV=55;
 if(LIVE){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v>APPV&&sessionStorage.getItem('mogv')!==String(j.v)){sessionStorage.setItem('mogv',String(j.v));location.replace(location.pathname+'?v='+j.v)}}).catch(()=>{})}
 function snap(){}
 function boot(d){
