@@ -411,7 +411,8 @@ details.prof>summary{font-weight:600}details.prof[open]>summary{margin-bottom:10
 [hidden],input[hidden]{display:none!important}
 @media(max-width:860px){.ex-grid,.rank-grid,.ranked-grid{grid-template-columns:minmax(0,1fr)}#exList{max-height:none}.ladder div{font-size:0}.big{font-size:72px}}
 /* phone: after picking an exercise, the whole log form shows right under its name; the body chart comes after it */
-@media(max-width:860px){#detail{display:flex;flex-direction:column;scroll-margin-top:calc(env(safe-area-inset-top) + 64px)}#detail>*{order:10}#detail>#exCat{order:1}#detail>#exName{order:2}#detail>#exMus{order:3}#detail>#logForm{order:4;margin:10px 0 12px}#detail>#bodyFig{order:5}#detail>.tapnote{order:6}#bodyFig svg{max-height:34vh}}
+.exvid{position:relative;margin:2px 0 14px;border-radius:16px;overflow:hidden;background:#e4e4e6;aspect-ratio:16/9}.exvid video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}.exvid span{position:absolute;left:10px;top:8px;font-size:12px;font-weight:600;color:#3a3a3c;background:rgba(255,255,255,.8);border-radius:8px;padding:2px 8px}
+@media(max-width:860px){#detail{display:flex;flex-direction:column;scroll-margin-top:calc(env(safe-area-inset-top) + 64px)}#detail>*{order:10}#detail>#exCat{order:1}#detail>#exName{order:2}#detail>#exMus{order:3}#detail>#logForm{order:4;margin:10px 0 12px}#detail>#exVid{order:5}#detail>#bodyFig{order:6}#detail>.tapnote{order:7}#bodyFig svg{max-height:34vh}}
 @media(max-width:600px){.row4{grid-template-columns:repeat(2,minmax(0,1fr))}.lt{font-size:30px;line-height:36px}.cdn{font-size:130px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}.flash.on{animation:none;opacity:1}}
 @media(prefers-reduced-transparency:reduce){.top,nav,.hud,.ana{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--cell)}.hud,.ana{background:#1c1c1e}}
@@ -451,7 +452,7 @@ details.prof>summary{font-weight:600}details.prof[open]>summary{margin-bottom:10
   <div class="hstats" id="hstats"></div>
   <button class="btn wgo" data-go="exercises">Get Started</button>
   <div class="card sync" id="syncCard" hidden></div>
-  <p class="note" style="margin-top:10px;font-size:12px">Version 59</p>
+  <p class="note" style="margin-top:10px;font-size:12px">Version 60</p>
  </div>
 </section>
 <section id="v-exercises" class="view">
@@ -475,6 +476,7 @@ details.prof>summary{font-weight:600}details.prof[open]>summary{margin-bottom:10
     <p id="logMsg" class="note" role="status"></p>
     <p id="storeNote" class="note" style="font-size:12px;margin:0"></p>
    </form>
+   <div id="exVid" class="exvid" hidden></div>
    <div id="cmp"></div>
    <div class="chart-head"><h2>Progress</h2><span class="note" id="chartNote"></span></div>
    <div id="chart"></div>
@@ -534,12 +536,12 @@ details.prof>summary{font-weight:600}details.prof[open]>summary{margin-bottom:10
    <li>Ratings and names are shared with everyone who can open this page and is signed in to Claude. Your workout log stays private to you.</li>
   </ul>
  </details>
- <p class="note" style="margin-top:14px;font-size:12px;text-align:center">Version 59</p>
+ <p class="note" style="margin-top:14px;font-size:12px;text-align:center">Version 60</p>
 </section>
 </main>
 
-<script src="config.js?v=59"></script>
-<script src="form.js?v=59"></script>
+<script src="config.js?v=60"></script>
+<script src="form.js?v=60"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -663,7 +665,7 @@ function bodySvg(p,s,hl){
 
 /* ---------- tabs ---------- */
 const TABS=['home','exercises','ranks','ranked'];
-function show(t){if(t==='log')t='exercises';if(!TABS.includes(t))t='home';S.tab=t;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===t?'page':'false'));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t));if(t==='exercises')drawChart();if(t==='home')renderHome();if(t==='ranks')renderRanks();if(t==='ranked'){renderEvs();renderArena();renderBoard();if(isPhone())prepModel()}focusMode();snap()}
+function show(t){if(t==='log')t='exercises';if(!TABS.includes(t))t='home';S.tab=t;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===t?'page':'false'));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t));if(t==='exercises')drawChart();if(t==='home')renderHome();if(t==='ranks')renderRanks();if(t==='ranked'){renderEvs();renderArena();renderBoard();if(isPhone())prepModel()}focusMode();renderVid();snap()}
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b){location.hash=b.dataset.tab}});
 addEventListener('hashchange',()=>show(location.hash.slice(1)));
 
@@ -675,7 +677,13 @@ function renderEx(){
  $('#exName').textContent=e.name;$('#exCat').textContent=e.cat+(e.t==='d'?' · weight is per dumbbell':'');
  $('#exMus').innerHTML=e.p.map(m=>`<span><span class="dot" style="background:var(--red)"></span>${M[m]}</span>`).join('')+e.s.map(m=>`<span style="color:var(--mute)"><span class="dot" style="background:var(--amber)"></span>${M[m]}</span>`).join('');
  $('#bodyFig').innerHTML=bodySvg(e.p,e.s,S.mf);
- renderDetailData();renderList()}
+ renderDetailData();renderList();renderVid()}
+/* form videos: only the open exercise's video is loaded, and only while the Exercises tab is shown */
+const VIDS=new Set(['bench']);const VIDV=1;
+function renderVid(){const box=$('#exVid');if(!box)return;const e=EXM[S.sel];if(!e||!VIDS.has(e.id)||S.tab!=='exercises'){if(box.dataset.id){box.innerHTML='';box.dataset.id=''}box.hidden=true;return}
+ if(box.dataset.id===e.id){box.hidden=false;const v=box.querySelector('video');if(v&&v.paused)v.play().catch(()=>{});return}
+ box.dataset.id=e.id;box.hidden=false;box.innerHTML=`<video src="vids/${e.id}.mp4?v=${VIDV}" poster="vids/${e.id}.jpg?v=${VIDV}" muted playsinline autoplay loop preload="auto" disablepictureinpicture aria-label="${esc(e.name)}: proper form"></video><span>Proper form</span>`;
+ const v=box.querySelector('video');v.muted=true;v.play().catch(()=>{})}
 function delta(a,b,f){const d=a-b;const cls=d>0?'up':d<0?'down':'same';const s=d>0?'+':d<0?'−':'±';return `<span class="${cls}">${s}${f(Math.abs(d))}</span>`}
 function renderDetailData(){
  const e=EXM[S.sel];const ss=sessions(e.id);const c=$('#cmp');
@@ -1167,7 +1175,7 @@ $('#ruPlay').addEventListener('click',()=>{const o=overall();if(!o){msg('');play
 /* ---------- refresh + snapshot ---------- */
 function refreshData(){renderEx();if(S.tab==='home')renderHome();if(S.tab==='ranks')renderRanks();$('#storeNote').textContent=S.cloud?'':'Your log is saved in this browser only.'}
 const H=window.claude?.hot;
-const APPV=59;
+const APPV=60;
 if(LIVE){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v>APPV&&sessionStorage.getItem('mogv')!==String(j.v)){sessionStorage.setItem('mogv',String(j.v));location.replace(location.pathname+'?v='+j.v)}}).catch(()=>{})}
 function snap(){}
 function boot(d){
