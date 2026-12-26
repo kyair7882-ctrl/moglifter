@@ -452,7 +452,7 @@ details.prof>summary{font-weight:600}details.prof[open]>summary{margin-bottom:10
   <div class="hstats" id="hstats"></div>
   <button class="btn wgo" data-go="exercises">Get Started</button>
   <div class="card sync" id="syncCard" hidden></div>
-  <p class="note" style="margin-top:10px;font-size:12px">Version 65</p>
+  <p class="note" style="margin-top:10px;font-size:12px">Version 66</p>
  </div>
 </section>
 <section id="v-exercises" class="view">
@@ -536,12 +536,12 @@ details.prof>summary{font-weight:600}details.prof[open]>summary{margin-bottom:10
    <li>Ratings and names are shared with everyone who can open this page and is signed in to Claude. Your workout log stays private to you.</li>
   </ul>
  </details>
- <p class="note" style="margin-top:14px;font-size:12px;text-align:center">Version 65</p>
+ <p class="note" style="margin-top:14px;font-size:12px;text-align:center">Version 66</p>
 </section>
 </main>
 
-<script src="config.js?v=65"></script>
-<script src="form.js?v=65"></script>
+<script src="config.js?v=66"></script>
+<script src="form.js?v=66"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -679,7 +679,7 @@ function renderEx(){
  $('#bodyFig').innerHTML=bodySvg(e.p,e.s,S.mf);
  renderDetailData();renderList();renderVid()}
 /* form videos: only the open exercise's video is loaded, and only while the Exercises tab is shown */
-const VIDS=new Set(['bench','squat','deadlift','rdl','row','shrug','ohp','curl','dbcurl','hammer','lateral','frontraise','reardelt','dbpress','arnold','kickback','inclinecurl','incline','decline','dbbench','cgbench','dbfly','skull','pushup','plank','pullup','chinup']);const VIDV=6;
+const VIDS=new Set(['bench','squat','deadlift','rdl','row','shrug','ohp','curl','dbcurl','hammer','lateral','frontraise','reardelt','dbpress','arnold','kickback','inclinecurl','incline','decline','dbbench','cgbench','dbfly','skull','pushup','plank','pullup','chinup','dip','bwsquat','bwcalf','calf','slcalf','seatedcalf','crunch','situp']);const VIDV=7;
 function renderVid(){const box=$('#exVid');if(!box)return;const e=EXM[S.sel];if(!e||!VIDS.has(e.id)||S.tab!=='exercises'){if(box.dataset.id){box.innerHTML='';box.dataset.id=''}box.hidden=true;return}
  if(box.dataset.id===e.id){box.hidden=false;const v=box.querySelector('video');if(v&&v.paused)v.play().catch(()=>{});return}
  box.dataset.id=e.id;box.hidden=false;box.innerHTML=`<video src="vids/${e.id}.mp4?v=${VIDV}" poster="vids/${e.id}.jpg?v=${VIDV}" muted playsinline autoplay loop preload="auto" disablepictureinpicture aria-label="${esc(e.name)}: proper form"></video><span>Proper form</span>`;
@@ -1175,7 +1175,7 @@ $('#ruPlay').addEventListener('click',()=>{const o=overall();if(!o){msg('');play
 /* ---------- refresh + snapshot ---------- */
 function refreshData(){renderEx();if(S.tab==='home')renderHome();if(S.tab==='ranks')renderRanks();$('#storeNote').textContent=S.cloud?'':'Your log is saved in this browser only.'}
 const H=window.claude?.hot;
-const APPV=65;
+const APPV=66;
 if(LIVE){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v>APPV&&sessionStorage.getItem('mogv')!==String(j.v)){sessionStorage.setItem('mogv',String(j.v));location.replace(location.pathname+'?v='+j.v)}}).catch(()=>{})}
 function snap(){}
 function boot(d){
