@@ -452,7 +452,7 @@ details.prof>summary{font-weight:600}details.prof[open]>summary{margin-bottom:10
   <div class="hstats" id="hstats"></div>
   <button class="btn wgo" data-go="exercises">Get Started</button>
   <div class="card sync" id="syncCard" hidden></div>
-  <p class="note" style="margin-top:10px;font-size:12px">Version 70</p>
+  <p class="note" style="margin-top:10px;font-size:12px">Version 71</p>
  </div>
 </section>
 <section id="v-exercises" class="view">
@@ -536,12 +536,12 @@ details.prof>summary{font-weight:600}details.prof[open]>summary{margin-bottom:10
    <li>Ratings and names are shared with everyone who can open this page and is signed in to Claude. Your workout log stays private to you.</li>
   </ul>
  </details>
- <p class="note" style="margin-top:14px;font-size:12px;text-align:center">Version 70</p>
+ <p class="note" style="margin-top:14px;font-size:12px;text-align:center">Version 71</p>
 </section>
 </main>
 
-<script src="config.js?v=70"></script>
-<script src="form.js?v=70"></script>
+<script src="config.js?v=71"></script>
+<script src="form.js?v=71"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -609,6 +609,7 @@ const EX=[
 ['ohext','Overhead triceps extension','Arms','triceps','','w',110],
 ['wristcurl','Wrist curl','Arms','forearms','','w',135],
 ['situp','Sit-up','Core','abs','obliques','r',160],
+['dsitup','Decline sit-up','Core','abs','obliques','r',80],
 ['crunch','Crunch','Core','abs','obliques','r',120],
 ['legraise','Hanging leg raise','Core','abs','obliques forearms','r',40],
 ['twist','Russian twist','Core','obliques','abs','r',100],
@@ -702,7 +703,7 @@ function renderToday(){
 function lastLine(id){const ss=sessions(id);if(!ss.length)return '';return 'Last: '+summary(EXM[id],ss[0].sets)}
 function renderList(){
  const q=S.q.trim().toLowerCase();const qw=q.split(/\s+/).filter(Boolean).map(w=>w.length>3?w.replace(/(es|s)$/,''):w);
- const ALIAS={bwcalf:'unweighted bodyweight body weight',bwsquat:'unweighted body weight air squat'};const hay=e=>(e.name+' '+(ALIAS[e.id]||'')+' '+e.p.concat(e.s).map(m=>M[m]).join(' ')).toLowerCase();
+ const ALIAS={bwcalf:'unweighted bodyweight body weight',bwsquat:'unweighted body weight air squat',situp:'situp sit ups',dsitup:'situp sit ups declined bench'};const hay=e=>(e.name+' '+(ALIAS[e.id]||'')+' '+e.p.concat(e.s).map(m=>M[m]).join(' ')).toLowerCase();
  const list=EX.filter(e=>(!S.cat||e.cat===S.cat)&&(!S.mf||e.p.includes(S.mf)||e.s.includes(S.mf))&&(!q||qw.every(w=>hay(e).includes(w))));
  $('#exList').innerHTML=list.length?list.map(e=>{const r=exRank(e.id);const l=lastLine(e.id);return `<button class="exrow${e.id===S.sel?' on':''}" data-ex="${e.id}"><span><span class="n">${esc(e.name)}</span><br><span class="m">${e.p.map(m=>M[m]).join(', ')}</span>${l?`<br><span class="m last">${esc(l)}</span>`:''}</span>${r?`<span class="tag" style="color:${TIERS[r.i].tc}">${TIERS[r.i].name}</span>`:''}</button>`}).join(''):'<p class="note">No exercise matches that search.</p>';
  $('#cats').innerHTML=['All',...CATS].map(c=>`<button class="chip${(c==='All'?!S.cat:S.cat===c)?' on':''}" data-cat="${c}">${c}</button>`).join('');
@@ -1175,7 +1176,7 @@ $('#ruPlay').addEventListener('click',()=>{const o=overall();if(!o){msg('');play
 /* ---------- refresh + snapshot ---------- */
 function refreshData(){renderEx();if(S.tab==='home')renderHome();if(S.tab==='ranks')renderRanks();$('#storeNote').textContent=S.cloud?'':'Your log is saved in this browser only.'}
 const H=window.claude?.hot;
-const APPV=70;
+const APPV=71;
 if(LIVE){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v>APPV&&sessionStorage.getItem('mogv')!==String(j.v)){sessionStorage.setItem('mogv',String(j.v));location.replace(location.pathname+'?v='+j.v)}}).catch(()=>{})}
 function snap(){}
 function boot(d){
