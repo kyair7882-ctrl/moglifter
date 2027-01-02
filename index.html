@@ -483,7 +483,7 @@ details.prof>summary{font-weight:600}details.prof[open]>summary{margin-bottom:10
   <div class="hstats" id="hstats"></div>
   <button class="btn wgo" data-go="exercises">Get Started</button>
   <div class="card sync" id="syncCard" hidden></div>
-  <p class="note" style="margin-top:10px;font-size:12px">Version 77</p>
+  <p class="note" style="margin-top:10px;font-size:12px">Version 78</p>
  </div>
 </section>
 <section id="v-exercises" class="view">
@@ -574,12 +574,12 @@ details.prof>summary{font-weight:600}details.prof[open]>summary{margin-bottom:10
    <li>Ratings and names are shared with everyone who can open this page and is signed in to Claude. Your workout log stays private to you.</li>
   </ul>
  </details>
- <p class="note" style="margin-top:14px;font-size:12px;text-align:center">Version 77</p>
+ <p class="note" style="margin-top:14px;font-size:12px;text-align:center">Version 78</p>
 </section>
 </main>
 
-<script src="config.js?v=77"></script>
-<script src="form.js?v=77"></script>
+<script src="config.js?v=78"></script>
+<script src="form.js?v=78"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -600,10 +600,12 @@ const EX=[
 ['cable','Cable crossover','Chest','chest','shoulders','w',120],
 ['pecdeck','Pec deck','Chest','chest','shoulders','w',300],
 ['pushup','Push-up','Chest','chest triceps','shoulders abs','r',80],
+['dpush','Decline push-up','Chest','chest shoulders','triceps abs','r',60],
 ['dip','Dip','Chest','chest triceps','shoulders','r',40],
 ['deadlift','Deadlift','Back','lowerback glutes hamstrings','traps forearms quads upperback','w',635],
 ['pullup','Pull-up','Back','lats','biceps upperback forearms','r',30],
 ['chinup','Chin-up','Back','lats biceps','upperback forearms','r',30],
+['bandpull','Band-assisted pull-up','Back','lats','biceps upperback forearms','r',45],
 ['row','Barbell row','Back','upperback lats','biceps lowerback shoulders','w',315],
 ['pulldown','Lat pulldown','Back','lats','biceps upperback','w',300],
 ['cablerow','Seated cable row','Back','upperback lats','biceps','w',315],
@@ -779,7 +781,7 @@ $('#ped').addEventListener('change',e=>{if(e.target.id==='pCopy'&&e.target.value
 function lastLine(id){const ss=sessions(id);if(!ss.length)return '';return 'Last: '+summary(EXM[id],ss[0].sets)}
 function renderList(){
  const q=S.q.trim().toLowerCase();const qw=q.split(/\s+/).filter(Boolean).map(w=>w.length>3?w.replace(/(es|s)$/,''):w);
- const ALIAS={bwcalf:'unweighted bodyweight body weight',bwsquat:'unweighted body weight air squat',situp:'situp sit ups',dsitup:'situp sit ups declined bench',slcalf:'one leg 1 leg one legged single legged',slbwcalf:'single leg 1 leg one legged single legged unweighted bodyweight body weight'};const hay=e=>(e.name+' '+(ALIAS[e.id]||'')+' '+e.p.concat(e.s).map(m=>M[m]).join(' ')).toLowerCase();
+ const ALIAS={bwcalf:'unweighted bodyweight body weight',bwsquat:'unweighted body weight air squat',situp:'situp sit ups',dsitup:'situp sit ups declined bench',slcalf:'one leg 1 leg one legged single legged',slbwcalf:'single leg 1 leg one legged single legged unweighted bodyweight body weight',dpush:'pushup push ups declined feet up elevated',bandpull:'band banded assisted assist supported support resistance pullup pull ups'};const hay=e=>(e.name+' '+(ALIAS[e.id]||'')+' '+e.p.concat(e.s).map(m=>M[m]).join(' ')).toLowerCase();
  const pd=planToday(),pOnly=pd&&!S.planAll&&!q&&!S.mf&&!S.cat;
  const list=pOnly?pd.ex.map(id=>EXM[id]).filter(Boolean):EX.filter(e=>(!S.cat||e.cat===S.cat)&&(!S.mf||e.p.includes(S.mf)||e.s.includes(S.mf))&&(!q||qw.every(w=>hay(e).includes(w))));
  $('#libH').textContent=pOnly?'Today\'s plan'+(pd.n?': '+pd.n:''):'Exercise library';
@@ -1255,7 +1257,7 @@ $('#ruPlay').addEventListener('click',()=>{const o=overall();if(!o){msg('');play
 /* ---------- refresh + snapshot ---------- */
 function refreshData(){renderEx();if(S.tab==='home')renderHome();if(S.tab==='ranks')renderRanks();$('#storeNote').textContent=S.cloud?'':'Your log is saved in this browser only.'}
 const H=window.claude?.hot;
-const APPV=77;
+const APPV=78;
 if(LIVE){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v>APPV&&sessionStorage.getItem('mogv')!==String(j.v)){sessionStorage.setItem('mogv',String(j.v));location.replace(location.pathname+'?v='+j.v)}}).catch(()=>{})}
 function snap(){}
 
