@@ -79,6 +79,8 @@ input::placeholder{color:var(--label3)}
 .pex .nm{flex:1;min-width:0;font-weight:600}.pex .nm small{display:block;color:var(--label2);font-weight:400;font-size:13px}
 .pex .i{flex:none;width:40px;height:40px;border-radius:12px;border:0;background:var(--fill2);color:var(--label);font-size:17px}
 .padd{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:start;background:none;border:0;border-bottom:.5px solid var(--sep);padding:9px 2px;min-height:48px;color:var(--label)}
+.padd .n{font-weight:600;font-size:17px}.padd .m{color:var(--label2);font-size:13px;line-height:18px}
+.padd.in .pl{background:var(--goodfill,#34c759)}
 .padd .pl{flex:none;width:32px;height:32px;border-radius:50%;background:var(--accent-fill);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;line-height:1}
 .pacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.pacts .btn{min-height:42px;padding:0 14px;font-size:15px}
 .pn{font-size:13px;font-weight:600;color:var(--label2);text-transform:uppercase;letter-spacing:.02em;margin:16px 0 2px}
@@ -475,7 +477,7 @@ details.prof>summary{font-weight:600}details.prof[open]>summary{margin-bottom:10
   <div class="hstats" id="hstats"></div>
   <button class="btn wgo" data-go="exercises">Get Started</button>
   <div class="card sync" id="syncCard" hidden></div>
-  <p class="note" style="margin-top:10px;font-size:12px">Version 75</p>
+  <p class="note" style="margin-top:10px;font-size:12px">Version 76</p>
  </div>
 </section>
 <section id="v-exercises" class="view">
@@ -566,12 +568,12 @@ details.prof>summary{font-weight:600}details.prof[open]>summary{margin-bottom:10
    <li>Ratings and names are shared with everyone who can open this page and is signed in to Claude. Your workout log stays private to you.</li>
   </ul>
  </details>
- <p class="note" style="margin-top:14px;font-size:12px;text-align:center">Version 75</p>
+ <p class="note" style="margin-top:14px;font-size:12px;text-align:center">Version 76</p>
 </section>
 </main>
 
-<script src="config.js?v=75"></script>
-<script src="form.js?v=75"></script>
+<script src="config.js?v=76"></script>
+<script src="form.js?v=76"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -745,20 +747,22 @@ function renderPlanInto(scr){const P=S.plan,td=new Date().getDay();if(S.pe==null
  if(!scr)$('#wk').innerHTML=WDN.map((n,i)=>{const d=P.days[i];const ex=d?d.ex.filter(id=>EXM[id]):[];return `<button class="wkd${i===td?' td':''}${i===S.pe?' on':''}" data-wd="${i}" aria-current="${i===S.pe}"><span class="dn">${n.slice(0,3)}</span><span class="wt"><b>${esc(n)}${i===td?' · Today':''}</b><span>${ex.length?esc((d.n?d.n+' · ':'')+ex.length+' exercise'+(ex.length>1?'s':'')+': '+ex.map(id=>EXM[id].name).join(', ')):'Rest day'}</span></span><span class="chev" aria-hidden="true">›</span></button>`}).join('');
  const i=S.pe,d=P.days[i]||{n:'',ex:[]};const ex=d.ex.filter(id=>EXM[id]);const q=(S.pq||'').trim().toLowerCase();
  const qw=q.split(/\s+/).filter(Boolean).map(w=>w.length>3?w.replace(/(es|s)$/,''):w);
- const res=EX.filter(e=>!ex.includes(e.id)&&(!q||qw.every(w=>(e.name+' '+e.cat+' '+e.p.concat(e.s).map(m=>M[m]).join(' ')).toLowerCase().includes(w)))).slice(0,q?12:0);
+ const res=EX.filter(e=>(!S.pcat||e.cat===S.pcat)&&(!q||qw.every(w=>(e.name+' '+e.cat+' '+e.p.concat(e.s).map(m=>M[m]).join(' ')).toLowerCase().includes(w))));
  const others=WDN.map((n,k)=>k).filter(k=>k!==i&&P.days[k]&&P.days[k].ex.some(id=>EXM[id]));
  (scr||$('#ped')).innerHTML=`<h2>${esc(WDN[i])}</h2><p class="note" style="margin:0 0 10px">${ex.length?ex.length+' exercise'+(ex.length>1?'s':''):'Rest day. Add exercises to make it a workout day.'}</p>
  <label>Workout name<input id="pName" maxlength="40" placeholder="Push day" value="${esc(d.n)}"></label>
  ${ex.length?`<div class="pn">Exercises, in order</div>`+ex.map((id,k)=>`<div class="pex"><span class="nm">${esc(EXM[id].name)}<small>${esc(EXM[id].cat)}</small></span><button class="i" data-pup="${k}" aria-label="Move ${esc(EXM[id].name)} up"${k?'':' disabled style="opacity:.35"'}>↑</button><button class="i" data-prm="${id}" aria-label="Remove ${esc(EXM[id].name)}">✕</button></div>`).join(''):''}
- <div class="pn">Add exercises</div><input id="pq" type="search" placeholder="Search exercises to add" aria-label="Search exercises to add" value="${esc(S.pq||'')}">
- <div id="pres">${res.map(e=>`<button class="padd" data-padd="${e.id}"><span><b>${esc(e.name)}</b><br><span class="note" style="font-size:13px;margin:0">${esc(e.cat)} · ${e.p.map(m=>M[m]).join(', ')}</span></span><span class="pl" aria-hidden="true">+</span></button>`).join('')}${q&&!res.length?'<p class="note">No exercises match.</p>':''}</div>
+ <div class="pn">Add exercises</div><p class="note" style="margin:0 0 6px;font-size:13px">Tap an exercise to add it. Tap it again to take it off.</p><input id="pq" type="search" placeholder="Search exercises" aria-label="Search exercises to add" value="${esc(S.pq||'')}">
+ <div class="chips" id="pcats">${['All',...CATS].map(c=>`<button class="chip${(c==='All'?!S.pcat:S.pcat===c)?' on':''}" data-pcat="${c}">${c}</button>`).join('')}</div>
+ <div id="pres">${res.map(e=>{const on=ex.includes(e.id);return `<button class="padd${on?' in':''}" data-padd="${e.id}" aria-pressed="${on}"><span><span class="n">${esc(e.name)}</span><br><span class="m">${e.p.map(m=>M[m]).join(', ')}</span></span><span class="pl" aria-hidden="true">${on?'✓':'+'}</span></button>`}).join('')}${!res.length?'<p class="note">No exercises match.</p>':''}</div>
  <div class="pacts">${others.length?`<select id="pCopy" aria-label="Copy exercises from another day" style="width:auto;min-height:42px;margin:0"><option value="">Copy from…</option>${others.map(k=>`<option value="${k}">${esc(WDN[k])}${P.days[k].n?' ('+esc(P.days[k].n)+')':''}</option>`).join('')}</select>`:''}${ex.length||d.n?`<button class="btn alt" id="pClr">Make it a rest day</button>`:''}</div>`;
  if(!scr&&window.renderRem)renderRem()}
 function pDay(){const i=S.pe;if(!S.plan.days[i])S.plan.days[i]={n:'',ex:[]};return S.plan.days[i]}
 function pTidy(){const d=S.plan.days[S.pe];if(d&&!d.n&&!d.ex.length)delete S.plan.days[S.pe]}
 $('#wk').addEventListener('click',e=>{const b=e.target.closest('[data-wd]');if(!b)return;S.pe=+b.dataset.wd;S.pq='';renderPlan();if(matchMedia('(max-width:860px)').matches)$('#ped').scrollIntoView({behavior:'smooth',block:'start'})});
 $('#ped').addEventListener('click',e=>{let b;
- if(b=e.target.closest('[data-padd]')){const d=pDay();if(d.ex.length<30&&!d.ex.includes(b.dataset.padd))d.ex.push(b.dataset.padd);planSave();renderPlan();const q=$('#pq');if(q){q.focus();q.select()}return}
+ if(b=e.target.closest('[data-pcat]')){S.pcat=b.dataset.pcat==='All'?'':b.dataset.pcat;renderPlan();return}
+ if(b=e.target.closest('[data-padd]')){const d=pDay(),id=b.dataset.padd;if(d.ex.includes(id)){d.ex=d.ex.filter(x=>x!==id);pTidy()}else if(d.ex.length<30)d.ex.push(id);const y=b.getBoundingClientRect().top;planSave();renderPlan();const nb=$('#pres [data-padd="'+id+'"]');if(nb){const dy=nb.getBoundingClientRect().top-y;if(dy)scrollBy(0,dy)}return}
  if(b=e.target.closest('[data-prm]')){const d=pDay();d.ex=d.ex.filter(x=>x!==b.dataset.prm);pTidy();planSave();renderPlan();return}
  if(b=e.target.closest('[data-pup]')){const d=pDay(),k=+b.dataset.pup;if(k>0){[d.ex[k-1],d.ex[k]]=[d.ex[k],d.ex[k-1]];planSave();renderPlan()}return}
  if(e.target.closest('#pClr')){delete S.plan.days[S.pe];planSave();renderPlan()}});
@@ -1245,7 +1249,7 @@ $('#ruPlay').addEventListener('click',()=>{const o=overall();if(!o){msg('');play
 /* ---------- refresh + snapshot ---------- */
 function refreshData(){renderEx();if(S.tab==='home')renderHome();if(S.tab==='ranks')renderRanks();$('#storeNote').textContent=S.cloud?'':'Your log is saved in this browser only.'}
 const H=window.claude?.hot;
-const APPV=75;
+const APPV=76;
 if(LIVE){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v>APPV&&sessionStorage.getItem('mogv')!==String(j.v)){sessionStorage.setItem('mogv',String(j.v));location.replace(location.pathname+'?v='+j.v)}}).catch(()=>{})}
 function snap(){}
 function boot(d){
