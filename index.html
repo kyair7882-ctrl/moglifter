@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>moglifter</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="moglifter">
+<meta name="theme-color" content="#ffffff">
 <meta name="claude:search" content="moglifter is a gym tracker app with a clean white home page of three linked circles for tracking, ranks and 1v1s: browse popular exercises with a front and back body map of the muscles each one trains, log sets with weight and reps, and watch progress charts. Lifts earn ranks from Bronze to Powerlifter based on the pounds you lift. A ranked mode films your 60-second pushup or pullup set, checks your form with pose tracking so bad reps do not count, and pits you against other players with chess-style Elo ratings and a leaderboard. Dark gym look with red and amber accents.">
 <style>
 /* moglifter: Apple-style system tokens (adapted from the apple-design skill's apple-style.css, MIT) */
@@ -477,7 +483,7 @@ details.prof>summary{font-weight:600}details.prof[open]>summary{margin-bottom:10
   <div class="hstats" id="hstats"></div>
   <button class="btn wgo" data-go="exercises">Get Started</button>
   <div class="card sync" id="syncCard" hidden></div>
-  <p class="note" style="margin-top:10px;font-size:12px">Version 76</p>
+  <p class="note" style="margin-top:10px;font-size:12px">Version 77</p>
  </div>
 </section>
 <section id="v-exercises" class="view">
@@ -568,12 +574,12 @@ details.prof>summary{font-weight:600}details.prof[open]>summary{margin-bottom:10
    <li>Ratings and names are shared with everyone who can open this page and is signed in to Claude. Your workout log stays private to you.</li>
   </ul>
  </details>
- <p class="note" style="margin-top:14px;font-size:12px;text-align:center">Version 76</p>
+ <p class="note" style="margin-top:14px;font-size:12px;text-align:center">Version 77</p>
 </section>
 </main>
 
-<script src="config.js?v=76"></script>
-<script src="form.js?v=76"></script>
+<script src="config.js?v=77"></script>
+<script src="form.js?v=77"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -1249,9 +1255,52 @@ $('#ruPlay').addEventListener('click',()=>{const o=overall();if(!o){msg('');play
 /* ---------- refresh + snapshot ---------- */
 function refreshData(){renderEx();if(S.tab==='home')renderHome();if(S.tab==='ranks')renderRanks();$('#storeNote').textContent=S.cloud?'':'Your log is saved in this browser only.'}
 const H=window.claude?.hot;
-const APPV=76;
+const APPV=77;
 if(LIVE){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v>APPV&&sessionStorage.getItem('mogv')!==String(j.v)){sessionStorage.setItem('mogv',String(j.v));location.replace(location.pathname+'?v='+j.v)}}).catch(()=>{})}
 function snap(){}
+
+/* ---------- workout-day messages (website only): a Home Screen app gets a push message from the moglifter-push function in Supabase ---------- */
+const RM={k:null,on:false,at:'08:00',pub:null,cron:null,avail:null,busy:false,msg:'',tmsg:''};
+try{const o=JSON.parse(localStorage.getItem('moglifter-push')||'null');if(o&&typeof o.k==='string'){RM.k=o.k;RM.on=!!o.on;RM.at=/^\d{2}:\d{2}$/.test(o.at)?o.at:'08:00'}}catch(e){}
+const rmKeep=()=>{try{localStorage.setItem('moglifter-push',JSON.stringify({k:RM.k,on:RM.on,at:RM.at}))}catch(e){}};
+const rmURL=()=>String((window.MOG_SUPA&&MOG_SUPA.url)||'').replace(/\/+$/,'')+'/functions/v1/moglifter-push';
+const rmIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const rmStand=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const rmCan=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+async function rmCall(b){const r=await fetch(rmURL(),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw new Error(j.error||('status '+r.status));return j}
+const rmB64=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const b=atob(s);return Uint8Array.from(b,c=>c.charCodeAt(0))};
+function rmDays(){const o={};for(let i=0;i<7;i++){const d=S.plan.days[i];const ex=d?d.ex.filter(id=>EXM[id]):[];if(!ex.length)continue;const nm=ex.map(id=>EXM[id].name);
+ o[i]={t:(d.n?d.n:'Workout day')+' today',b:(nm.length>3?nm.slice(0,3).join(', ')+' and '+(nm.length-3)+' more':nm.length>1?nm.slice(0,-1).join(', ')+' and '+nm[nm.length-1]:nm[0])+'. Tap to start.'}}return o}
+const rmTime=at=>{const [h,m]=at.split(':').map(Number);return new Date(2000,0,1,h,m).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})};
+const rmList=()=>{const ds=Object.keys(rmDays()).map(i=>WDN[i]);return ds.length>2?ds.slice(0,-1).join(', ')+' and '+ds[ds.length-1]:ds.join(' and ')};
+let rmReg=null;
+if(LIVE&&rmCan()){navigator.serviceWorker.register('sw.js',{scope:'./'}).then(r=>{rmReg=r}).catch(()=>{})}
+async function rmSub(){const reg=rmReg||await navigator.serviceWorker.ready;return reg.pushManager.getSubscription()}
+async function rmStart(){if(!LIVE||!window.MOG_SUPA||!MOG_SUPA.url){RM.avail=false;return}
+ try{const j=await rmCall({op:'key'});RM.pub=j.pub;RM.cron=j.cron;RM.avail=!!j.pub}catch(e){RM.avail=false}
+ if(RM.avail&&RM.on&&RM.k){try{const j=await rmCall({op:'has',k:RM.k});if(!j.on){RM.on=false;rmKeep()}else{const s=rmCan()?await rmSub():null;if(!s){RM.on=false;rmKeep()}}}catch(e){}}
+ if(S.tab==='plan')renderRem()}
+async function remSync(){if(!RM.on||!RM.k||!RM.avail)return;try{const s=await rmSub();if(!s)return;const j=await rmCall({op:'save',k:RM.k,sub:s.toJSON(),tz:Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC',at:RM.at,days:rmDays()});RM.cron=j.cron;RM.msg=''}catch(e){RM.msg='Your plan change could not reach the reminder service just now. It will try again next time.'}if(S.tab==='plan')renderRem()}
+async function rmOn(){if(RM.busy)return;RM.busy=true;RM.msg='';renderRem();try{
+  const p=await Notification.requestPermission();if(p!=='granted'){RM.msg=p==='denied'?'Notifications are turned off for moglifter. You can turn them on in your phone\u2019s Settings, under Notifications.':'Notifications weren\u2019t allowed, so reminders are still off.';return}
+  const reg=rmReg||await navigator.serviceWorker.ready;let s=await reg.pushManager.getSubscription();
+  if(!s)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:rmB64(RM.pub)});
+  if(!RM.k)RM.k=rid(32);const j=await rmCall({op:'save',k:RM.k,sub:s.toJSON(),tz:Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC',at:RM.at,days:rmDays()});
+  RM.cron=j.cron;RM.on=true;rmKeep()}catch(e){RM.msg='Reminders could not be turned on: '+String(e&&e.message||e).slice(0,140)}finally{RM.busy=false;renderRem()}}
+async function rmOff(){RM.busy=true;renderRem();try{if(RM.k)await rmCall({op:'off',k:RM.k})}catch(e){}try{const s=await rmSub();if(s)await s.unsubscribe()}catch(e){}RM.on=false;RM.tmsg='';rmKeep();RM.busy=false;renderRem()}
+async function rmTest(){RM.tmsg='Sending…';renderRem();try{const j=await rmCall({op:'test',k:RM.k});RM.tmsg=j.status>=200&&j.status<300?'Sent. It should show up in a few seconds, even with the app closed.':'The message service answered '+j.status+(j.text?' ('+j.text.slice(0,80)+')':'')+', so it did not go out.'}catch(e){RM.tmsg='The test could not be sent: '+String(e&&e.message||e).slice(0,120)}renderRem()}
+function renderRem(){const c=$('#remCard');if(!c)return;
+ if(!LIVE){c.hidden=false;c.innerHTML='<h2 style="margin:0 0 4px">Workout-day messages</h2><p class="note" style="margin:0">These work in the moglifter website once it\u2019s on your iPhone\u2019s Home Screen.</p>';return}
+ if(RM.avail===null){c.hidden=true;return}
+ c.hidden=false;const H='<h2 style="margin:0 0 4px">Workout-day messages</h2>';const days=rmList();
+ if(!RM.avail){c.innerHTML=H+'<p class="note" style="margin:0">Messages need a one-time setup in Supabase before they can be turned on.</p>';return}
+ if(rmIOS()&&!rmStand()){c.innerHTML=H+'<p class="note" style="margin:0 0 6px">To get a message on the days you train, add moglifter to your Home Screen: tap Share, then Add to Home Screen. Then open moglifter from the Home Screen and come back to Plan.</p><p class="note" style="margin:0;font-size:13px">The Home Screen app keeps its own copy of your data. Turn on Sync across devices on Home first, then enter the same code in the Home Screen app to bring your log and plan with you.</p>';return}
+ if(!rmCan()){c.innerHTML=H+'<p class="note" style="margin:0">This browser can\u2019t show reminders.</p>';return}
+ const tin=`<label style="margin-top:10px">Time<input id="rmAt" type="time" value="${RM.at}"></label>`;
+ if(!RM.on){c.innerHTML=H+`<p class="note" style="margin:0">${days?'Get a message at the time you pick on '+esc(days)+'.':'Add exercises to a day first, then turn this on.'}</p>${tin}<div class="pacts"><button class="btn" id="rmOn"${RM.busy||!days?' disabled':''}>${RM.busy?'Turning on…':'Turn on reminders'}</button></div>${RM.msg?`<p class="note">${esc(RM.msg)}</p>`:''}`;return}
+ c.innerHTML=H+`<p class="note" style="margin:0">${days?'On. You\u2019ll get a message at '+esc(rmTime(RM.at))+' on '+esc(days)+'.':'On, but no day has exercises yet, so nothing will be sent.'}</p>${RM.cron===false?'<p class="note" style="color:var(--red)">The daily check isn\u2019t scheduled in Supabase yet, so only test messages go out for now.</p>':''}${tin}<div class="pacts"><button class="btn alt" id="rmTest">Send a test</button><button class="btn alt" id="rmOff"${RM.busy?' disabled':''}>Turn off</button></div>${RM.tmsg?`<p class="note">${esc(RM.tmsg)}</p>`:''}${RM.msg?`<p class="note">${esc(RM.msg)}</p>`:''}`}
+$('#remCard').addEventListener('click',e=>{if(e.target.closest('#rmOn'))rmOn();else if(e.target.closest('#rmOff'))rmOff();else if(e.target.closest('#rmTest'))rmTest()});
+$('#remCard').addEventListener('change',e=>{if(e.target.id==='rmAt'&&/^\d{2}:\d{2}$/.test(e.target.value)){RM.at=e.target.value;rmKeep();if(RM.on)remSync();else renderRem()}});
 function boot(d){
  if(LIVE){const a=$('#li-rec');if(a)a.textContent='When a match is found, you accept or decline it. Accepting turns on your camera, then a 3, 2, 1 countdown starts and the match runs live for 60 seconds with your score next to your opponent\'s.';const b=$('#li-vid');if(b)b.textContent='The camera is checked inside your own browser. Nothing is recorded, uploaded or saved, and no other player can see you. You can\'t see your opponent either, only their score.'}
  if(d&&typeof d==='object'){for(const k of ['sel','rankEx','ev'])if(typeof d[k]==='string')S[k]=d[k]}
@@ -1298,7 +1347,7 @@ async function supaStart(){supaT=Date.now();
 }
 /* ---------- cloud ---------- */
 (async()=>{
- const C=window.claude;if(!C?.use){if(window.MOG_SUPA&&MOG_SUPA.url&&MOG_SUPA.key&&window.fetch){supaStart();return}setConn('Playing offline: you can face bots, and your rating is kept on this device.');chPending();return}
+ const C=window.claude;if(!C?.use){if(window.MOG_SUPA&&MOG_SUPA.url&&MOG_SUPA.key&&window.fetch){supaStart();rmStart();return}setConn('Playing offline: you can face bots, and your rating is kept on this device.');chPending();return}
  let user=null;try{[user,db]=await Promise.all([C.use('user'),C.use('db')]);uid=user?await user.id():null}catch(e){db=null}
  if(!db||!uid){setConn('Sign in to Claude to save to the shared leaderboard. For now you can face bots, and your rating is kept on this device.');return}
  col=db.collection('data/users/'+uid);pcol=db.collection('players');
